@@ -1,4 +1,17 @@
-# BirdLate 0.3 数据台账
+# BirdLate 0.4 数据台账 · 2026-12-30
+
+## IOC World Bird List 15.2
+
+International Ornithologists Union (IOU) (2026). IOC World Bird List. Checklist dataset https://doi.org/10.48580/d4g8 accessed via GBIF.org on 2026-12-30. 原版编辑 F. Gill, D. Donsker, P. Rasmussen，原版 DOI https://doi.org/10.14344/IOC.ML.15.2 。
+
+- [GBIF 数据集 API](https://api.gbif.org/v1/dataset/c696e5ee-9088-4d11-bdae-ab88daffab78) 将端点指向 [ColDP ZIP](https://hosted-datasets.gbif.org/datasets/ioc.zip)，API 的 version 为空。实际压缩包 metadata.yaml 标为 15.2，issued 2026-12-27，license CC-BY，说明俗名来自多语言工作簿。GBIF [EML](https://api.gbif.org/v1/dataset/c696e5ee-9088-4d11-bdae-ab88daffab78/document) 的 intellectualRights 和 licensed 明确为 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。仅据此使用这份 GBIF 数据集，未把授权推及其他文件。
+- ZIP SHA-256 f7d75c5319f71c160fc2a90a1a52165a582b81aeef1e5de253c78c8c3bc1389e，EML SHA-256 b4e7466e6d5454e326390e8a4f34f078878ab4937402ea4ffc047d5f1a8e2429。上游会更新。已锁提取物 tools/data/ioc.json，可离线重建。
+- 改动包括从 NameUsage.tsv 只取 accepted species，按 parentID 经属取科，保留原 ID 和学名，按 col:taxonID 关联 VernacularName.tsv 的 eng、jpn、zho，转换 JSON 并建立检索索引。保留原文字与顺序，无机器翻译、地区推断或简繁转换。未包含分布、作者、灭绝标志、亚种等。原 ID 以 IOC 15.2 限定，100000 + ordinal 只是该快照内部索引，不跨版关联。
+- 英文与学名各 11250/11250，日文 10704，缺 546；中文 11208，缺 42。zho 共 21590 条，10382 种各有两个原文，826 种只有一个。未区分地区或偏好，并列项显示与复制以 ／ 分隔。四项交集 10704/11250（95.15%）。不代表大陆、日本本地名录的审核结果。〔〕内外拆出的片段仅用于查找和防止冲突时误判。无自动补位。
+- 本版两个种级总数不能相加推断全球种数。用户切换时按原输入独立查名，未按同学名或语言推定等价。严格模式限当前表有据的原文，比较目标没有可复制的等价译名。
+- 已核范围事件仅一组。AviList 短表 Decision summaries 记录 8，编号 2026-051，lump，确认 Apus nipalensis 并入 Apus affinis。与 IOC 15.2 原表 ID Apus_affinis、Apus_nipalensis 的两个 accepted species 对照，均较 AviList #6004 窄，反向一对二。该映射是版本间范围比较，不把 IOC 说成同一名录旧版。其他关系一律待核。未使用提案或第三方对照制作映射。
+
+## AviList 与其他来源（0.3 历史台账，IOC 现采用上述 GBIF 快照）
 
 AviList Core Team. 2026. AviList: The Global Avian Checklist, v2026. https://doi.org/10.2173/avilist.v2026
 
