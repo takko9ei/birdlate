@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { site } from "./local-site";
 import { resolve } from "node:path";
-test("0.4 real offline install, 0.6 upgrade and disconnected rollback", async ({
+test("0.4 real offline install, 0.7 upgrade and disconnected rollback", async ({
   context,
   page,
 }) => {
@@ -19,20 +19,42 @@ test("0.4 real offline install, 0.6 upgrade and disconnected rollback", async ({
     await page.getByLabel("查询名录").selectOption("ioc");
     await page.getByRole("searchbox").fill("红胁蓝尾鸲");
     await expect(page.locator("h2[lang=ja]")).toHaveText("ルリビタキ");
+
+    // Leave another legacy tab open. A waiting-only worker would deadlock here.
+    const old = await context.newPage();
+    await old.goto(url);
+    await old.getByRole("searchbox").fill("未完成的输入");
     config.root = resolve("apps/web/dist");
-    // Browser check for shell updates, then release all clients of 0.4.
-    await page.evaluate(async () => {
+    const entry = await page.locator("script[type=module]").getAttribute("src");
+    await page.evaluate(async (early) => {
       const r = await navigator.serviceWorker.ready;
+      const changed = new Promise<void>((resolve) =>
+        navigator.serviceWorker.addEventListener(
+          "controllerchange",
+          () => resolve(),
+          { once: true },
+        ),
+      );
       await r.update();
-    });
-    await page.waitForFunction(
-      async () => !!(await navigator.serviceWorker.getRegistration())?.waiting,
-    );
+      const installing = r.installing;
+      if (early) {
+        if (installing?.state === "installing")
+          await new Promise<void>((resolve) =>
+            installing.addEventListener("statechange", () => resolve(), {
+              once: true,
+            }),
+          );
+      } else await changed;
+    }, !!process.env.EARLY_CLOSE);
     await page.close();
-    // Allow the waiting worker to activate after the last legacy client closes.
-    await new Promise((resolve) => setTimeout(resolve, 1500));
     const p = await context.newPage();
     await p.goto(url);
+    await expect(p.locator("script[type=module]")).not.toHaveAttribute(
+      "src",
+      entry!,
+    );
+    await expect(old.getByRole("searchbox")).toHaveValue("未完成的输入");
+    await old.close();
     const panel = p.locator("footer summary");
     await expect(panel).toContainText("dual-1", { timeout: 15000 });
     await panel.click();

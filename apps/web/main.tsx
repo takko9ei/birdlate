@@ -59,16 +59,22 @@ function App() {
     reset();
     setRaw(s);
   }
+  const [updated, setUpdated] = useState(false);
+  const checkSeq = useRef(0);
   function check() {
+    const n = ++checkSeq.current;
     setOffline(false);
     const sw = navigator.serviceWorker?.controller;
     if (!sw) return;
     const c = new MessageChannel();
     c.port1.onmessage = (e) => {
-      if (sw === navigator.serviceWorker.controller) setOffline(e.data);
+      if (n === checkSeq.current && sw === navigator.serviceWorker.controller) {
+        setOffline(e.data === true);
+        setUpdated(e.data === "changed");
+      }
       c.port1.close();
     };
-    sw.postMessage({ asset: import.meta.url }, [c.port2]);
+    sw.postMessage({ asset: import.meta.url, protocol: 2 }, [c.port2]);
   }
   useEffect(() => {
     void restore();
@@ -210,6 +216,12 @@ function App() {
           <option value="ioc">IOC 15.2 · 中日英 · 11,250 种</option>
         </select>
       </header>
+      {updated && (
+        <p role="status">
+          新版应用已缓存，请完成当前操作后刷新。
+          <button onClick={() => location.reload()}>刷新应用</button>
+        </p>
+      )}
       <main>
         <section>
           <h1>鸟名互译</h1>
@@ -599,7 +611,7 @@ function App() {
           </p>
           <div className={styles.pack}>
             <p>
-              应用 0.6 · {offline ? "应用缓存已核对" : "应用缓存待核对"} ·{" "}
+              应用 0.7 · {offline ? "应用缓存已核对" : "应用缓存待核对"} ·{" "}
               {ready ? "本地查询通过" : "查询待验证"}
             </p>
             <p>
