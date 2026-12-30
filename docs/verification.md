@@ -1,3 +1,17 @@
+# BirdLate 0.8 · 可携带数据包与更新
+
+基于 #5 的 42178ad。生产构建 npm run build 成功，Rollup 提示移除 Zod 部分注释。完整静态目录 51,838,800 B，含供手动导入的两份文件。首装只加载原 45 块，应用预缓存 11 项 624.97 KiB。未增加科学数据或改变原授权。详见 PACKS.md、SOURCES.md 及 import-390.png、import-1280.png。
+
+- dual-2.birdlate 17,060,581 B，SHA-256 0b64ec8d527c3755d0f4194c03ce6ffad243fb17c2b5a5fefdc1602556be076f
+- dual-3.birdlate 17,060,272 B，SHA-256 7bac2ad638026d59bec87628df0bedfaf3411040a30ca74c72ce0b9fa216ab4c
+- .venv/bin/python -m pytest tests -q 7 通过。两次打包字节相同，逐块核对摘要、清单和新旧全部记录。npm test 12 通过。
+- LEGACY_DIST、PERSONAL_DIST 使用真实 0.4 和 0.6 恢复包的 dist，设置方法见 README。Linux 云环境使用 Chromium 与 Playwright WebKit。执行 npm run e2e -- tests/portable.spec.ts tests/pack.spec.ts tests/batch.spec.ts tests/personal.spec.ts tests/upgrade.spec.ts tests/flow.spec.ts --project chromium --project webkit --workers 2。
+- T09 覆盖坏包头、不兼容清单、末块损坏、预览空间不足、断网、双标签写入、旧包回退和取消。T10 用隔离上下文模拟拒绝持久化、移除鸟名 IndexedDB，保留离线应用与原收藏，从本地包恢复后按原文查询。JSON 备份恢复另测。T13 覆盖默认关闭、显式开启、关闭后重开和单条检索网络记录。仅测试本地同源静态清单，不包含公网服务。未模拟真实设备磁盘耗尽。
+- 1,000 个不同 IOC 学名用 0.8 客户端和默认 dual-2 包并发单查，单次 Chromium Worker 797 ms、含操作 1,224 ms，WebKit 1,333 / 1,849 ms。另设 BATCH_PORTABLE=1 跑 tests/batch.spec.ts --workers 1，离线导入 dual-3 后双引擎 2/2 通过。Chromium Worker 617 ms、含操作 943 ms，WebKit 363 / 1,224 ms。运行负载不同，不据此判断两版性能优劣。离线重开 Chromium 1,395 / 1,514 ms，WebKit 2,129 / 5,151 ms。共享机器并发负载下的单次观测不代表设备 P95，尚未达到可声明性能验收的条件。
+- 此版清单可独立发布已核准的两个数据版本，不支持未经内置目录核准的未来版本。保留旧壳缓存。未跑 Firefox、真机或全部科学测试。仅检查手动 CI 的 YAML 和本地命令，未在 GitHub 执行或发布。
+
+- 首轮组合 25/26。Chromium 鸟名库移除用例因提示文字和按钮同时包含“联网重试”而定位失败。限定 button 后独立重跑 tests/portable.spec.ts -g "evicted pack" 两个引擎 2/2 通过。升级场景标题沿用 0.7，实际指向本轮 0.8 dist。
+
 # BirdLate 0.7 · 应用接管与批量查名
 
 基于 f595a8e，未改数据和许可。npm run build 通过，Zod 注释有 Rollup 警告。静态文件共 17,663,296 B，11 项预缓存 580.51 KiB。npm test 12 通过，.venv/bin/python -m pytest tests -q 6 通过。

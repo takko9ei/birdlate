@@ -12,6 +12,18 @@ test("offline exact batch, resolution, undo and 1000 distinct names", async ({
   await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
   await page.getByLabel("查询名录").selectOption("ioc");
   await context.setOffline(true);
+  if (process.env.BATCH_PORTABLE === "1") {
+    await page.locator("footer summary").click();
+    await page
+      .getByLabel("导入本地包")
+      .setInputFiles("apps/web/dist/data/dual-3.birdlate");
+    await page.getByText("确认导入").click();
+    await expect(page.locator("footer summary")).toContainText(
+      /✓ 离线就绪.*dual-3/,
+      { timeout: 40000 },
+    );
+    await page.locator("footer summary").click();
+  }
   await page.getByText("批量查名", { exact: true }).click();
   const input = page.getByLabel("批量原文");
   const start = page.getByText("查询鸟单");
