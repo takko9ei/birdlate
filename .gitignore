@@ -1,0 +1,9 @@
+node_modules/
+.venv/
+dist/
+__pycache__/
+.pytest_cache/
+private/
+*.xlsx
+apps/web/public/data/
+test-results/

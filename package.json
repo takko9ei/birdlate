@@ -1,0 +1,32 @@
+{
+  "name": "birdlate",
+  "version": "0.1.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "python tools/data/build.py && tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run packages",
+    "e2e": "playwright test"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "dexie": "^4.4.7",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.8",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^4.1.12",
+    "workbox-precaching": "^7.4.1",
+    "zustand": "^5.1.1"
+  },
+  "private": true
+}

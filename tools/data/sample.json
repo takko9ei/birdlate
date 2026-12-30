@@ -1,0 +1,1213 @@
+{
+  "source": "https://www.avilist.org/wp-content/uploads/2026/10/AviList-v2026-20Oct2026-short-version.xlsx",
+  "sha256": "4c4dd5636c4f61f574c078102eef585a5b88da72334f95f20a5192a3642faf46",
+  "ranks": {
+    "order": 45,
+    "family": 250,
+    "genus": 2379,
+    "species": 11172,
+    "subspecies": 19852
+  },
+  "species": [
+    {
+      "id": 24191,
+      "family": "Zosteropidae",
+      "la": "Zosterops japonicus",
+      "en": "Warbling White-eye"
+    },
+    {
+      "id": 25838,
+      "family": "Troglodytidae",
+      "la": "Troglodytes aedon",
+      "en": "Northern House Wren"
+    },
+    {
+      "id": 541,
+      "family": "Anatidae",
+      "la": "Anas zonorhyncha",
+      "en": "Eastern Spot-billed Duck"
+    },
+    {
+      "id": 20304,
+      "family": "Corvidae",
+      "la": "Corvus macrorhynchos",
+      "en": "Large-billed Crow"
+    },
+    {
+      "id": 20288,
+      "family": "Corvidae",
+      "la": "Corvus corone",
+      "en": "Carrion Crow"
+    },
+    {
+      "id": 9248,
+      "family": "Alcedinidae",
+      "la": "Alcedo atthis",
+      "en": "Common Kingfisher"
+    },
+    {
+      "id": 29872,
+      "family": "Motacillidae",
+      "la": "Motacilla alba",
+      "en": "White Wagtail"
+    },
+    {
+      "id": 5425,
+      "family": "Ardeidae",
+      "la": "Ardea cinerea",
+      "en": "Grey Heron"
+    },
+    {
+      "id": 5334,
+      "family": "Ardeidae",
+      "la": "Egretta garzetta",
+      "en": "Little Egret"
+    },
+    {
+      "id": 27919,
+      "family": "Muscicapidae",
+      "la": "Phoenicurus fuliginosus",
+      "en": "Plumbeous Water Redstart"
+    },
+    {
+      "id": 22765,
+      "family": "Hirundinidae",
+      "la": "Hirundo rustica",
+      "en": "Barn Swallow"
+    },
+    {
+      "id": 29783,
+      "family": "Passeridae",
+      "la": "Passer montanus",
+      "en": "Eurasian Tree Sparrow"
+    },
+    {
+      "id": 23684,
+      "family": "Pycnonotidae",
+      "la": "Hypsipetes amaurotis",
+      "en": "Brown-eared Bulbul"
+    },
+    {
+      "id": 545,
+      "family": "Anatidae",
+      "la": "Anas platyrhynchos",
+      "en": "Mallard"
+    },
+    {
+      "id": 27922,
+      "family": "Muscicapidae",
+      "la": "Phoenicurus auroreus",
+      "en": "Daurian Redstart"
+    },
+    {
+      "id": 2706,
+      "family": "Columbidae",
+      "la": "Columba livia",
+      "en": "Rock Dove"
+    },
+    {
+      "id": 2615,
+      "family": "Columbidae",
+      "la": "Streptopelia orientalis",
+      "en": "Oriental Turtle Dove"
+    },
+    {
+      "id": 4949,
+      "family": "Procellariidae",
+      "la": "Pterodroma cookii",
+      "en": "Cook's Petrel"
+    },
+    {
+      "id": 20036,
+      "family": "Corvidae",
+      "la": "Cyanolyca cucullata",
+      "en": "Azure-hooded Jay"
+    },
+    {
+      "id": 24985,
+      "family": "Leiothrichidae",
+      "la": "Actinodura egertoni",
+      "en": "Rusty-fronted Barwing"
+    },
+    {
+      "id": 4709,
+      "family": "Spheniscidae",
+      "la": "Eudyptes chrysolophus",
+      "en": "Macaroni Penguin"
+    },
+    {
+      "id": 9658,
+      "family": "Galbulidae",
+      "la": "Galbula tombacea",
+      "en": "White-chinned Jacamar"
+    },
+    {
+      "id": 24745,
+      "family": "Pellorneidae",
+      "la": "Illadopsis turdina",
+      "en": "Spotted Thrush-Babbler"
+    },
+    {
+      "id": 29694,
+      "family": "Prunellidae",
+      "la": "Prunella fulvescens",
+      "en": "Brown Accentor"
+    },
+    {
+      "id": 19556,
+      "family": "Monarchidae",
+      "la": "Symposiachrus manadensis",
+      "en": "Hooded Monarch"
+    },
+    {
+      "id": 29454,
+      "family": "Estrildidae",
+      "la": "Parmoptila rubrifrons",
+      "en": "Red-fronted Antpecker"
+    },
+    {
+      "id": 9178,
+      "family": "Momotidae",
+      "la": "Momotus aequatorialis",
+      "en": "Andean Motmot"
+    },
+    {
+      "id": 24265,
+      "family": "Zosteropidae",
+      "la": "Zosterops ponapensis",
+      "en": "Grey-brown White-eye"
+    },
+    {
+      "id": 29214,
+      "family": "Viduidae",
+      "la": "Vidua fischeri",
+      "en": "Straw-tailed Whydah"
+    },
+    {
+      "id": 3989,
+      "family": "Jacanidae",
+      "la": "Jacana jacana",
+      "en": "Wattled Jacana"
+    },
+    {
+      "id": 8938,
+      "family": "Bucerotidae",
+      "la": "Tockus kempi",
+      "en": "Western Red-billed Hornbill"
+    },
+    {
+      "id": 28974,
+      "family": "Ploceidae",
+      "la": "Ploceus bicolor",
+      "en": "Dark-backed Weaver"
+    },
+    {
+      "id": 3749,
+      "family": "Burhinidae",
+      "la": "Esacus magnirostris",
+      "en": "Beach Stone-curlew"
+    },
+    {
+      "id": 18836,
+      "family": "Pachycephalidae",
+      "la": "Colluricincla megarhyncha",
+      "en": "Little Shrikethrush"
+    },
+    {
+      "id": 23785,
+      "family": "Sylviidae",
+      "la": "Curruca curruca",
+      "en": "Lesser Whitethroat"
+    },
+    {
+      "id": 13647,
+      "family": "Tyrannidae",
+      "la": "Serpophaga cinerea",
+      "en": "Torrent Tyrannulet"
+    },
+    {
+      "id": 28734,
+      "family": "Nectariniidae",
+      "la": "Cinnyris shelleyi",
+      "en": "Shelley's Sunbird"
+    },
+    {
+      "id": 33683,
+      "family": "Thraupidae",
+      "la": "Stilpnia argyrofenges",
+      "en": "Straw-backed Tanager"
+    },
+    {
+      "id": 8458,
+      "family": "Accipitridae",
+      "la": "Haliastur sphenurus",
+      "en": "Whistling Kite"
+    },
+    {
+      "id": 18356,
+      "family": "Vangidae",
+      "la": "Xenopirostris polleni",
+      "en": "Pollen's Vanga"
+    },
+    {
+      "id": 8218,
+      "family": "Accipitridae",
+      "la": "Lophospiza griseiceps",
+      "en": "Sulawesi Goshawk"
+    },
+    {
+      "id": 13167,
+      "family": "Tyrannidae",
+      "la": "Rhynchocyclus fulvipectus",
+      "en": "Fulvous-breasted Flatbill"
+    },
+    {
+      "id": 28254,
+      "family": "Dicaeidae",
+      "la": "Dicaeum australe",
+      "en": "Red-keeled Flowerpecker"
+    },
+    {
+      "id": 3029,
+      "family": "Columbidae",
+      "la": "Ducula bakeri",
+      "en": "Vanuatu Imperial Pigeon"
+    },
+    {
+      "id": 18116,
+      "family": "Malaconotidae",
+      "la": "Chlorophoneus olivaceus",
+      "en": "Olive Bushshrike"
+    },
+    {
+      "id": 7738,
+      "family": "Strigidae",
+      "la": "Psiloscops flammeolus",
+      "en": "Flammulated Owl"
+    },
+    {
+      "id": 27774,
+      "family": "Muscicapidae",
+      "la": "Larvivora akahige",
+      "en": "Japanese Robin"
+    },
+    {
+      "id": 32723,
+      "family": "Thraupidae",
+      "la": "Conirostrum sitticolor",
+      "en": "Blue-backed Conebill"
+    },
+    {
+      "id": 22585,
+      "family": "Hirundinidae",
+      "la": "Pseudochelidon eurystomina",
+      "en": "African River Martin"
+    },
+    {
+      "id": 32483,
+      "family": "Thraupidae",
+      "la": "Nemosia rourei",
+      "en": "Cherry-throated Tanager"
+    },
+    {
+      "id": 12207,
+      "family": "Psittaculidae",
+      "la": "Charmosynopsis pulchella",
+      "en": "Fairy Lorikeet"
+    },
+    {
+      "id": 32243,
+      "family": "Parulidae",
+      "la": "Myioborus castaneocapilla",
+      "en": "Tepui Whitestart"
+    },
+    {
+      "id": 16916,
+      "family": "Acanthizidae",
+      "la": "Aethomyias nigrorufus",
+      "en": "Bicolored Scrubwren"
+    },
+    {
+      "id": 6778,
+      "family": "Trochilidae",
+      "la": "Calothorax lucifer",
+      "en": "Lucifer Sheartail"
+    },
+    {
+      "id": 26814,
+      "family": "Turdidae",
+      "la": "Turdus simensis",
+      "en": "Ethiopian Thrush"
+    },
+    {
+      "id": 16676,
+      "family": "Maluridae",
+      "la": "Malurus leucopterus",
+      "en": "White-winged Fairywren"
+    },
+    {
+      "id": 21625,
+      "family": "Cisticolidae",
+      "la": "Oreolais pulcher",
+      "en": "Black-collared Apalis"
+    },
+    {
+      "id": 26574,
+      "family": "Turdidae",
+      "la": "Neocossyphus rufus",
+      "en": "Red-tailed Ant Thrush"
+    },
+    {
+      "id": 1349,
+      "family": "Phasianidae",
+      "la": "Tropicoperdix graydoni",
+      "en": "Sabah Partridge"
+    },
+    {
+      "id": 6298,
+      "family": "Trochilidae",
+      "la": "Doryfera ludovicae",
+      "en": "Green-fronted Lancebill"
+    },
+    {
+      "id": 11247,
+      "family": "Falconidae",
+      "la": "Falco hypoleucos",
+      "en": "Grey Falcon"
+    },
+    {
+      "id": 6058,
+      "family": "Apodidae",
+      "la": "Collocalia marginata",
+      "en": "Grey-rumped Swiftlet"
+    },
+    {
+      "id": 26094,
+      "family": "Mimidae",
+      "la": "Allenia fusca",
+      "en": "Scaly-breasted Thrasher"
+    },
+    {
+      "id": 629,
+      "family": "Megapodiidae",
+      "la": "Megapodius layardi",
+      "en": "Vanuatu Megapode"
+    },
+    {
+      "id": 10527,
+      "family": "Picidae",
+      "la": "Celeus torquatus",
+      "en": "Ringed Woodpecker"
+    },
+    {
+      "id": 389,
+      "family": "Anatidae",
+      "la": "Tadorna tadorna",
+      "en": "Common Shelduck"
+    },
+    {
+      "id": 30563,
+      "family": "Fringillidae",
+      "la": "Crithagra mennelli",
+      "en": "Black-eared Seedeater"
+    },
+    {
+      "id": 20425,
+      "family": "Petroicidae",
+      "la": "Amalocichla sclateriana",
+      "en": "Greater Ground Robin"
+    },
+    {
+      "id": 25374,
+      "family": "Sittidae",
+      "la": "Sitta solangiae",
+      "en": "Yellow-billed Nuthatch"
+    },
+    {
+      "id": 15236,
+      "family": "Grallariidae",
+      "la": "Grallaria erythrotis",
+      "en": "Rufous-faced Antpitta"
+    },
+    {
+      "id": 30083,
+      "family": "Fringillidae",
+      "la": "Fringilla canariensis",
+      "en": "Canary Islands Chaffinch"
+    },
+    {
+      "id": 4858,
+      "family": "Procellariidae",
+      "la": "Ardenna bulleri",
+      "en": "Buller's Shearwater"
+    },
+    {
+      "id": 9807,
+      "family": "Megalaimidae",
+      "la": "Psilopogon mystacophanos",
+      "en": "Red-throated Barbet"
+    },
+    {
+      "id": 14756,
+      "family": "Thamnophilidae",
+      "la": "Thamnophilus melanothorax",
+      "en": "Band-tailed Antshrike"
+    },
+    {
+      "id": 14276,
+      "family": "Tyrannidae",
+      "la": "Nengetus cinereus",
+      "en": "Grey Monjita"
+    },
+    {
+      "id": 4138,
+      "family": "Scolopacidae",
+      "la": "Prosobonia leucoptera",
+      "en": "Tahiti Sandpiper"
+    },
+    {
+      "id": 3898,
+      "family": "Charadriidae",
+      "la": "Vanellus chilensis",
+      "en": "Southern Lapwing"
+    },
+    {
+      "id": 28883,
+      "family": "Irenidae",
+      "la": "Irena puella",
+      "en": "Asian Fairy-bluebird"
+    },
+    {
+      "id": 3658,
+      "family": "Rallidae",
+      "la": "Laterallus ruber",
+      "en": "Ruddy Crake"
+    },
+    {
+      "id": 18745,
+      "family": "Oriolidae",
+      "la": "Oriolus xanthonotus",
+      "en": "Dark-throated Oriole"
+    },
+    {
+      "id": 28643,
+      "family": "Nectariniidae",
+      "la": "Nectarinia bocagii",
+      "en": "Bocage's Sunbird"
+    },
+    {
+      "id": 23454,
+      "family": "Pycnonotidae",
+      "la": "Rubigula cyaniventris",
+      "en": "Grey-bellied Bulbul"
+    },
+    {
+      "id": 8127,
+      "family": "Accipitridae",
+      "la": "Stephanoaetus coronatus",
+      "en": "Crowned Eagle"
+    },
+    {
+      "id": 7887,
+      "family": "Strigidae",
+      "la": "Strix hadorami",
+      "en": "Desert Owl"
+    },
+    {
+      "id": 12836,
+      "family": "Tityridae",
+      "la": "Laniocera rufescens",
+      "en": "Speckled Mourner"
+    },
+    {
+      "id": 12356,
+      "family": "Eurylaimidae",
+      "la": "Psarisomus dalhousiae",
+      "en": "Long-tailed Broadbill"
+    },
+    {
+      "id": 27443,
+      "family": "Muscicapidae",
+      "la": "Cyornis ruckii",
+      "en": "Rück's Blue Flycatcher"
+    },
+    {
+      "id": 17305,
+      "family": "Meliphagidae",
+      "la": "Melithreptus albogularis",
+      "en": "White-throated Honeyeater"
+    },
+    {
+      "id": 12116,
+      "family": "Psittaculidae",
+      "la": "Agapornis pullarius",
+      "en": "Red-headed Lovebird"
+    },
+    {
+      "id": 27203,
+      "family": "Muscicapidae",
+      "la": "Copsychus pyrropygus",
+      "en": "Rufous-tailed Shama"
+    },
+    {
+      "id": 1978,
+      "family": "Cuculidae",
+      "la": "Phaenicophaeus oeneicaudus",
+      "en": "Mentawai Malkoha"
+    },
+    {
+      "id": 17065,
+      "family": "Meliphagidae",
+      "la": "Certhionyx variegatus",
+      "en": "Pied Honeyeater"
+    },
+    {
+      "id": 32152,
+      "family": "Parulidae",
+      "la": "Myiothlypis flaveola",
+      "en": "Flavescent Warbler"
+    },
+    {
+      "id": 11876,
+      "family": "Psittaculidae",
+      "la": "Prioniturus discurus",
+      "en": "Blue-crowned Racket-tail"
+    },
+    {
+      "id": 1738,
+      "family": "Musophagidae",
+      "la": "Tauraco erythrolophus",
+      "en": "Red-crested Turaco"
+    },
+    {
+      "id": 16825,
+      "family": "Acanthizidae",
+      "la": "Acanthiza lineata",
+      "en": "Striated Thornbill"
+    },
+    {
+      "id": 21774,
+      "family": "Cisticolidae",
+      "la": "Apalis stronachi",
+      "en": "Maasai Apalis"
+    },
+    {
+      "id": 16585,
+      "family": "Ptilonorhynchidae",
+      "la": "Ailuroedus maculosus",
+      "en": "Spotted Catbird"
+    },
+    {
+      "id": 11396,
+      "family": "Psittacidae",
+      "la": "Psilopsiagon aymara",
+      "en": "Grey-hooded Parakeet"
+    },
+    {
+      "id": 26483,
+      "family": "Sturnidae",
+      "la": "Lamprotornis iris",
+      "en": "Emerald Starling"
+    },
+    {
+      "id": 16345,
+      "family": "Furnariidae",
+      "la": "Cranioleuca obsoleta",
+      "en": "Olive Spinetail"
+    },
+    {
+      "id": 31432,
+      "family": "Passerellidae",
+      "la": "Atlapetes nigrifrons",
+      "en": "Black-fronted Brushfinch"
+    },
+    {
+      "id": 6207,
+      "family": "Trochilidae",
+      "la": "Glaucis hirsutus",
+      "en": "Rufous-breasted Hermit"
+    },
+    {
+      "id": 11156,
+      "family": "Falconidae",
+      "la": "Falco alopex",
+      "en": "Fox Kestrel"
+    },
+    {
+      "id": 10676,
+      "family": "Picidae",
+      "la": "Campephilus gayaquilensis",
+      "en": "Guayaquil Woodpecker"
+    },
+    {
+      "id": 30712,
+      "family": "Fringillidae",
+      "la": "Spinus xanthogastrus",
+      "en": "Yellow-bellied Siskin"
+    },
+    {
+      "id": 298,
+      "family": "Anatidae",
+      "la": "Cygnus melancoryphus",
+      "en": "Black-necked Swan"
+    },
+    {
+      "id": 5247,
+      "family": "Ardeidae",
+      "la": "Tigriornis leucolopha",
+      "en": "White-crested Tiger Heron"
+    },
+    {
+      "id": 10196,
+      "family": "Indicatoridae",
+      "la": "Indicator exilis",
+      "en": "Least Honeyguide"
+    },
+    {
+      "id": 15145,
+      "family": "Grallariidae",
+      "la": "Grallaria excelsa",
+      "en": "Great Antpitta"
+    },
+    {
+      "id": 5007,
+      "family": "Ciconiidae",
+      "la": "Ciconia episcopus",
+      "en": "Asian Woolly-necked Stork"
+    },
+    {
+      "id": 9956,
+      "family": "Lybiidae",
+      "la": "Tricholaema frontata",
+      "en": "Miombo Pied Barbet"
+    },
+    {
+      "id": 25043,
+      "family": "Leiothrichidae",
+      "la": "Argya rufescens",
+      "en": "Orange-billed Babbler"
+    },
+    {
+      "id": 29992,
+      "family": "Motacillidae",
+      "la": "Anthus richardi",
+      "en": "Richard's Pipit"
+    },
+    {
+      "id": 4527,
+      "family": "Laridae",
+      "la": "Sterna sumatrana",
+      "en": "Black-naped Tern"
+    },
+    {
+      "id": 9476,
+      "family": "Alcedinidae",
+      "la": "Caridonax fulgidus",
+      "en": "White-rumped Kingfisher"
+    },
+    {
+      "id": 24563,
+      "family": "Timaliidae",
+      "la": "Stachyris thoracica",
+      "en": "White-bibbed Babbler"
+    },
+    {
+      "id": 19374,
+      "family": "Monarchidae",
+      "la": "Hypothymis helenae",
+      "en": "Short-crested Monarch"
+    },
+    {
+      "id": 9236,
+      "family": "Alcedinidae",
+      "la": "Alcedo hercules",
+      "en": "Blyth's Kingfisher"
+    },
+    {
+      "id": 14185,
+      "family": "Tyrannidae",
+      "la": "Contopus hispaniolensis",
+      "en": "Hispaniolan Pewee"
+    },
+    {
+      "id": 4047,
+      "family": "Scolopacidae",
+      "la": "Limnodromus griseus",
+      "en": "Short-billed Dowitcher"
+    },
+    {
+      "id": 19134,
+      "family": "Rhipiduridae",
+      "la": "Rhipidura cyaniceps",
+      "en": "Blue-headed Fantail"
+    },
+    {
+      "id": 8996,
+      "family": "Bucerotidae",
+      "la": "Rhyticeros undulatus",
+      "en": "Wreathed Hornbill"
+    },
+    {
+      "id": 24083,
+      "family": "Zosteropidae",
+      "la": "Zosterops mauritianus",
+      "en": "Mauritius Grey White-eye"
+    },
+    {
+      "id": 13945,
+      "family": "Tyrannidae",
+      "la": "Myiophobus phoenicomitra",
+      "en": "Orange-crested Flycatcher"
+    },
+    {
+      "id": 29032,
+      "family": "Ploceidae",
+      "la": "Ploceus princeps",
+      "en": "Principe Weaver"
+    },
+    {
+      "id": 18894,
+      "family": "Pachycephalidae",
+      "la": "Pachycephala chlorura",
+      "en": "Melanesian Whistler"
+    },
+    {
+      "id": 8756,
+      "family": "Trogonidae",
+      "la": "Harpactes wardi",
+      "en": "Ward's Trogon"
+    },
+    {
+      "id": 23843,
+      "family": "Sylviidae",
+      "la": "Curruca iberiae",
+      "en": "Western Subalpine Warbler"
+    },
+    {
+      "id": 18414,
+      "family": "Falcunculidae",
+      "la": "Falcunculus whitei",
+      "en": "Northern Shriketit"
+    },
+    {
+      "id": 33501,
+      "family": "Thraupidae",
+      "la": "Wetmorethraupis sterrhopteron",
+      "en": "Orange-throated Tanager"
+    },
+    {
+      "id": 23363,
+      "family": "Pycnonotidae",
+      "la": "Criniger calurus",
+      "en": "Red-tailed Greenbul"
+    },
+    {
+      "id": 28312,
+      "family": "Dicaeidae",
+      "la": "Dicaeum ignipectus",
+      "en": "Fire-breasted Flowerpecker"
+    },
+    {
+      "id": 33261,
+      "family": "Thraupidae",
+      "la": "Tiaris olivaceus",
+      "en": "Yellow-faced Grassquit"
+    },
+    {
+      "id": 23123,
+      "family": "Phylloscopidae",
+      "la": "Phylloscopus collybita",
+      "en": "Common Chiffchaff"
+    },
+    {
+      "id": 28072,
+      "family": "Muscicapidae",
+      "la": "Myrmecocichla monticola",
+      "en": "Mountain Chat"
+    },
+    {
+      "id": 7796,
+      "family": "Strigidae",
+      "la": "Megascops hoyi",
+      "en": "Yungas Screech Owl"
+    },
+    {
+      "id": 17694,
+      "family": "Campephagidae",
+      "la": "Lobotos oriolinus",
+      "en": "Eastern Wattled Cuckooshrike"
+    },
+    {
+      "id": 22643,
+      "family": "Hirundinidae",
+      "la": "Riparia paludicola",
+      "en": "Brown-throated Martin"
+    },
+    {
+      "id": 12505,
+      "family": "Pittidae",
+      "la": "Pitta forsteni",
+      "en": "Minahasa Hooded Pitta"
+    },
+    {
+      "id": 7316,
+      "family": "Strigidae",
+      "la": "Ninox punctulata",
+      "en": "Speckled Boobook"
+    },
+    {
+      "id": 22403,
+      "family": "Locustellidae",
+      "la": "Helopsaltes pryeri",
+      "en": "Marsh Grassbird"
+    },
+    {
+      "id": 12265,
+      "family": "Psittaculidae",
+      "la": "Chalcopsitta atra",
+      "en": "Black Lory"
+    },
+    {
+      "id": 2127,
+      "family": "Cuculidae",
+      "la": "Heteroscenes pallidus",
+      "en": "Pallid Cuckoo"
+    },
+    {
+      "id": 17214,
+      "family": "Meliphagidae",
+      "la": "Philemon cockerelli",
+      "en": "New Britain Friarbird"
+    },
+    {
+      "id": 12025,
+      "family": "Psittaculidae",
+      "la": "Lathamus discolor",
+      "en": "Swift Parrot"
+    },
+    {
+      "id": 11785,
+      "family": "Psittacidae",
+      "la": "Psittacara erythrogenys",
+      "en": "Red-masked Parakeet"
+    },
+    {
+      "id": 6596,
+      "family": "Trochilidae",
+      "la": "Aglaiocercus coelestis",
+      "en": "Violet-tailed Sylph"
+    },
+    {
+      "id": 21683,
+      "family": "Cisticolidae",
+      "la": "Spiloptila clamans",
+      "en": "Cricket Warbler"
+    },
+    {
+      "id": 26632,
+      "family": "Turdidae",
+      "la": "Zoothera andromedae",
+      "en": "Sunda Thrush"
+    },
+    {
+      "id": 6356,
+      "family": "Trochilidae",
+      "la": "Anthracothorax mango",
+      "en": "Jamaican Mango"
+    },
+    {
+      "id": 11305,
+      "family": "Cacatuidae",
+      "la": "Zanda funerea",
+      "en": "Yellow-tailed Black Cockatoo"
+    },
+    {
+      "id": 26392,
+      "family": "Sturnidae",
+      "la": "Acridotheres leucocephalus",
+      "en": "Vinous-breasted Myna"
+    },
+    {
+      "id": 26152,
+      "family": "Mimidae",
+      "la": "Mimus thenca",
+      "en": "Chilean Mockingbird"
+    },
+    {
+      "id": 16014,
+      "family": "Furnariidae",
+      "la": "Automolus subulatus",
+      "en": "Eastern Woodhaunter"
+    },
+    {
+      "id": 31101,
+      "family": "Passerellidae",
+      "la": "Arremon virenticeps",
+      "en": "Green-striped Brushfinch"
+    },
+    {
+      "id": 5876,
+      "family": "Apodidae",
+      "la": "Rhaphidura sabini",
+      "en": "Sabine's Spinetail"
+    },
+    {
+      "id": 20963,
+      "family": "Paridae",
+      "la": "Poecile hudsonicus",
+      "en": "Boreal Chickadee"
+    },
+    {
+      "id": 25912,
+      "family": "Troglodytidae",
+      "la": "Pheugopedius fasciatoventris",
+      "en": "Black-bellied Wren"
+    },
+    {
+      "id": 15774,
+      "family": "Furnariidae",
+      "la": "Lepidocolaptes duidae",
+      "en": "Duida Woodcreeper"
+    },
+    {
+      "id": 30861,
+      "family": "Emberizidae",
+      "la": "Emberiza calandra",
+      "en": "Corn Bunting"
+    },
+    {
+      "id": 10585,
+      "family": "Picidae",
+      "la": "Colaptes fernandinae",
+      "en": "Fernandina's Flicker"
+    },
+    {
+      "id": 447,
+      "family": "Anatidae",
+      "la": "Chenonetta jubata",
+      "en": "Maned Duck"
+    },
+    {
+      "id": 5396,
+      "family": "Ardeidae",
+      "la": "Ardeola bacchus",
+      "en": "Chinese Pond Heron"
+    },
+    {
+      "id": 10345,
+      "family": "Picidae",
+      "la": "Meiglyptes tristis",
+      "en": "Zebra Woodpecker"
+    },
+    {
+      "id": 15294,
+      "family": "Rhinocryptidae",
+      "la": "Scytalopus androstictus",
+      "en": "Loja Tapaculo"
+    },
+    {
+      "id": 30381,
+      "family": "Fringillidae",
+      "la": "Rhodopechys sanguineus",
+      "en": "Crimson-winged Finch"
+    },
+    {
+      "id": 5156,
+      "family": "Threskiornithidae",
+      "la": "Theristicus caerulescens",
+      "en": "Plumbeous Ibis"
+    },
+    {
+      "id": 15054,
+      "family": "Thamnophilidae",
+      "la": "Percnostola arenarum",
+      "en": "Allpahuayo Antbird"
+    },
+    {
+      "id": 30141,
+      "family": "Fringillidae",
+      "la": "Euphonia hirundinacea",
+      "en": "Yellow-throated Euphonia"
+    },
+    {
+      "id": 4916,
+      "family": "Procellariidae",
+      "la": "Halobaena caerulea",
+      "en": "Blue Petrel"
+    },
+    {
+      "id": 24952,
+      "family": "Leiothrichidae",
+      "la": "Heterophasia desgodinsi",
+      "en": "Black-headed Sibia"
+    },
+    {
+      "id": 14814,
+      "family": "Thamnophilidae",
+      "la": "Willisornis vidua",
+      "en": "Xingu Scale-backed Antbird"
+    },
+    {
+      "id": 29901,
+      "family": "Motacillidae",
+      "la": "Macronyx aurantiigula",
+      "en": "Pangani Longclaw"
+    },
+    {
+      "id": 4676,
+      "family": "Gaviidae",
+      "la": "Gavia pacifica",
+      "en": "Pacific Loon"
+    },
+    {
+      "id": 19763,
+      "family": "Paradisaeidae",
+      "la": "Astrapia splendidissima",
+      "en": "Splendid Astrapia"
+    },
+    {
+      "id": 24712,
+      "family": "Pellorneidae",
+      "la": "Pellorneum pyrrogenys",
+      "en": "Temminck's Babbler"
+    },
+    {
+      "id": 19523,
+      "family": "Monarchidae",
+      "la": "Myiagra vanikorensis",
+      "en": "Vanikoro Flycatcher"
+    },
+    {
+      "id": 24472,
+      "family": "Timaliidae",
+      "la": "Pomatorhinus musicus",
+      "en": "Taiwan Scimitar Babbler"
+    },
+    {
+      "id": 4196,
+      "family": "Turnicidae",
+      "la": "Ortyxelos meiffrenii",
+      "en": "Quail-plover"
+    },
+    {
+      "id": 9145,
+      "family": "Todidae",
+      "la": "Todus angustirostris",
+      "en": "Narrow-billed Tody"
+    },
+    {
+      "id": 29181,
+      "family": "Ploceidae",
+      "la": "Malimbus coronatus",
+      "en": "Red-crowned Malimbe"
+    },
+    {
+      "id": 3956,
+      "family": "Charadriidae",
+      "la": "Anarhynchus alexandrinus",
+      "en": "Kentish Plover"
+    },
+    {
+      "id": 19043,
+      "family": "Pachycephalidae",
+      "la": "Pachycephala cinerea",
+      "en": "Mangrove Whistler"
+    },
+    {
+      "id": 13854,
+      "family": "Tyrannidae",
+      "la": "Myiodynastes chrysocephalus",
+      "en": "Golden-crowned Flycatcher"
+    },
+    {
+      "id": 28941,
+      "family": "Ploceidae",
+      "la": "Dinemellia dinemelli",
+      "en": "White-headed Buffalo Weaver"
+    },
+    {
+      "id": 33650,
+      "family": "Thraupidae",
+      "la": "Ixothraupis guttata",
+      "en": "Speckled Tanager"
+    },
+    {
+      "id": 23512,
+      "family": "Pycnonotidae",
+      "la": "Pycnonotus xantholaemus",
+      "en": "Yellow-throated Bulbul"
+    },
+    {
+      "id": 18323,
+      "family": "Vangidae",
+      "la": "Newtonia brunneicauda",
+      "en": "Common Newtonia"
+    },
+    {
+      "id": 13134,
+      "family": "Tyrannidae",
+      "la": "Phylloscartes flavovirens",
+      "en": "Panama Tyrannulet"
+    },
+    {
+      "id": 18083,
+      "family": "Malaconotidae",
+      "la": "Dryoscopus angolensis",
+      "en": "Pink-footed Puffback"
+    },
+    {
+      "id": 33170,
+      "family": "Thraupidae",
+      "la": "Kleinothraupis parodii",
+      "en": "Parodi's Hemispingus"
+    },
+    {
+      "id": 12894,
+      "family": "Tityridae",
+      "la": "Pachyramphus surinamus",
+      "en": "Glossy-backed Becard"
+    },
+    {
+      "id": 17843,
+      "family": "Campephagidae",
+      "la": "Edolisoma morio",
+      "en": "Sulawesi Cicadabird"
+    },
+    {
+      "id": 22792,
+      "family": "Hirundinidae",
+      "la": "Delichon dasypus",
+      "en": "Asian House Martin"
+    },
+    {
+      "id": 27741,
+      "family": "Muscicapidae",
+      "la": "Myophonus melanurus",
+      "en": "Shiny Whistling Thrush"
+    },
+    {
+      "id": 27501,
+      "family": "Muscicapidae",
+      "la": "Cyornis omissus",
+      "en": "Sulawesi Blue Flycatcher"
+    },
+    {
+      "id": 2036,
+      "family": "Cuculidae",
+      "la": "Coccyzus melacoryphus",
+      "en": "Dark-billed Cuckoo"
+    },
+    {
+      "id": 17123,
+      "family": "Meliphagidae",
+      "la": "Myzomela vulnerata",
+      "en": "Black-breasted Myzomela"
+    },
+    {
+      "id": 6985,
+      "family": "Trochilidae",
+      "la": "Taphrospilus hypostictus",
+      "en": "Many-spotted Hummingbird"
+    }
+  ]
+}

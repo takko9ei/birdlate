@@ -1,0 +1,13 @@
+{
+  "version": "sample-1",
+  "schema": 1,
+  "sha": "9e5fd0566c33797a12de7c261d3f4818b585433c148029b0e90461d822d1a39e",
+  "size": 81477,
+  "license": "AviList Core Team 2026 CC BY 4.0 + private scenario B",
+  "coverage": {
+    "en": 200,
+    "la": 200,
+    "zh-CN": 1,
+    "ja": 1
+  }
+}
