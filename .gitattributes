@@ -1,0 +1,2 @@
+# Byte-pinned normalized checklist must survive Windows checkouts.
+tools/data/avilist.json text eol=lf
