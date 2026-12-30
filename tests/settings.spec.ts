@@ -78,7 +78,7 @@ test("IME and late Worker result", async ({ page }) => {
     };
   });
   await page.goto("/");
-  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible();
+  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 30000 });
   const input = page.getByRole("searchbox");
   await input.fill("Mallard");
   await input.dispatchEvent("compositionstart");

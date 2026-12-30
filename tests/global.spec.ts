@@ -61,6 +61,7 @@ test("corrupt block fails closed and recovers", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByText(/本地数据不可用/)).toBeVisible();
   await expect(page.getByText(/✓ 离线就绪/)).toHaveCount(0);
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await page.unrouteAll();
   await page.reload();
   await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 30000 });
