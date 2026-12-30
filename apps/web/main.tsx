@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { usePrefs, save, restore, Combinations } from "./preferences";
-import { official } from "../../packages/core";
+import { official, compare } from "../../packages/core";
 import {
   labels,
   langs,
@@ -17,7 +17,7 @@ const worker = new Worker(
 );
 function App() {
   const {
-    options: { out, input, strict, tab },
+    options: { out, input, strict, tab, ioc },
     temporary,
   } = usePrefs();
   const [raw, setRaw] = useState(""),
@@ -105,14 +105,15 @@ function App() {
   }, []);
   useEffect(() => {
     if (!composing && ready && raw.trim())
-      worker.postMessage({ id: ++seq.current, raw, input });
-  }, [raw, input, ready, composing]);
+      worker.postMessage({ id: ++seq.current, raw, input, ioc });
+  }, [raw, input, ready, composing, ioc]);
   const hit = hits.find((h) => h.b.id === picked) ?? unique(hits),
     b = hit ? official(hit.b, strict) : undefined;
   useEffect(() => {
     msg("");
     setManual("");
   }, [strict, out, tab]);
+  const relation = b ? compare(b) : undefined;
   const shown = out.filter((l) => b?.[l]);
   async function copy(text: string) {
     setManual("");
@@ -135,7 +136,17 @@ function App() {
           <img src="/192.png" width="36" alt="" />
           BirdLate
         </strong>
-        <small>AviList v2026 · 11,172 种</small>
+        <select
+          aria-label="查询名录"
+          value={ioc ? "ioc" : "av"}
+          onChange={(e) => {
+            reset();
+            save({ ioc: e.target.value === "ioc" });
+          }}
+        >
+          <option value="av">AviList v2026 · 11,172 种</option>
+          <option value="ioc">IOC 15.2 · 中日英 · 11,250 种</option>
+        </select>
       </header>
       <main>
         <section>
@@ -247,7 +258,7 @@ function App() {
                 checked={strict}
                 onChange={() => save({ strict: !strict })}
               />
-              严格模式 · 只输出 AviList 原表名称
+              严格模式 · 只输出当前名录有据名称
             </label>
             <label>
               <input
@@ -258,7 +269,13 @@ function App() {
               整组用制表符分隔
             </label>
           </details>
-          {strict && <p>严格模式 · 中日示例及旧名仅供搜索</p>}
+          {strict && (
+            <p>
+              {ioc
+                ? "严格模式 · IOC 原表"
+                : "严格模式 · 中日示例及旧名仅供搜索"}
+            </p>
+          )}
           {!b && hits.length > 0 && (
             <>
               <h3>
@@ -296,6 +313,7 @@ function App() {
                       raw,
                       input,
                       cursor: next,
+                      ioc,
                     });
                     setNext(undefined);
                   }}
@@ -323,7 +341,21 @@ function App() {
                     : "当前名称包暂无匹配"}
               </h2>
               <p>
-                英文和学名各 11,172 种。中日名仅红尾水鸲示例。
+                {ioc ? (
+                  "IOC 15.2 · 日文 10,704 种，中文 11,208 种，未标地区。"
+                ) : (
+                  <>
+                    英文和学名各 11,172 种。中日名仅红尾水鸲示例。
+                    <button
+                      onClick={() => {
+                        reset();
+                        save({ ioc: true });
+                      }}
+                    >
+                      切换到 IOC 查中日名
+                    </button>
+                  </>
+                )}
                 {input.length < 4 && (
                   <>
                     仅搜索了{input.map((l) => labels[l]).join("、")}。
@@ -339,7 +371,11 @@ function App() {
                 )}
               </p>
               <div className={styles.flex}>
-                {["红尾水鸲", "かわびたき", "Common Kingfisher"].map((s) => (
+                {[
+                  "红尾水鸲",
+                  ioc ? "ルリビタキ" : "かわびたき",
+                  "Common Kingfisher",
+                ].map((s) => (
                   <button
                     key={s}
                     onClick={() => {
@@ -365,10 +401,32 @@ function App() {
                     ? "精确命中"
                     : "已选候选"}
               </small>
+              {relation && relation.scope !== "unknown" && (
+                <aside>
+                  <strong>
+                    {relation.scope === "broader"
+                      ? "此种在 IOC 分为两个种"
+                      : "在 AviList 归入较广范围"}
+                  </strong>
+                  <p>范围不同，不能等同互译。以下名称仅属当前名录。</p>
+                  {relation.targets.map((t) => (
+                    <div key={t.id}>
+                      <i>{t.la}</i> · {t.id}
+                    </div>
+                  ))}
+                  <small>{relation.evidence}</small>
+                </aside>
+              )}
               {out.map((l) => (
                 <div key={l} className={styles.row}>
                   <div>
-                    <small>{labels[l]}</small>
+                    <small>
+                      {labels[l]}
+                      {l === "zh" && ioc
+                        ? " · 未分地区" +
+                          ((b.zhNames?.length ?? 0) > 1 ? " · 原表并列" : "")
+                        : ""}
+                    </small>
                     <h2 lang={l}>
                       {b[l] ?? (strict ? "原表缺名" : "尚无该语言名称")}
                     </h2>
@@ -392,7 +450,19 @@ function App() {
                       </button>
                       <details>
                         <summary>出处</summary>
-                        {l === "en" || l === "la" ? (
+                        {ioc ? (
+                          <>
+                            IOU · IOC 15.2 · {b.ioc} ·{" "}
+                            {l === "la"
+                              ? "NameUsage.tsv"
+                              : "VernacularName.tsv / " +
+                                { zh: "zho", ja: "jpn", en: "eng" }[l]}{" "}
+                            ·{" "}
+                            <a href="https://doi.org/10.48580/d4g8">
+                              GBIF 归档
+                            </a>
+                          </>
+                        ) : l === "en" || l === "la" ? (
                           <>
                             AviList Core Team 2026 · 种 #{b.id} ·{" "}
                             {l === "en"
@@ -411,6 +481,14 @@ function App() {
                   )}
                 </div>
               ))}
+              <details>
+                <summary>跨名录核对</summary>
+                {relation?.from} ·{" "}
+                {relation?.scope === "unknown"
+                  ? "暂无已核范围关系，不能据同名推定等价。"
+                  : "范围有变化，见卡片上方。"}
+                切换名录会用原输入独立查找。
+              </details>
               <button
                 disabled={!shown.length}
                 aria-pressed="true"
@@ -436,7 +514,7 @@ function App() {
         <details>
           <summary>
             {ready && offline && !error ? "✓ 离线就绪" : "离线未就绪"} ·{" "}
-            {meta.version} · 英文及学名 · 中日示例 1 种
+            {meta.version} · AviList + IOC · 中日英及学名
           </summary>
           <p>
             持久化存储 · {persist} · {meta.size} B ·
@@ -444,6 +522,12 @@ function App() {
           </p>
           <button onClick={() => location.reload()}>重新加载并自检</button>
           <p>
+            IOU (2026) ·{" "}
+            <a href="https://doi.org/10.48580/d4g8">
+              IOC World Bird List 15.2 via GBIF
+            </a>{" "}
+            · CC BY 4.0 · 提取种级名称并索引，中文并列项用 ／ 分隔。
+            <br />
             AviList Core Team. 2026.{" "}
             <a href="https://www.avilist.org/checklist/v2026/">
               AviList: The Global Avian Checklist, v2026
@@ -451,7 +535,7 @@ function App() {
             ·{" "}
             <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>{" "}
             · © 2026 AviList Core Team。提取全部种级行，转换为 JSON
-            并建立检索索引。中日名和旧名另取自需求示例。
+            并建立检索索引。AviList 页的中日名和旧名另取自需求示例。
           </p>
         </details>
       </footer>

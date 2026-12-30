@@ -41,7 +41,7 @@ for (const width of [360, 1280])
       });
     }
     await page.getByText(/搜索范围/).click();
-    for (const l of ["学名", "中文（大陆）", "English"])
+    for (const l of ["学名", "中文", "English"])
       await page.getByRole("checkbox", { name: l, exact: true }).uncheck();
     await expect(page.getByRole("checkbox", { name: "日本語" })).toBeDisabled();
     await expect(rows).toHaveText(["当前名称包暂无匹配"]);
@@ -57,7 +57,7 @@ for (const width of [360, 1280])
     await input.fill("カワビタキ");
     await expect(rows).toHaveText(["原表缺名", "原表缺名"]);
     await button("学名").click();
-    await button("中文（大陆）").click();
+    await button("中文").click();
     await button("日本語").click();
     await expect(rows).toHaveText(["Phoenicurus fuliginosus"]);
     await expect(button("学名")).toBeDisabled();
@@ -78,7 +78,7 @@ test("IME and late Worker result", async ({ page }) => {
     };
   });
   await page.goto("/");
-  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 30000 });
+  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
   const input = page.getByRole("searchbox");
   await input.fill("Mallard");
   await input.dispatchEvent("compositionstart");

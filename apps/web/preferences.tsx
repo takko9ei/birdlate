@@ -8,18 +8,20 @@ type Options = {
   out: Lang[];
   input: Lang[];
   strict: boolean;
+  ioc: boolean;
   tab: boolean;
   custom: Preset[];
 };
 const builtins: Preset[] = [
-  { name: "中日", out: ["zh-CN", "ja"] },
-  { name: "中日英", out: ["zh-CN", "ja", "en"] },
+  { name: "中日", out: ["zh", "ja"] },
+  { name: "中日英", out: ["zh", "ja", "en"] },
   { name: "资料整理", out: langs },
 ];
 const defaults: Options = {
   out: langs,
   input: langs,
   strict: false,
+  ioc: false,
   tab: false,
   custom: [],
 };
@@ -38,6 +40,17 @@ function temporary() {
 export async function restore() {
   try {
     const [v, legacy] = await db.bulkGet(["options", "out"]);
+    function migrate(a: unknown) {
+      if (Array.isArray(a))
+        a.forEach((x, i) => {
+          if (x === "zh-CN") a[i] = "zh";
+        });
+    }
+    migrate(legacy);
+    migrate(v?.out);
+    migrate(v?.input);
+    if (Array.isArray(v?.custom))
+      v.custom.forEach((p: Preset) => migrate(p.out));
     if (usePrefs.getState().options !== defaults) return;
     if (
       v &&
@@ -46,7 +59,7 @@ export async function restore() {
       Array.isArray(v.custom) &&
       v.custom.every((x: Preset) => typeof x.name === "string" && valid(x.out))
     )
-      usePrefs.setState({ options: v });
+      usePrefs.setState({ options: { ...defaults, ...v } });
     else if (valid(legacy))
       usePrefs.setState({ options: { ...defaults, out: legacy } });
   } catch {

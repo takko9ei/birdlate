@@ -18,6 +18,10 @@ def extract(file):
     book=openpyxl.load_workbook(file,read_only=True,data_only=True)
     if not any("CC BY 4.0" in str(r[0]) for r in book['Recommended citation'].values):
         raise ValueError('License not verified')
+    # The only reviewed cross-list event in the client. Do not accept a proposal.
+    decisions=[r for r in book["Decision summaries"].values if r[4]=="2026-051"]
+    if len(decisions)!=1 or decisions[0][:4]!=(8,6004,"Apus affinis","lump") or "Apus nipalensis" not in decisions[0][5]:
+        raise ValueError("Recheck Apus scope evidence")
     sheet=book['AviList v2026']
     expected=['#','RANK','FAMILY','SCIENTIFIC NAME','ENGLISH NAME: AVILIST']
     header=next(sheet.values)
