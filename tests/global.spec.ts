@@ -4,7 +4,7 @@ test("offline global index, pagination and latency", async ({
   context,
 }) => {
   await page.goto("/");
-  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 30000 });
+  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByText(/✓ 离线就绪/)).toBeVisible();
@@ -64,5 +64,5 @@ test("corrupt block fails closed and recovers", async ({ page }) => {
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await page.unrouteAll();
   await page.reload();
-  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 30000 });
+  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
 });

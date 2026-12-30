@@ -9,7 +9,12 @@ import {
   type Hits,
 } from "../core";
 import meta from "../../apps/web/meta.json";
-type Gram = { key: string; ids?: number[]; words?: Record<string, number[]> };
+type Gram = {
+  entries?: Record<string, Gram>;
+  key: string;
+  ids?: number[];
+  words?: Record<string, number[]>;
+};
 const db = new Dexie("BirdLate-" + meta.sha) as Dexie & {
   birds: Table<Bird, number>;
   grams: Table<Gram, string>;
@@ -17,15 +22,22 @@ const db = new Dexie("BirdLate-" + meta.sha) as Dexie & {
 };
 db.version(1).stores({ birds: "id", grams: "key", checks: "sha" });
 const cache = new Map<string, Gram>();
-async function read(k: string) {
-  const found = cache.get(k);
-  if (found) return found;
-  const row = await db.grams.get(k);
-  if (row) {
-    if (cache.size >= 48) cache.delete(cache.keys().next().value!);
-    cache.set(k, row);
+function bucket(token: string) {
+  let n = 0;
+  for (const c of token) n = (n * 31 + c.codePointAt(0)!) % 4096;
+  return "ioc:" + n;
+}
+async function read(token: string, ioc: boolean) {
+  const k = ioc ? bucket(token) : token;
+  let row = cache.get(k);
+  if (!row) {
+    row = await db.grams.get(k);
+    if (row) {
+      if (cache.size >= 48) cache.delete(cache.keys().next().value!);
+      cache.set(k, row);
+    }
   }
-  return row;
+  return ioc ? row?.entries?.[token] : row;
 }
 async function verify(ids: number[], raw: string, input: Lang[]) {
   return match(
@@ -34,21 +46,22 @@ async function verify(ids: number[], raw: string, input: Lang[]) {
     input,
   );
 }
-async function search(raw: string, input: Lang[], cursor = 0) {
+async function search(raw: string, input: Lang[], cursor = 0, ioc = false) {
   const q = key(raw);
   if (!q) return { hits: [] };
   // Check the full exact bucket first, regardless of page size or input language.
-  const words = (await read("=" + q.slice(0, 2)))?.words;
+  const chars = Array.from(q);
+  const words = (await read("=" + chars.slice(0, 2).join(""), ioc))?.words;
   if (words && Object.hasOwn(words, q)) {
     const hits = (await verify([...new Set(words[q])], raw, input)).filter(
-      (h) => h.exact,
+      (h) => h.exact || h.conflict,
     );
     if (hits.length) return { hits };
   }
   const tokens = [
     ...new Set(
-      Array.from({ length: Math.max(1, q.length - 1) }, (_, i) =>
-        q.slice(i, i + 2),
+      Array.from({ length: Math.max(1, chars.length - 1) }, (_, i) =>
+        chars.slice(i, i + 2).join(""),
       ),
     ),
   ];
@@ -57,7 +70,7 @@ async function search(raw: string, input: Lang[], cursor = 0) {
   for (const l of locales) {
     const lists = (
       await Promise.all(
-        tokens.map(async (t) => (await read(l + ":" + t))?.ids ?? []),
+        tokens.map(async (t) => (await read(l + ":" + t, ioc))?.ids ?? []),
       )
     ).sort((a, b) => a.length - b.length);
     let ids = lists[0];
@@ -91,6 +104,13 @@ async function check() {
     ["Stilpnia cayana", 33692],
   ] as const)
     if (unique((await search(raw, langs)).hits)?.b.id !== id) return false;
+  for (const q of ["ルリビタキ", "红胁蓝尾鸲"]) {
+    if (
+      unique((await search(q, langs, 0, true)).hits)?.b.ioc !==
+      "Tarsiger_cyanurus"
+    )
+      return false;
+  }
   return (await search("水鸲", langs)).hits[0]?.b.id === 27919;
 }
 async function init() {
@@ -121,12 +141,13 @@ async function init() {
   });
 }
 self.onmessage = async ({ data }) => {
-  const { id, raw, input, cursor } = data;
+  const { id, raw, input, cursor, ioc } = data;
   try {
     if (!id) {
       await init();
       postMessage({ ready: true });
-    } else postMessage({ id, cursor, ...(await search(raw, input, cursor)) });
+    } else
+      postMessage({ id, cursor, ...(await search(raw, input, cursor, ioc)) });
   } catch {
     postMessage({ error: true, id });
   }
