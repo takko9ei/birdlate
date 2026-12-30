@@ -1,3 +1,5 @@
+> 0.9 更新见 [SCOPE.md](SCOPE.md)。以下来源台账保留 0.4 时的核查状态。
+
 # BirdLate 0.4 数据台账 · 2026-12-30
 
 ## IOC World Bird List 15.2
