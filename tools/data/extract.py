@@ -15,16 +15,23 @@ def extract(file):
     db=sqlite3.connect(':memory:')
     db.execute('create table birds(id integer primary key, family, la, en)')
     ranks=collections.Counter()
-    for r in openpyxl.load_workbook(file,read_only=True,data_only=True).worksheets[0].iter_rows(min_row=2,values_only=True):
+    book=openpyxl.load_workbook(file,read_only=True,data_only=True)
+    if not any("CC BY 4.0" in str(r[0]) for r in book['Recommended citation'].values):
+        raise ValueError('License not verified')
+    sheet=book['AviList v2026']
+    expected=['#','RANK','FAMILY','SCIENTIFIC NAME','ENGLISH NAME: AVILIST']
+    header=next(sheet.values)
+    if [header[i] for i in (0,1,3,4,7)]!=expected: raise ValueError('Fields changed')
+    for r in sheet.iter_rows(min_row=2,values_only=True):
         if not r[1]: continue
         ranks[r[1]]+=1
         if r[1]=='species':
             row=Species(id=r[0],family=r[3],la=r[4],en=r[7])
             db.execute('insert into birds values(?,?,?,?)',tuple(row.model_dump().values()))
-    focus='Phoenicurus fuliginosus Passer montanus Parus minor Corvus macrorhynchos Corvus corone Anas zonorhyncha Anas platyrhynchos Ardea cinerea Egretta garzetta Alcedo atthis Hypsipetes amaurotis Zosterops japonicus Motacilla alba Hirundo rustica Columba livia Streptopelia orientalis Phoenicurus auroreus Troglodytes aedon'.split()
-    names=[' '.join(x) for x in zip(focus[::2],focus[1::2])]
-    rows=db.execute('select * from birds order by la in ('+','.join('?'*len(names))+') desc, (id*7919)%65537,id limit 200',names)
-    sample=[dict(zip(Species.model_fields,r)) for r in rows]
-    print(ranks,sample[:18])
-    Path('tools/data/sample.json').write_text(json.dumps(dict(source=URL,sha256=SHA,ranks=ranks,species=sample),ensure_ascii=False,indent=2))
+    rows=db.execute('select * from birds order by id')
+    birds=[dict(zip(Species.model_fields,r)) for r in rows]
+    if len(birds)!=11172: raise ValueError('Unexpected coverage')
+    print(ranks, birds[0], birds[-1])
+    data=dict(source=URL,sha256=SHA,ranks=ranks,species=birds)
+    Path('tools/data/avilist.json').write_text(json.dumps(data,ensure_ascii=False,indent=1)+'\n')
 if __name__=='__main__': extract(sys.argv[1])

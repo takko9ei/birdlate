@@ -44,7 +44,7 @@ for (const width of [360, 1280])
     for (const l of ["学名", "中文（大陆）", "English"])
       await page.getByRole("checkbox", { name: l, exact: true }).uncheck();
     await expect(page.getByRole("checkbox", { name: "日本語" })).toBeDisabled();
-    await expect(rows).toHaveText(["样例范围内暂无匹配"]);
+    await expect(rows).toHaveText(["当前名称包暂无匹配"]);
     await expect(input).toHaveValue("Plumbeous Redstart");
     await input.fill("かわびたき");
     await expect(rows).toHaveText(["カワビタキ", "红尾水鸲"]);
@@ -78,7 +78,7 @@ test("IME and late Worker result", async ({ page }) => {
     };
   });
   await page.goto("/");
-  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible();
+  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 30000 });
   const input = page.getByRole("searchbox");
   await input.fill("Mallard");
   await input.dispatchEvent("compositionstart");

@@ -1,69 +1,132 @@
 import Dexie, { type Table } from "dexie";
-import { match, key, langs, unique, type Bird, type Lang } from "../core";
+import {
+  match,
+  key,
+  langs,
+  unique,
+  type Bird,
+  type Lang,
+  type Hits,
+} from "../core";
 import meta from "../../apps/web/meta.json";
+type Gram = { key: string; ids?: number[]; words?: Record<string, number[]> };
 const db = new Dexie("BirdLate-" + meta.sha) as Dexie & {
   birds: Table<Bird, number>;
-  grams: Table<{ key: string; ids: number[] }, string>;
+  grams: Table<Gram, string>;
   checks: Table<{ sha: string }, string>;
 };
 db.version(1).stores({ birds: "id", grams: "key", checks: "sha" });
-async function search(raw: string, input: Lang[]) {
-  const q = key(raw);
-  if (!q) return [];
-  const grams = Array.from(
-    new Set(
-      Array.from({ length: Math.max(1, q.length - 1) }, (_, i) =>
-        q.slice(i, i + 2),
-      ),
-    ),
-  );
-  const lists = (await db.grams.bulkGet(grams))
-    .map((r) => r?.ids ?? [])
-    .sort((a, b) => a.length - b.length);
-  let ids = lists[0];
-  for (const list of lists.slice(1)) {
-    const s = new Set(list);
-    ids = ids.filter((x) => s.has(x));
+const cache = new Map<string, Gram>();
+async function read(k: string) {
+  const found = cache.get(k);
+  if (found) return found;
+  const row = await db.grams.get(k);
+  if (row) {
+    if (cache.size >= 48) cache.delete(cache.keys().next().value!);
+    cache.set(k, row);
   }
+  return row;
+}
+async function verify(ids: number[], raw: string, input: Lang[]) {
   return match(
     (await db.birds.bulkGet(ids)).filter((x): x is Bird => !!x),
     raw,
     input,
   );
 }
+async function search(raw: string, input: Lang[], cursor = 0) {
+  const q = key(raw);
+  if (!q) return { hits: [] };
+  // Check the full exact bucket first, regardless of page size or input language.
+  const words = (await read("=" + q.slice(0, 2)))?.words;
+  if (words && Object.hasOwn(words, q)) {
+    const hits = (await verify([...new Set(words[q])], raw, input)).filter(
+      (h) => h.exact,
+    );
+    if (hits.length) return { hits };
+  }
+  const tokens = [
+    ...new Set(
+      Array.from({ length: Math.max(1, q.length - 1) }, (_, i) =>
+        q.slice(i, i + 2),
+      ),
+    ),
+  ];
+  const locales = input.includes("en") ? [...input, "old"] : input;
+  const candidates = new Set<number>();
+  for (const l of locales) {
+    const lists = (
+      await Promise.all(
+        tokens.map(async (t) => (await read(l + ":" + t))?.ids ?? []),
+      )
+    ).sort((a, b) => a.length - b.length);
+    let ids = lists[0];
+    for (const list of lists.slice(1)) {
+      if (!ids.length) break;
+      const s = new Set(list);
+      ids = ids.filter((x) => s.has(x));
+    }
+    for (const id of ids) candidates.add(id);
+  }
+  const ids = [...candidates].sort((a, b) => a - b);
+  const hits: Hits = [];
+  for (let i = cursor; i < ids.length; i += 48) {
+    for (const hit of await verify(ids.slice(i, i + 48), raw, input)) {
+      if (hits.length === 40) return { hits, next: ids.indexOf(hit.b.id, i) };
+      hits.push(hit);
+    }
+  }
+  return { hits };
+}
 async function check() {
-  return (
-    !!(await db.checks.get(meta.sha)) &&
-    (await db.birds.count()) === 200 &&
-    unique(await search("かわびたき", langs))?.b.id === 27919
-  );
+  if (
+    !(await db.checks.get(meta.sha)) ||
+    (await db.birds.count()) !== meta.species ||
+    (await db.grams.count()) !== meta.grams
+  )
+    return false;
+  for (const [raw, id] of [
+    ["かわびたき", 27919],
+    ["Somali Ostrich", 4],
+    ["Stilpnia cayana", 33692],
+  ] as const)
+    if (unique((await search(raw, langs)).hits)?.b.id !== id) return false;
+  return (await search("水鸲", langs)).hits[0]?.b.id === 27919;
 }
 async function init() {
   if (await check()) return;
-  const bytes = await (await fetch("/data/sample.json")).arrayBuffer();
-  const digest = Array.from(
-    new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
-    (x) => x.toString(16).padStart(2, "0"),
-  ).join("");
-  if (bytes.byteLength !== meta.size || digest !== meta.sha)
-    throw Error("digest");
-  const pack = JSON.parse(new TextDecoder().decode(bytes));
+  cache.clear();
+  let loaded = 0;
+  for (const chunk of meta.chunks) {
+    const res = await fetch("/data/" + chunk.path, { cache: "no-store" });
+    if (!res.ok) throw Error("fetch");
+    const bytes = await res.arrayBuffer();
+    const digest = Array.from(
+      new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
+      (x) => x.toString(16).padStart(2, "0"),
+    ).join("");
+    if (bytes.byteLength !== chunk.size || digest !== chunk.sha)
+      throw Error("digest");
+    const rows = JSON.parse(new TextDecoder().decode(bytes));
+    if (!Array.isArray(rows) || rows.length !== chunk.count)
+      throw Error("count");
+    // Idempotent writes to a content-addressed DB. Unverified generations stay unreadable.
+    await db.table(chunk.table).bulkPut(rows);
+    loaded += chunk.size;
+    postMessage({ loaded });
+  }
   await db.transaction("rw", db.birds, db.grams, db.checks, async () => {
-    await db.birds.clear();
-    await db.grams.clear();
-    await db.birds.bulkAdd(pack.birds);
-    await db.grams.bulkAdd(pack.grams);
-    await db.checks.put({ sha: digest });
+    await db.checks.put({ sha: meta.sha });
     if (!(await check())) throw Error("probe");
   });
 }
 self.onmessage = async ({ data }) => {
-  const { id, raw, input } = data;
+  const { id, raw, input, cursor } = data;
   try {
     if (!id) {
       await init();
       postMessage({ ready: true });
-    } else postMessage({ id, hits: await search(raw, input) });
+    } else postMessage({ id, cursor, ...(await search(raw, input, cursor)) });
   } catch {
     postMessage({ error: true, id });
   }

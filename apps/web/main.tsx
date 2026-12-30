@@ -22,6 +22,8 @@ function App() {
   } = usePrefs();
   const [raw, setRaw] = useState(""),
     [composing, setComposing] = useState(false),
+    [next, setNext] = useState<number>(),
+    [loaded, setLoaded] = useState(0),
     [hits, setHits] = useState<Hits>([]),
     [picked, pick] = useState<number>(),
     [zoom, setZoom] = useState<Lang>(),
@@ -37,6 +39,7 @@ function App() {
     dialog = useRef<HTMLDialogElement>(null);
   function reset() {
     seq.current++;
+    setNext(undefined);
     setHits([]);
     pick(undefined);
     msg("");
@@ -68,6 +71,10 @@ function App() {
         .catch(() => setPersist("申请失败"));
     worker.onmessage = ({ data: d }) => {
       if (d.id && seq.current !== d.id) return;
+      if (d.loaded) {
+        setLoaded(d.loaded);
+        return;
+      }
       if (d.error) {
         fail(true);
         setReady(false);
@@ -76,7 +83,10 @@ function App() {
       if (d.ready) {
         setReady(true);
         check();
-      } else setHits(d.hits);
+      } else {
+        setHits((prev) => (d.cursor ? [...prev, ...d.hits] : d.hits));
+        setNext(d.next);
+      }
     };
     worker.onerror = () => fail(true);
     worker.postMessage({});
@@ -125,7 +135,7 @@ function App() {
           <img src="/192.png" width="36" alt="" />
           BirdLate
         </strong>
-        <small>AviList v2026 · 200 种样例</small>
+        <small>AviList v2026 · 11,172 种</small>
       </header>
       <main>
         <section>
@@ -251,7 +261,10 @@ function App() {
           {strict && <p>严格模式 · 中日示例及旧名仅供搜索</p>}
           {!b && hits.length > 0 && (
             <>
-              <h3>请选择候选 · {hits.length}</h3>
+              <h3>
+                请选择候选 · {hits.length}
+                {next ? "＋" : ""}
+              </h3>
               {hits.map(({ b, via }) => (
                 <button
                   data-candidate
@@ -275,6 +288,21 @@ function App() {
                   </small>
                 </button>
               ))}
+              {next && (
+                <button
+                  onClick={() => {
+                    worker.postMessage({
+                      id: ++seq.current,
+                      raw,
+                      input,
+                      cursor: next,
+                    });
+                    setNext(undefined);
+                  }}
+                >
+                  显示更多候选
+                </button>
+              )}
             </>
           )}
         </section>
@@ -282,7 +310,9 @@ function App() {
           {error ? (
             <p>本地数据不可用，请检查空间并联网刷新。</p>
           ) : !ready ? (
-            <p>正在校验并准备名称包…</p>
+            <p>
+              正在校验并准备名称包 · {Math.floor((loaded / meta.size) * 100)}%
+            </p>
           ) : !b || !hit ? (
             <>
               <h2>
@@ -290,11 +320,23 @@ function App() {
                   ? "试查一个鸟名"
                   : hits.length
                     ? "等待选择"
-                    : "样例范围内暂无匹配"}
+                    : "当前名称包暂无匹配"}
               </h2>
               <p>
-                英文和学名各 200 种，中日名仅红尾水鸲。
-                {input.length < 4 && <>仅搜索了{input.map(l=>labels[l]).join("、")}。<button onClick={()=>{reset();save({input:[...langs]})}}>不限语言重新搜索</button></>}
+                英文和学名各 11,172 种。中日名仅红尾水鸲示例。
+                {input.length < 4 && (
+                  <>
+                    仅搜索了{input.map((l) => labels[l]).join("、")}。
+                    <button
+                      onClick={() => {
+                        reset();
+                        save({ input: [...langs] });
+                      }}
+                    >
+                      不限语言重新搜索
+                    </button>
+                  </>
+                )}
               </p>
               <div className={styles.flex}>
                 {["红尾水鸲", "かわびたき", "Common Kingfisher"].map((s) => (
@@ -328,7 +370,7 @@ function App() {
                   <div>
                     <small>{labels[l]}</small>
                     <h2 lang={l}>
-                      {b[l] ?? (strict ? "原表缺名" : "样例缺名")}
+                      {b[l] ?? (strict ? "原表缺名" : "尚无该语言名称")}
                     </h2>
                   </div>
                   {b[l] && (
@@ -394,7 +436,7 @@ function App() {
         <details>
           <summary>
             {ready && offline && !error ? "✓ 离线就绪" : "离线未就绪"} ·{" "}
-            {meta.version} · 中日英及学名
+            {meta.version} · 英文及学名 · 中日示例 1 种
           </summary>
           <p>
             持久化存储 · {persist} · {meta.size} B ·
@@ -408,7 +450,7 @@ function App() {
             </a>{" "}
             ·{" "}
             <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>{" "}
-            · © 2026 AviList Core Team。节选 200 种，转换为 JSON
+            · © 2026 AviList Core Team。提取全部种级行，转换为 JSON
             并建立检索索引。中日名和旧名另取自需求示例。
           </p>
         </details>
