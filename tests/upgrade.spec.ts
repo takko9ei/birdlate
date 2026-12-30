@@ -90,3 +90,43 @@ test("0.4 real offline install, 0.7 upgrade and disconnected rollback", async ({
     close();
   }
 });
+
+test("0.6 favorite survives offline shell handoff", async ({
+  page,
+  context,
+}) => {
+  test.skip(!process.env.PERSONAL_DIST, "Provide original 0.6 dist");
+  const { config, url, close } = await site(process.env.PERSONAL_DIST!);
+  try {
+    await page.goto(url);
+    await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
+    await page.getByRole("searchbox").fill("红尾水鸲");
+    await page.getByText("收藏此鸟").click();
+    await expect(page.getByText("已收藏 · 取消")).toBeVisible();
+    config.root = resolve("apps/web/dist");
+    await page.evaluate(async () => {
+      const reg = await navigator.serviceWorker.ready;
+      const changed = new Promise<void>((resolve) =>
+        navigator.serviceWorker.addEventListener(
+          "controllerchange",
+          () => resolve(),
+          { once: true },
+        ),
+      );
+      await reg.update();
+      await changed;
+    });
+    await context.setOffline(true);
+    await page.close();
+    const fresh = await context.newPage();
+    await fresh.goto(url);
+    await expect(fresh.getByText("批量查名")).toBeVisible();
+    await expect(fresh.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 15000 });
+    await fresh.getByText("收藏与历史").click();
+    await expect(fresh.getByRole("dialog")).toContainText("保存时快照");
+    await fresh.getByText("按原输入重查").click();
+    await expect(fresh.locator("article h2[lang=ja]")).toHaveText("カワビタキ");
+  } finally {
+    close();
+  }
+});

@@ -93,7 +93,66 @@ function engine(db: Reader) {
     }
     return result;
   }
-  return { gen: db.gen, query };
+  async function batch(
+    lines: string[],
+    input: Lang[],
+    ioc: boolean,
+    progress: (n: number) => void,
+  ) {
+    const keys = lines.map(key);
+    const tokens = [
+      ...new Set(
+        keys
+          .filter(Boolean)
+          .map((q) => "=" + Array.from(q).slice(0, 2).join("")),
+      ),
+    ];
+    if (ioc)
+      tokens.sort((a, b) =>
+        bucket(a) < bucket(b) ? -1 : bucket(a) > bucket(b) ? 1 : 0,
+      );
+    const exact = new Map<string, number[]>();
+    const wanted = new Set(keys);
+    async function tick(n: number) {
+      progress(n);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    // Keep only requested keys. Read index blocks and concept blocks in storage order.
+    for (let i = 0; i < tokens.length; i += 64) {
+      await tick(Math.floor((45 * i) / tokens.length));
+      await Promise.all(
+        tokens.slice(i, i + 64).map(async (token) => {
+          const words = (await read(token, ioc))?.words;
+          if (words)
+            for (const [word, ids] of Object.entries(words))
+              if (wanted.has(word)) exact.set(word, ids);
+        }),
+      );
+    }
+    const ids = [...new Set([...exact.values()].flat())].sort((a, b) => a - b);
+    const records = new Map<number, Bird>();
+    for (let i = 0; i < ids.length; i += 128) {
+      await tick(45 + Math.floor((45 * i) / ids.length));
+      for (const bird of await db.birds(ids.slice(i, i + 128))) {
+        if (!bird) throw Error();
+        records.set(bird.id, bird);
+      }
+    }
+    const results: Hits[] = [];
+    for (let i = 0; i < keys.length; i++) {
+      if (i % 128 === 0) await tick(90 + Math.floor((10 * i) / keys.length));
+      const q = keys[i];
+      results.push(
+        match(
+          [...new Set(exact.get(q))].map((id) => records.get(id)!),
+          q,
+          input,
+        ).filter((h) => h.exact || h.conflict),
+      );
+    }
+    return results;
+  }
+  return { gen: db.gen, query, batch };
 }
 async function probe(reader: Reader) {
   const { query } = engine(reader);
@@ -253,8 +312,29 @@ async function manage(action: string) {
     controller = undefined;
   }
 }
+let job = 0;
 self.onmessage = async ({ data }) => {
   const { id, raw, input, cursor, ioc, action } = data;
+  if (data.batch) {
+    const batch = data.batch;
+    job = batch;
+    if (!data.lines) return;
+    const pinned = active;
+    const start = performance.now();
+    try {
+      if (!pinned || pinned.gen.id !== data.gen) throw Error();
+      function progress(percent: number) {
+        if (job !== batch || active !== pinned) throw Error();
+        postMessage({ batch, percent });
+      }
+      const rows = await pinned.batch(data.lines, input, ioc, progress);
+      progress(100);
+      postMessage({ batch, rows, ms: Math.round(performance.now() - start) });
+    } catch {
+      if (job === batch) postMessage({ batch, failed: true });
+    }
+    return;
+  }
   if (action === "cancel") {
     controller?.abort();
     return;

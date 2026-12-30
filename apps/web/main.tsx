@@ -1,3 +1,4 @@
+import { Batch } from "./batch";
 import { Notebook, usePersonal } from "./personal";
 import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -85,6 +86,7 @@ function App() {
         .then((ok) => setPersist(ok ? "已获准" : "未获准，浏览器可能清理数据"))
         .catch(() => setPersist("申请失败"));
     worker.onmessage = ({ data: d }) => {
+      if (d.batch) return;
       if (d.id && seq.current !== d.id) return;
       if (d.phase) {
         fail(false);
@@ -216,6 +218,7 @@ function App() {
           <option value="ioc">IOC 15.2 · 中日英 · 11,250 种</option>
         </select>
       </header>
+      <Batch worker={worker} gen={pack?.id} />
       {updated && (
         <p role="status">
           新版应用已缓存，请完成当前操作后刷新。

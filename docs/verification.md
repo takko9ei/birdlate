@@ -1,3 +1,17 @@
+# BirdLate 0.7 · 应用接管与批量查名
+
+基于 f595a8e，未改数据和许可。npm run build 通过，Zod 注释有 Rollup 警告。静态文件共 17,663,296 B，11 项预缓存 580.51 KiB。npm test 12 通过，.venv/bin/python -m pytest tests -q 6 通过。
+
+复现旧问题时，在 0.4 安装 0.6 后去掉上轮固定等待，Chromium 4 次有 3 次仍加载 index-CxgNqTl_.js，页面和脚本来自旧 SW，active 为 activated，waiting 为 installed。成功一次加载 index-DeZHy7JL.js，waiting 不存在。新控制器等待旧客户端退出时，快速新导航可能继续占用旧控制器。修复协议见 PACKS.md。
+
+使用真实 0.4 与 0.6 恢复包 dist。修复壳后、加入批量前，Chromium 保留另一旧标签，控制器更换即重开 3/3，安装完成即关闭重开 3/3，均验证旧输入、切包、待复核及离线回退。最终构建使用 README 中的路径变量，生产入口测试如下。
+
+- npm run e2e -- tests/upgrade.spec.ts --project chromium --project webkit --workers 2 通过 4/4。包括 0.6 收藏、切换应用后断网关闭重开、原记录重查。
+- EARLY_CLOSE=1 npm run e2e -- tests/upgrade.spec.ts -g '0.4 real' --project chromium --project webkit --workers 1 早关路径 2/2。两个时序均无固定等待。
+- npm run e2e -- tests/batch.spec.ts tests/personal.spec.ts --project chromium --project webkit --workers 2 通过 6/6。断网校正、手选、撤销、重复和空行、异常筛选、单条并行、个人备份恢复。截图见 batch-1280.png 和 batch-390.png。
+
+云端 Linux 并发测试，各取 IOC 十个物种块的前 100 个不同学名，同页已查六行，断网单次。Chromium 1280 Worker 1191 ms，含同时操作单查到观察首屏 1934 ms。WebKit 390 分别为 289 和 517 ms。Chromium 逐行核对全部 TSV 学名、顺序和六行夹具，WebKit 未核剪贴板。以上是单次观测，未测 P95、峰值内存、真机、Firefox、全量回归、旧缓存回收和所有异常中断时序。批量限单名录精确检索，未做跨版拆分和 CSV。
+
 # BirdLate 0.6 · 个人记录
 
 基于 da702ab，沿用 dual-2 和原授权，未新增数据。生产静态文件合计 17,655,005 B，预缓存 11 项 573.18 KiB。README 说明合并规则。docs/personal-390.png、personal-1280.png 及首页截图来自云端 Chromium。
