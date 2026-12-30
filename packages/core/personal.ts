@@ -29,6 +29,7 @@ const preset = z.strictObject({
   out: list,
 });
 const options = config.extend({
+  checkUpdates: z.boolean().optional(),
   custom: z
     .array(preset)
     .max(1000)
