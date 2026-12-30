@@ -1,4 +1,4 @@
-# BirdLate 0.2 · 私人预览
+# BirdLate 0.3 · 私人预览
 
 本轮延续 M1。展开“组合与顺序”可应用中日、中日英、资料整理或保存自定义组合，按上移调整显示和复制顺序。“搜索范围”可独立限定输入，开启严格模式只输出 AviList 原表字段，或选择制表符。上次的输出选择从 0.1 自动读取。根目录运行。已用 Python 3.12.14、Node 24.22.3 和 Debian 13。锁文件为 requirements.txt、package-lock.json。
 
@@ -20,19 +20,19 @@ npm run preview
 ## 来源与构建
 
 AviList Core Team. 2026. AviList: The Global Avian Checklist, v2026. https://doi.org/10.2173/avilist.v2026
-[官方许可与下载](https://www.avilist.org/checklist/v2026/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · 2026-10-20 版，2026-12-30 取得短表。转换为子集 JSON 并建立检索索引。保留第一列序号作为该版内部 ID，不能跨版本对齐。原文件 URL、SHA-256、全表等级统计在 tools/data/sample.json。复核提取可用以下命令，摘要不符会停止。
+[官方许可与下载](https://www.avilist.org/checklist/v2026/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · 2026-10-20 版，2026-12-30 取得短表。转换为子集 JSON 并建立检索索引。保留第一列序号作为该版内部 ID，不能跨版本对齐。原文件 URL、SHA-256、全表等级统计在 tools/data/avilist.json。复核提取可用以下命令，摘要不符会停止。
 
 ```sh
 mkdir -p private
 curl -fL https://www.avilist.org/wp-content/uploads/2026/10/AviList-v2026-20Oct2026-short-version.xlsx -o private/input.xlsx
 python tools/data/extract.py private/input.xlsx
-git diff -- tools/data/sample.json
+git diff -- tools/data/avilist.json
 ```
 
-原表 45 目、250 科、2379 属、11172 种、19852 亚种。只取 17 个指定种及按序号确定性抽样的 183 种。封包仅含种，英文首选及学名各 200，缺 0。中文大陆、日文各 1 个私人示例，待核 1，空缺各 199。四项展示交集 1/200，四项独立审校交集 0，无备用名。规格场景 B 的中日名称和旧名仅用于验证，不承诺年代或地区权威性，不公开分发此构建。未导入 eBird、IOC、日本及中文地区矩阵、Avibase，须另核文件、授权与映射。合成重名只存在于 core.test.ts。House Wren 仅会出现部分字符串候选，无历史对应关系。
+原表 45 目、250 科、2379 属、11172 种、19852 亚种。封包仅含种，英文首选及学名各 11172，缺 0。中文大陆、日文各 1 个私人示例，待核 1，空缺各 11171。四项展示交集 1/11172，四项独立审校交集 0，无备用名。规格场景 B 的中日名称和旧名仅用于验证，不承诺年代或地区权威性，不公开分发此构建。未导入 eBird、IOC、日本及中文地区矩阵、Avibase，须另核文件、授权与映射。合成重名只存在于 core.test.ts。House Wren 仅会出现部分字符串候选，无历史对应关系。
 
 ## 结构和后续
 
-tools/data 通过 openpyxl、Pydantic 与内存 SQLite 提取，标准库构建单块样例，meta.json 跟随应用。packages/storage 的独立 Worker 按 SHA-256 隔离 Dexie 数据库，首次写入事务校验大小、摘要、总数和查询探针。重开读取校验记录、总数及探针，不重算全库摘要。检索取单双字倒排交集，packages/core 按语言筛选、复核原词，精确重名和局部结果均须选择。另一库保存输入、输出、组合、严格模式和复制偏好。Service Worker 预缓存应用，检查当前脚本和缓存条目，数据另取。暂不支持分代更新与回退。
+tools/data 通过 openpyxl、Pydantic 与内存 SQLite 提取，标准库构建 19 个内容寻址分块，meta.json 跟随应用。packages/storage 的独立 Worker 按 SHA-256 隔离 Dexie 数据库，按块校验大小、摘要和行数后幂等写入，最终事务检查表计数和首尾种、假名及局部查询，再提交验证记录。重开读取校验记录、总数及探针，不重算全库摘要。先查前两字符分桶的完整精确映射，无精确命中再取分语言单双字倒排交集，每批读取 48 条复核，每页显示 40 条，Worker 最多缓存 48 个索引记录，packages/core 按语言筛选、复核原词，精确重名和局部结果均须选择。另一库保存输入、输出、组合、严格模式和复制偏好。Service Worker 预缓存应用，检查当前脚本和缓存条目，数据另取。暂不支持分代更新与回退。
 
-下一轮核实中日地区表的许可和分类映射，补长列表分页、复制降级、损坏及清库恢复回归。随后真机验证。M2 双体系、正式范围规则、收藏备份、批量等尚未实现。无公开部署或远端仓库。用 git clone birdlate.bundle restored 可恢复提交。详见 docs/SOURCES.md 和 docs/verification.md。
+下一轮核实中日地区表的许可和分类映射，补复制降级、空间不足及清库恢复回归。随后真机验证。M2 双体系、正式范围规则、收藏备份、批量等尚未实现。私有仓库 takko9ei/birdlate，未公开部署。用 git clone birdlate.bundle restored 可恢复提交。详见 docs/SOURCES.md 和 docs/verification.md。

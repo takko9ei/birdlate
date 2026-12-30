@@ -5,7 +5,7 @@ for (const width of [390, 1280]) {
     page.on("pageerror", console.log);
     const t = Date.now();
     await page.goto("/");
-    await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 12000 });
+    await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 30000 });
     console.log("first ready ms", Date.now() - t);
     const input = page.getByRole("searchbox");
     const ja = page.locator("article h2[lang=ja]");
