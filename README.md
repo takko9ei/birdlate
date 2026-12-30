@@ -1,0 +1,38 @@
+# BirdLate 0.1 · 私人预览
+
+本轮交付 M0 数据验证及 M1 首条查询链路。根目录运行。已用 Python 3.12.14、Node 24.22.3 和 Debian 13。锁文件为 requirements.txt、package-lock.json。
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+pip install -r requirements.txt
+npm ci
+python -m pytest tests
+npm test
+npm run build
+npm run preview
+```
+
+在 http://localhost:4173 打开。已有 dist 也可在该目录用 python -m http.server 4173 --bind 127.0.0.1 并用 localhost 访问。不要双击 HTML。手机需可达的私人 HTTPS 根路径，安装到主屏幕后请从图标另开检查。首次联网等待页底“离线就绪”，展开查看存储授权，断网关页再开，输入 かわびたき。清理站点数据会同时丢失偏好和离线包，联网重取。版本、域名和入口各自验证。未提供个人库恢复。
+
+测试生产入口可执行 npx playwright install --with-deps 后 npm run e2e，自动启动 preview。使用本机 Chromium 时可执行 CHROME=/usr/bin/chromium npm run e2e -- --project chromium。见 docs 下两张截图和验收记录。
+
+## 来源与构建
+
+AviList Core Team. 2026. AviList: The Global Avian Checklist, v2026. https://doi.org/10.2173/avilist.v2026
+[官方许可与下载](https://www.avilist.org/checklist/v2026/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · 2026-10-20 版，2026-12-30 取得短表。转换为子集 JSON 并建立检索索引。保留第一列序号作为该版内部 ID，不能跨版本对齐。原文件 URL、SHA-256、全表等级统计在 tools/data/sample.json。复核提取可用以下命令，摘要不符会停止。
+
+```sh
+mkdir -p private
+curl -fL https://www.avilist.org/wp-content/uploads/2026/10/AviList-v2026-20Oct2026-short-version.xlsx -o private/input.xlsx
+python tools/data/extract.py private/input.xlsx
+git diff -- tools/data/sample.json
+```
+
+原表 45 目、250 科、2379 属、11172 种、19852 亚种。只取 17 个指定种及按序号确定性抽样的 183 种。封包仅含种，英文首选及学名各 200，缺 0。中文大陆、日文各 1 个私人示例，待核 1，空缺各 199。四项展示交集 1/200，四项独立审校交集 0，无备用名。规格场景 B 的中日名称和旧名仅用于验证，不承诺年代或地区权威性，不公开分发此构建。未导入 eBird、IOC、日本及中文地区矩阵、Avibase，须另核文件、授权与映射。合成重名只存在于 core.test.ts。House Wren 仅会出现部分字符串候选，无历史对应关系。
+
+## 结构和后续
+
+tools/data 通过 openpyxl、Pydantic 与内存 SQLite 提取，标准库构建单块样例，meta.json 跟随应用。packages/storage 的独立 Worker 按 SHA-256 隔离 Dexie 数据库，首次写入事务校验大小、摘要、总数和查询探针。重开读取校验记录、总数及探针，不重算全库摘要。检索取单双字倒排交集，packages/core 按语言筛选、复核原词，精确重名和局部结果均须选择。另一库保存输出偏好。Service Worker 预缓存应用，检查当前脚本和缓存条目，数据另取。暂不支持分代更新与回退。
+
+下一轮先完成 M1 输入法与键盘回归、语言排序和预设、长列表分页、复制降级、损坏及清库恢复测试。在依赖齐全的 Linux 重跑三引擎，随后真机检查。继续核实地区表及变更证据，扩充困难样例。M2 双体系、正式范围规则、收藏备份、批量等尚未实现。无公开部署或远端仓库。通过 git clone birdlate.bundle birdlate 可恢复提交。
