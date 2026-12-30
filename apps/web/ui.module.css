@@ -266,3 +266,38 @@
 .app [role="alert"] {
   color: #853c0f;
 }
+.app .book {
+  width: min(94vw, 640px);
+  text-align: left;
+  max-height: 86dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding: 0 16px 16px;
+}
+.book > .flex {
+  position: sticky;
+  top: 0;
+  background: white;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.book fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.book input {
+  max-width: 100%;
+}
+.book .note {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.note p {
+  font-size: 0.85rem;
+  color: var(--green);
+}
+.note .flex {
+  margin-top: 10px;
+}

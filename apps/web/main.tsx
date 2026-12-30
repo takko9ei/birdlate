@@ -1,3 +1,4 @@
+import { Notebook, usePersonal } from "./personal";
 import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { usePrefs, save, restore, Combinations } from "./preferences";
@@ -109,6 +110,7 @@ function App() {
         setStatus(d.note);
         setProblem("");
         fail(false);
+        reset();
         setState(d.state);
         setReady(true);
         check();
@@ -152,6 +154,13 @@ function App() {
   }, [raw, input, ready, composing, ioc, state]);
   const hit = hits.find((h) => h.b.id === picked) ?? unique(hits),
     b = hit ? official(hit.b, strict) : undefined;
+  const pack = ready ? state.active : undefined;
+  const personal = usePersonal(
+    hit && b && !composing ? { ...hit, b } : undefined,
+    raw,
+    picked !== undefined,
+    pack,
+  );
   useEffect(() => {
     msg("");
     setManual("");
@@ -179,6 +188,16 @@ function App() {
           <img src="/192.png" width="36" alt="" />
           BirdLate
         </strong>
+        <Notebook
+          personal={personal}
+          pack={pack}
+          clear={(value = "") => {
+            field.current!.value = value;
+            reset();
+            setRaw(value);
+            if (value) field.current!.focus();
+          }}
+        />
         <select
           aria-label="查询名录"
           value={ioc ? "ioc" : "av"}
@@ -444,6 +463,9 @@ function App() {
             </>
           ) : (
             <>
+              <button disabled={!personal.item} onClick={personal.toggle}>
+                {personal.saved ? "已收藏 · 取消" : "收藏此鸟"}
+              </button>
               {picked && (
                 <button onClick={() => pick(undefined)}>返回候选</button>
               )}
@@ -577,7 +599,7 @@ function App() {
           </p>
           <div className={styles.pack}>
             <p>
-              应用 0.5 · {offline ? "应用缓存已核对" : "应用缓存待核对"} ·{" "}
+              应用 0.6 · {offline ? "应用缓存已核对" : "应用缓存待核对"} ·{" "}
               {ready ? "本地查询通过" : "查询待验证"}
             </p>
             <p>

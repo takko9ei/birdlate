@@ -1,3 +1,14 @@
+# BirdLate 0.6 · 个人记录
+
+基于 da702ab，沿用 dual-2 和原授权，未新增数据。生产静态文件合计 17,655,005 B，预缓存 11 项 573.18 KiB。README 说明合并规则。docs/personal-390.png、personal-1280.png 及首页截图来自云端 Chromium。
+
+- npm run build 完成，Rollup 移除 Zod 注释时有警告。npm test 10 通过，.venv/bin/python -m pytest tests -q 6 通过。
+- 在 README 的 Playwright 环境中用 0.4 真实 dist 设置 LEGACY_DIST，运行 npm run e2e -- tests/personal.spec.ts tests/upgrade.spec.ts tests/flow.spec.ts --project chromium --project webkit --workers 2。390 和 1280 离线刷新、JSON 下载、拒绝损坏和未知版本、合并去重、删除后覆盖恢复、原输入重查以及原野外查名通过。开关由数据库异步回显，首轮立即断言偶发失败，已改为点击后等待实际选中状态再核对导出字段。野外用例关闭再新开离线页面，各一次重开到就绪 Chromium 1599 / 1762 ms，WebKit 1216 / 1620 ms。并发云端采样，不代表设备 P95。
+- 升级场景从 0.4 首次安装进入 0.6，先在 dual-1 收藏，再升级 dual-2 验证待复核及无重查入口，离线回退 dual-1 后验证快照。两包分类内容相同，不涉及真实拆并。
+- 未跑全套端到端、Firefox、真机或 CI。未覆盖用户库并发压力、完全缺包、超大备份和独立科学复核。暂无批量、逐条跨版迁移。
+
+- 原并发套件 9/10。Chromium 切换应用壳后等收藏按钮超时，单跑又遇到页脚不存在。关闭旧客户端后给等待中的 Service Worker 留出 1.5 秒，并明确等待按钮可用，单独跑 tests/upgrade.spec.ts --workers 1 双引擎 2/2。即时重开仍有风险，尚未定位根因。
+
 # BirdLate 0.5 · 2026-12-30
 
 基于 0.4 的 1ca3e07，私有依赖分支 feat/offline-pack。完整静态产物 17,556,215 B，数据 17,051,142 B 共 45 块，dual-2 与 dual-1 的两套名录和版内原始 ID 相同，见 SOURCES.md。协议见 PACKS.md。截图来自 Chromium 视口，不是实机。
