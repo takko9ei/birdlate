@@ -252,3 +252,17 @@
   font-weight: bold;
   color: inherit;
 }
+.pack {
+  padding: 4px 16px 18px;
+  background: white;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.app progress {
+  accent-color: var(--green);
+  max-width: 100%;
+  vertical-align: middle;
+}
+.app [role="alert"] {
+  color: #853c0f;
+}

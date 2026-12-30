@@ -77,14 +77,16 @@ def build():
     for old in out.glob('*.json'):
         if old.name=='sample.json' or old.name.startswith('av26-'): old.unlink()
     for table,rows,batch in [('birds',birds,1500),('grams',grams,140),('birds',ioc,1200),('grams',extra,256)]:
+        field='id' if table=='birds' else 'key'
+        rows.sort(key=lambda r:r[field])
         for offset in range(0,len(rows),batch):
             part=rows[offset:offset+batch]
             buf=json.dumps(part,ensure_ascii=False,separators=(',',':')).encode()
             sha=digest(buf)
             name='av26-'+sha[:16]+'.json'
             (out/name).write_bytes(buf)
-            chunks.append(dict(table=table,path=name,count=len(part),size=len(buf),sha=sha))
-    meta=dict(version='dual-1',schema=3,release='AviList v2026 + IOC 15.2',
+            chunks.append(dict(table=table,ioc=rows is ioc or rows is extra,path=name,first=part[0][field],last=part[-1][field],count=len(part),size=len(buf),sha=sha))
+    meta=dict(version='dual-2',schema=4,release='AviList v2026 + IOC 15.2',
               sha=digest(''.join(c['sha'] for c in chunks).encode()),
               size=sum(c['size'] for c in chunks),species=len(birds)+len(ioc),grams=len(grams)+len(extra),
               ioc=dict(species=len(ioc),en=len(ioc),la=len(ioc),ja=sum("ja" in b for b in ioc),zh=sum("zhNames" in b for b in ioc),both=sum("zhNames" in b and "ja" in b for b in ioc)),

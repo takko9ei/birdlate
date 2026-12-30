@@ -10,6 +10,7 @@ import {
   type Lang,
 } from "../../packages/core";
 import styles from "./ui.module.css";
+import type { Slots } from "../../packages/storage/pack";
 import meta from "./meta.json";
 const worker = new Worker(
   new URL("../../packages/storage/search.ts", import.meta.url),
@@ -20,6 +21,13 @@ function App() {
     options: { out, input, strict, tab, ioc },
     temporary,
   } = usePrefs();
+  const [state, setState] = useState<Slots>({}),
+    [phase, setPhase] = useState("正在准备"),
+    [status, setStatus] = useState(""),
+    [problem, setProblem] = useState("");
+  function manage(action: string) {
+    worker.postMessage({ action });
+  }
   const [raw, setRaw] = useState(""),
     [composing, setComposing] = useState(false),
     [next, setNext] = useState<number>(),
@@ -71,6 +79,22 @@ function App() {
         .catch(() => setPersist("申请失败"));
     worker.onmessage = ({ data: d }) => {
       if (d.id && seq.current !== d.id) return;
+      if (d.phase) {
+        fail(false);
+        setPhase(d.phase);
+        setProblem("");
+        setStatus("");
+        if (d.loaded === 0) setLoaded(0);
+        return;
+      }
+      if (d.problem) {
+        setPhase("");
+        setProblem(d.problem);
+        setReady(d.usable);
+        fail(!d.usable);
+        if (!d.usable) reset();
+        return;
+      }
       if (d.loaded) {
         setLoaded(d.loaded);
         return;
@@ -81,6 +105,11 @@ function App() {
         return;
       }
       if (d.ready) {
+        setPhase("");
+        setStatus(d.note);
+        setProblem("");
+        fail(false);
+        setState(d.state);
         setReady(true);
         check();
       } else {
@@ -88,9 +117,23 @@ function App() {
         setNext(d.next);
       }
     };
-    worker.onerror = () => fail(true);
+    worker.onerror = () => {
+      fail(true);
+      setReady(false);
+      setPhase("");
+      setProblem("查询服务未启动，请刷新");
+    };
     worker.postMessage({});
     navigator.serviceWorker?.addEventListener("controllerchange", check);
+    navigator.serviceWorker?.ready.then((reg) => {
+      if (!navigator.serviceWorker.controller)
+        reg.active?.postMessage({ claim: true });
+      check();
+    });
+    window.addEventListener("pageshow", check);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) check();
+    });
     window.addEventListener("keydown", (e) => {
       if (
         !ime.current &&
@@ -106,7 +149,7 @@ function App() {
   useEffect(() => {
     if (!composing && ready && raw.trim())
       worker.postMessage({ id: ++seq.current, raw, input, ioc });
-  }, [raw, input, ready, composing, ioc]);
+  }, [raw, input, ready, composing, ioc, state]);
   const hit = hits.find((h) => h.b.id === picked) ?? unique(hits),
     b = hit ? official(hit.b, strict) : undefined;
   useEffect(() => {
@@ -326,10 +369,21 @@ function App() {
         </section>
         <article aria-live="polite">
           {error ? (
-            <p>本地数据不可用，请检查空间并联网刷新。</p>
+            <>
+              <p role="alert">本地数据不可用 · {problem}</p>
+              <button disabled={!!phase} onClick={() => manage("install")}>
+                联网重试
+              </button>
+              <button disabled={!!phase} onClick={() => manage("verify")}>
+                检查本地副本
+              </button>
+            </>
           ) : !ready ? (
             <p>
-              正在校验并准备名称包 · {Math.floor((loaded / meta.size) * 100)}%
+              {phase} · {Math.floor((loaded / meta.size) * 100)}%<br />
+              <progress value={loaded} max={meta.size} />{" "}
+              {(loaded / 1e6).toFixed(1)} / {(meta.size / 1e6).toFixed(1)} MB{" "}
+              <button onClick={() => manage("cancel")}>取消</button>
             </p>
           ) : !b || !hit ? (
             <>
@@ -513,14 +567,71 @@ function App() {
       <footer>
         <details>
           <summary>
-            {ready && offline && !error ? "✓ 离线就绪" : "离线未就绪"} ·{" "}
-            {meta.version} · AviList + IOC · 中日英及学名
+            {ready && offline && !error ? "✓ 离线就绪" : "离线未就绪"} · 数据包
+            · {state.active?.version ?? meta.version} · AviList + IOC ·
+            中日英及学名
           </summary>
           <p>
             持久化存储 · {persist} · {meta.size} B ·
             主屏幕入口请另行自检，断网关闭后重开试查。
           </p>
-          <button onClick={() => location.reload()}>重新加载并自检</button>
+          <div className={styles.pack}>
+            <p>
+              应用 0.5 · {offline ? "应用缓存已核对" : "应用缓存待核对"} ·{" "}
+              {ready ? "本地查询通过" : "查询待验证"}
+            </p>
+            <p>
+              AviList v2026 · 英文和学名 11,172 种，中日示例 1 种<br />
+              IOC 15.2 · 英文和学名 11,250 种，中文 11,208 种，日文 10,704 种
+            </p>
+            {state.active && (
+              <p>
+                当前 {state.active.version} ·{" "}
+                {state.active.installed
+                  ? new Date(state.active.installed).toLocaleString()
+                  : "从 0.4 保留"}{" "}
+                · 摘要 {state.active.sha.slice(0, 12)}
+              </p>
+            )}
+            <p>
+              可下载 {meta.version} · {meta.chunks.length} 块 ·{" "}
+              {(meta.size / 1e6).toFixed(2)} MB。索引重排，鸟名与 dual-1 相同。
+            </p>
+            {phase && ready && (
+              <p role="status">
+                {phase} · {Math.floor((loaded / meta.size) * 100)}%{" "}
+                <progress value={loaded} max={meta.size} />
+                {loaded < meta.size && (
+                  <button onClick={() => manage("cancel")}>取消</button>
+                )}
+              </p>
+            )}
+            {status && <p role="status">{status}</p>}
+            {problem && ready && <p role="alert">{problem} · 当前包仍可查询</p>}
+            <div className={styles.flex}>
+              <button
+                disabled={!!phase}
+                onClick={() => {
+                  check();
+                  manage("verify");
+                }}
+              >
+                完整校验
+              </button>
+              <button disabled={!!phase} onClick={() => manage("install")}>
+                {state.active?.version === meta.version
+                  ? "重新下载"
+                  : "安装更新"}{" "}
+                · {(meta.size / 1e6).toFixed(2)} MB
+              </button>
+              {state.previous && (
+                <button disabled={!!phase} onClick={() => manage("rollback")}>
+                  回退到 {state.previous.version} · 上一副本
+                </button>
+              )}
+              <button onClick={() => location.reload()}>重新加载并自检</button>
+            </div>
+          </div>
           <p>
             IOU (2026) ·{" "}
             <a href="https://doi.org/10.48580/d4g8">

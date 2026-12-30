@@ -59,3 +59,23 @@ def test_ioc_language_and_scope():
     assert birds['Apus_affinis']['id']!=birds['Apus_nipalensis']['id']
     av=json.loads(Path('tools/data/avilist.json').read_text())['species']
     assert [b['id'] for b in av if b['la'] in ('Apus affinis','Apus nipalensis')]==[6004]
+
+def test_dual_2_routes_and_identity():
+    current=json.loads(Path("apps/web/meta.json").read_text())
+    old=json.loads(Path("packages/storage/legacy.json").read_text())
+    assert (old['version'],current['version'])==('dual-1','dual-2')
+    assert current['sha']!=old['sha']
+    for field in ['coverage','ioc','release','license','species','grams']:
+        assert current[field]==old[field]
+    assert current['sha']==digest(''.join(c['sha'] for c in current['chunks']).encode())
+    ends={}
+    for chunk in current['chunks']:
+        group=(chunk['table'],chunk['ioc'])
+        if group in ends: assert ends[group]<chunk['first']
+        ends[group]=chunk['last']
+        rows=json.loads((Path('apps/web/public/data')/chunk['path']).read_bytes())
+        keys=[row['id'] if 'id' in row else row['key'] for row in rows]
+        assert keys==sorted(set(keys))
+        assert keys[0]==chunk['first'] and keys[-1]==chunk['last']
+        for k in keys:
+            assert (k>=100000 if isinstance(k,int) else k.startswith("ioc:"))==chunk["ioc"]

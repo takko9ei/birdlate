@@ -1,4 +1,4 @@
-# BirdLate 0.4 · 私人预览
+# BirdLate 0.5 · 私人预览
 
 在页顶切换到 IOC 15.2，再输入 红胁蓝尾鸲、ルリビタキ 或 红尾水鸲。AviList 是默认名录，语言覆盖和范围独立，切换后保留输入。中文未标地区，原有 zh-CN 开关改为通用中文，旧偏好会迁移。展开“组合与顺序”可应用中日、中日英、资料整理或保存自定义组合，按上移调整显示和复制顺序。“搜索范围”可独立限定输入，开启严格模式只输出所选名录原表字段，或选择制表符。上次的输出选择从 0.1 自动读取。根目录运行。已用 Python 3.12.14、Node 24.22.3 和 Debian 13。锁文件为 requirements.txt、package-lock.json。
 
@@ -15,7 +15,7 @@ npm run preview
 
 在 http://localhost:4173 打开。已有 dist 也可在该目录用 python -m http.server 4173 --bind 127.0.0.1 并用 localhost 访问。不要双击 HTML。手机需可达的私人 HTTPS 根路径，安装到主屏幕后请从图标另开检查。首次联网等待页底“离线就绪”，展开查看存储授权，断网关页再开，输入 かわびたき。清理站点数据会同时丢失偏好和离线包，联网重取。版本、域名和入口各自验证。未提供个人库恢复。
 
-测试生产入口可执行 npx playwright install --with-deps 后 npm run e2e，自动启动 preview。使用本机 Chromium 时可执行 CHROME=/usr/bin/chromium npm run e2e -- --project chromium。见 docs 下六张截图和验收记录。
+测试生产入口可执行 npx playwright install --with-deps 后 npm run e2e，自动启动 preview。使用本机 Chromium 时可执行 CHROME=/usr/bin/chromium npm run e2e -- --project chromium。见 docs 下八张截图和验收记录。
 
 ## 来源与构建
 
@@ -44,6 +44,17 @@ git diff -- tools/data/avilist.json
 
 ## 结构和后续
 
-tools/data 通过 openpyxl、Pydantic 与内存 SQLite 提取，标准库构建 45 个内容寻址分块，两个名录总计约 17 MB，meta.json 跟随应用。packages/storage 的独立 Worker 按 SHA-256 隔离 Dexie 数据库，按块校验大小、摘要和行数后幂等写入，最终事务检查表计数和首尾种、假名及局部查询，再提交验证记录。重开读取校验记录、总数及探针，不重算全库摘要。先查前两字符分桶的完整精确映射，无精确命中再取分语言单双字倒排交集，每批读取 48 条复核，每页显示 40 条，Worker 最多缓存 48 个索引记录，packages/core 按语言筛选、复核原词，精确重名和局部结果均须选择。另一库保存输入、输出、组合、严格模式和复制偏好。Service Worker 预缓存应用，检查当前脚本和缓存条目，数据另取。暂不支持分代更新与回退。
+新安装下载 dual-2（约 17.05 MB，45 块）。旧版 dual-1 可继续使用，展开页底“数据包”手动升级、完整校验或回退。两者内容口径一致，差异仅在索引与存储方式。更新需要支持 Web Locks、IndexedDB、Service Worker 的安全上下文。协议、清理边界与恢复步骤见 [离线包说明](docs/PACKS.md)。默认只读内置版本，暂无单独导入或后台远程更新。
 
-下一轮核实中日地区表的许可和分类映射，补复制降级、空间不足及清库恢复回归。随后真机验证。已支持两套独立名录内查名，跨表仅一组有证据的范围差异。M2 完整范围规则、收藏备份、批量等尚未实现。私有仓库 takko9ei/birdlate，未公开部署。用 git clone birdlate.bundle restored 可恢复提交。详见 docs/SOURCES.md 和 docs/verification.md。
+0.4 → 0.5 的端到端升级用例需要 0.4 的实际静态产物。可直接指定旧恢复包的 dist 或从 Git 历史重建。在独立临时目录运行，保持当前目录的 0.5 dist 不变。
+
+```sh
+base=$(mktemp -d)
+git archive 1ca3e07d5a60169acbb69de29266887cd2caca8d | tar -x -C "$base"
+(cd "$base" && npm ci && npm run build)
+LEGACY_DIST="$base/apps/web/dist" npm run e2e -- --project chromium --project webkit --workers 1
+```
+
+若没有 LEGACY_DIST，Playwright 明确跳过两个引擎的旧版升级用例。测试只在独立上下文写入合成损坏数据，本地 HTTP 测试服务器仅监听 127.0.0.1。
+
+个人收藏、历史、JSON 备份、批量和更完整的跨表证据尚未交付。私有仓库 takko9ei/birdlate，未公开部署。用 git clone birdlate.bundle restored 可恢复提交。详见 docs/SOURCES.md 和 docs/verification.md。
