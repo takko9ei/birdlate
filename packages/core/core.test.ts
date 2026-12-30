@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import { key, match, unique, langs } from ".";
+import { key, match, unique, langs, official } from ".";
 import vectors from "../../tests/fixtures/keys.json";
 test.each(vectors)("%s", (a, b) => expect(key(a)).toBe(b));
 test("synthetic homonyms and aliases", () => {
@@ -16,4 +16,16 @@ test("synthetic homonyms and aliases", () => {
   expect(unique(match([b, c], "共", ["ja"]))?.b.id).toBe(1);
   expect(match([b], "test", langs)).toHaveLength(1);
   expect(unique(match([b], "tes", langs))).toBeUndefined();
+});
+test("strict excludes scenario fields including aliases", () => {
+  const b = { id: 2, family: "f", la: "A b", en: "New", ja: "名", old: "Old" };
+  expect(official(b, true)).toEqual({
+    id: 2,
+    family: "f",
+    la: "A b",
+    en: "New",
+  });
+  expect(official(b, false)).toEqual(b);
+  expect(match([b], "Old", ["ja", "la"])).toEqual([]);
+  expect(match([b], "Old", ["en"])[0].via).toBe("old");
 });

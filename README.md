@@ -1,6 +1,6 @@
-# BirdLate 0.1 · 私人预览
+# BirdLate 0.2 · 私人预览
 
-本轮交付 M0 数据验证及 M1 首条查询链路。根目录运行。已用 Python 3.12.14、Node 24.22.3 和 Debian 13。锁文件为 requirements.txt、package-lock.json。
+本轮延续 M1。展开“组合与顺序”可应用中日、中日英、资料整理或保存自定义组合，按上移调整显示和复制顺序。“搜索范围”可独立限定输入，开启严格模式只输出 AviList 原表字段，或选择制表符。上次的输出选择从 0.1 自动读取。根目录运行。已用 Python 3.12.14、Node 24.22.3 和 Debian 13。锁文件为 requirements.txt、package-lock.json。
 
 ```sh
 python -m venv .venv
@@ -15,7 +15,7 @@ npm run preview
 
 在 http://localhost:4173 打开。已有 dist 也可在该目录用 python -m http.server 4173 --bind 127.0.0.1 并用 localhost 访问。不要双击 HTML。手机需可达的私人 HTTPS 根路径，安装到主屏幕后请从图标另开检查。首次联网等待页底“离线就绪”，展开查看存储授权，断网关页再开，输入 かわびたき。清理站点数据会同时丢失偏好和离线包，联网重取。版本、域名和入口各自验证。未提供个人库恢复。
 
-测试生产入口可执行 npx playwright install --with-deps 后 npm run e2e，自动启动 preview。使用本机 Chromium 时可执行 CHROME=/usr/bin/chromium npm run e2e -- --project chromium。见 docs 下两张截图和验收记录。
+测试生产入口可执行 npx playwright install --with-deps 后 npm run e2e，自动启动 preview。使用本机 Chromium 时可执行 CHROME=/usr/bin/chromium npm run e2e -- --project chromium。见 docs 下四张截图和验收记录。
 
 ## 来源与构建
 
@@ -33,6 +33,6 @@ git diff -- tools/data/sample.json
 
 ## 结构和后续
 
-tools/data 通过 openpyxl、Pydantic 与内存 SQLite 提取，标准库构建单块样例，meta.json 跟随应用。packages/storage 的独立 Worker 按 SHA-256 隔离 Dexie 数据库，首次写入事务校验大小、摘要、总数和查询探针。重开读取校验记录、总数及探针，不重算全库摘要。检索取单双字倒排交集，packages/core 按语言筛选、复核原词，精确重名和局部结果均须选择。另一库保存输出偏好。Service Worker 预缓存应用，检查当前脚本和缓存条目，数据另取。暂不支持分代更新与回退。
+tools/data 通过 openpyxl、Pydantic 与内存 SQLite 提取，标准库构建单块样例，meta.json 跟随应用。packages/storage 的独立 Worker 按 SHA-256 隔离 Dexie 数据库，首次写入事务校验大小、摘要、总数和查询探针。重开读取校验记录、总数及探针，不重算全库摘要。检索取单双字倒排交集，packages/core 按语言筛选、复核原词，精确重名和局部结果均须选择。另一库保存输入、输出、组合、严格模式和复制偏好。Service Worker 预缓存应用，检查当前脚本和缓存条目，数据另取。暂不支持分代更新与回退。
 
-下一轮先完成 M1 输入法与键盘回归、语言排序和预设、长列表分页、复制降级、损坏及清库恢复测试。在依赖齐全的 Linux 重跑三引擎，随后真机检查。继续核实地区表及变更证据，扩充困难样例。M2 双体系、正式范围规则、收藏备份、批量等尚未实现。无公开部署或远端仓库。通过 git clone birdlate.bundle birdlate 可恢复提交。
+下一轮核实中日地区表的许可和分类映射，补长列表分页、复制降级、损坏及清库恢复回归。随后真机验证。M2 双体系、正式范围规则、收藏备份、批量等尚未实现。无公开部署或远端仓库。用 git clone birdlate.bundle restored 可恢复提交。详见 docs/SOURCES.md 和 docs/verification.md。

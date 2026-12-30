@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { create } from "zustand";
-import Dexie from "dexie";
+import { usePrefs, save, restore, Combinations } from "./preferences";
+import { official } from "../../packages/core";
 import {
   labels,
   langs,
@@ -11,24 +11,17 @@ import {
 } from "../../packages/core";
 import styles from "./ui.module.css";
 import meta from "./meta.json";
-const user = new Dexie("BirdLate-user");
-user.version(1).stores({ prefs: "" });
-const prefs = user.table("prefs");
-const usePrefs = create<{ out: Lang[] }>(() => ({ out: langs }));
-function save(out: Lang[]) {
-  if (out.length) {
-    usePrefs.setState({ out });
-    void prefs.put(out, "out");
-  }
-}
 const worker = new Worker(
   new URL("../../packages/storage/search.ts", import.meta.url),
   { type: "module" },
 );
 function App() {
-  const { out } = usePrefs();
+  const {
+    options: { out, input, strict, tab },
+    temporary,
+  } = usePrefs();
   const [raw, setRaw] = useState(""),
-    [input, setInput] = useState<Lang[]>(langs),
+    [composing, setComposing] = useState(false),
     [hits, setHits] = useState<Hits>([]),
     [picked, pick] = useState<number>(),
     [zoom, setZoom] = useState<Lang>(),
@@ -37,8 +30,7 @@ function App() {
     [error, fail] = useState(false),
     [notice, msg] = useState(""),
     [manual, setManual] = useState(""),
-    [tab, setTab] = useState(false),
-    [persist, setPersist] = useState(false);
+    [persist, setPersist] = useState("检查中");
   const seq = useRef(0),
     field = useRef<HTMLInputElement>(null),
     ime = useRef(false),
@@ -61,22 +53,19 @@ function App() {
     if (!sw) return;
     const c = new MessageChannel();
     c.port1.onmessage = (e) => {
-      setOffline(e.data);
+      if (sw === navigator.serviceWorker.controller) setOffline(e.data);
       c.port1.close();
     };
     sw.postMessage({ asset: import.meta.url }, [c.port2]);
   }
   useEffect(() => {
-    prefs
-      .get("out")
-      .then((v) => {
-        if (v?.length) usePrefs.setState({ out: v });
-      })
-      .catch(() => fail(true));
-    navigator.storage
-      ?.persist?.()
-      .then(setPersist)
-      .catch(() => {});
+    void restore();
+    if (!navigator.storage?.persist) setPersist("浏览器不支持");
+    else
+      navigator.storage
+        .persist()
+        .then((ok) => setPersist(ok ? "已获准" : "未获准，浏览器可能清理数据"))
+        .catch(() => setPersist("申请失败"));
     worker.onmessage = ({ data: d }) => {
       if (d.id && seq.current !== d.id) return;
       if (d.error) {
@@ -93,18 +82,27 @@ function App() {
     worker.postMessage({});
     navigator.serviceWorker?.addEventListener("controllerchange", check);
     window.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "k" && !dialog.current?.open) {
+      if (
+        !ime.current &&
+        (e.ctrlKey || e.metaKey) &&
+        e.key === "k" &&
+        !dialog.current?.open
+      ) {
         e.preventDefault();
         field.current?.focus();
       }
     });
   }, []);
   useEffect(() => {
-    if (ready && raw.trim())
+    if (!composing && ready && raw.trim())
       worker.postMessage({ id: ++seq.current, raw, input });
-  }, [raw, input, ready]);
+  }, [raw, input, ready, composing]);
   const hit = hits.find((h) => h.b.id === picked) ?? unique(hits),
-    b = hit?.b;
+    b = hit ? official(hit.b, strict) : undefined;
+  useEffect(() => {
+    msg("");
+    setManual("");
+  }, [strict, out, tab]);
   const shown = out.filter((l) => b?.[l]);
   async function copy(text: string) {
     setManual("");
@@ -140,9 +138,14 @@ function App() {
               placeholder="输入鸟名或学名"
               maxLength={180}
               defaultValue=""
-              onCompositionStart={() => (ime.current = true)}
+              onCompositionStart={() => {
+                ime.current = true;
+                seq.current++;
+                setComposing(true);
+              }}
               onCompositionEnd={(e) => {
                 ime.current = false;
+                setComposing(false);
                 change(e.currentTarget.value);
               }}
               onChange={(e) => {
@@ -179,17 +182,22 @@ function App() {
             {langs.map((l) => (
               <button
                 key={l}
+                disabled={out.length === 1 && out.includes(l)}
                 aria-pressed={out.includes(l)}
                 onClick={() =>
-                  save(
-                    out.includes(l) ? out.filter((v) => v !== l) : [...out, l],
-                  )
+                  save({
+                    out: out.includes(l)
+                      ? out.filter((v) => v !== l)
+                      : [...out, l],
+                  })
                 }
               >
                 {labels[l]}
               </button>
             ))}
           </div>
+          <Combinations />
+          {temporary && <p>偏好仅本次有效，无法读写设置。</p>}
           <details>
             <summary>
               搜索范围 ·{" "}
@@ -201,16 +209,15 @@ function App() {
               <label key={l}>
                 <input
                   type="checkbox"
+                  disabled={input.length === 1 && input.includes(l)}
                   checked={input.includes(l)}
                   onChange={() => {
                     reset();
-                    setInput(
-                      input.includes(l)
-                        ? input.length === 1
-                          ? langs
-                          : input.filter((x) => x !== l)
+                    save({
+                      input: input.includes(l)
+                        ? input.filter((x) => x !== l)
                         : [...input, l],
-                    );
+                    });
                   }}
                 />
                 {labels[l]}
@@ -219,7 +226,7 @@ function App() {
             <button
               onClick={() => {
                 reset();
-                setInput(langs);
+                save({ input: [...langs] });
               }}
             >
               搜索所有语言
@@ -227,12 +234,21 @@ function App() {
             <label>
               <input
                 type="checkbox"
+                checked={strict}
+                onChange={() => save({ strict: !strict })}
+              />
+              严格模式 · 只输出 AviList 原表名称
+            </label>
+            <label>
+              <input
+                type="checkbox"
                 checked={tab}
-                onChange={() => setTab(!tab)}
+                onChange={() => save({ tab: !tab })}
               />
               整组用制表符分隔
             </label>
           </details>
+          {strict && <p>严格模式 · 中日示例及旧名仅供搜索</p>}
           {!b && hits.length > 0 && (
             <>
               <h3>请选择候选 · {hits.length}</h3>
@@ -267,7 +283,7 @@ function App() {
             <p>本地数据不可用，请检查空间并联网刷新。</p>
           ) : !ready ? (
             <p>正在校验并准备名称包…</p>
-          ) : !b ? (
+          ) : !b || !hit ? (
             <>
               <h2>
                 {!raw.trim()
@@ -278,7 +294,7 @@ function App() {
               </h2>
               <p>
                 英文和学名各 200 种，中日名仅红尾水鸲。
-                {input.length < 4 && "当前已限定搜索语言。"}
+                {input.length < 4 && <>仅搜索了{input.map(l=>labels[l]).join("、")}。<button onClick={()=>{reset();save({input:[...langs]})}}>不限语言重新搜索</button></>}
               </p>
               <div className={styles.flex}>
                 {["红尾水鸲", "かわびたき", "Common Kingfisher"].map((s) => (
@@ -311,7 +327,9 @@ function App() {
                 <div key={l} className={styles.row}>
                   <div>
                     <small>{labels[l]}</small>
-                    <h2 lang={l}>{b[l] ?? "样例缺名"}</h2>
+                    <h2 lang={l}>
+                      {b[l] ?? (strict ? "原表缺名" : "样例缺名")}
+                    </h2>
                   </div>
                   {b[l] && (
                     <>
@@ -379,7 +397,7 @@ function App() {
             {meta.version} · 中日英及学名
           </summary>
           <p>
-            持久化存储{persist ? "已获准" : "未确认"} · {meta.size} B ·
+            持久化存储 · {persist} · {meta.size} B ·
             主屏幕入口请另行自检，断网关闭后重开试查。
           </p>
           <button onClick={() => location.reload()}>重新加载并自检</button>
@@ -390,7 +408,8 @@ function App() {
             </a>{" "}
             ·{" "}
             <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>{" "}
-            · 节选并建立索引。中日名和旧名另取自需求示例。
+            · © 2026 AviList Core Team。节选 200 种，转换为 JSON
+            并建立检索索引。中日名和旧名另取自需求示例。
           </p>
         </details>
       </footer>

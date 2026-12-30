@@ -40,3 +40,9 @@ export type Hits = ReturnType<typeof match>;
 export function unique(h: Hits) {
   return h[0]?.exact && !h[1]?.exact ? h[0] : undefined;
 }
+
+// Only fields extracted from the pinned checklist are approved for strict output.
+export function official(b: Bird, strict: boolean): Bird {
+  if (!strict) return b;
+  return { id: b.id, family: b.family, en: b.en, la: b.la };
+}
