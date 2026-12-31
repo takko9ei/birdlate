@@ -301,3 +301,72 @@
 .note .flex {
   margin-top: 10px;
 }
+.batch {
+  margin-top: 10px;
+}
+.batch textarea {
+  width: 100%;
+  display: block;
+  margin: 12px 0;
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 12px;
+}
+.grid {
+  overflow: auto;
+  max-height: 68vh;
+  background: white;
+  border-radius: 14px;
+}
+.grid table {
+  width: 100%;
+  border-spacing: 0;
+}
+.grid th,
+.grid td {
+  text-align: left;
+  padding: 10px;
+  border-bottom: 1px solid var(--line);
+  max-width: 240px;
+}
+.grid th {
+  position: sticky;
+  top: 0;
+  background: #eaf1e9;
+  color: var(--green);
+}
+.grid td:first-child {
+  white-space: pre-wrap;
+}
+.grid select {
+  width: 100%;
+  max-width: 170px;
+  min-height: 44px;
+}
+@media (max-width: 800px) {
+  .grid thead {
+    display: none;
+  }
+  .grid tr,
+  .grid td,
+  .grid tbody,
+  .grid table {
+    display: block;
+  }
+  .grid td {
+    max-width: none;
+    padding: 4px 12px;
+    border: 0;
+  }
+  .grid tr {
+    border-bottom: 4px solid var(--line);
+    padding: 10px 0;
+  }
+  .grid td[data-label]:before {
+    content: attr(data-label);
+    font: normal 0.85rem system-ui;
+    color: var(--green);
+    display: inline-block;
+    min-width: 5em;
+  }
+}
