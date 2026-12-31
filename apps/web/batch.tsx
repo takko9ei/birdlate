@@ -162,7 +162,7 @@ export function Batch({ worker, gen }: { worker: Worker; gen?: string }) {
       )}
       {!!lines.length && (
         <div className={s.grid}>
-          <table>
+          <table aria-label="批量查询结果">
             <thead>
               <tr>
                 {[
@@ -171,15 +171,22 @@ export function Batch({ worker, gen }: { worker: Worker; gen?: string }) {
                   "状态",
                   "校正",
                 ].map((t) => (
-                  <th key={t}>{t}</th>
+                  <th scope="col" key={t}>
+                    {t}
+                  </th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {visible.slice(0, limit).map((line) => {
-                const { names, state } = result(line, out, strict, input);
+                const { names, state, issue } = result(
+                  line,
+                  out,
+                  strict,
+                  input,
+                );
                 return (
-                  <tr key={line.id}>
+                  <tr key={line.id} data-issue={issue || undefined}>
                     <td>
                       <b>{line.id}</b>　{line.raw}
                     </td>
@@ -192,7 +199,7 @@ export function Batch({ worker, gen }: { worker: Worker; gen?: string }) {
                         {v || "—"}
                       </td>
                     ))}
-                    <td>
+                    <td data-label="状态">
                       {state}
                       {line.query !== line.raw && <div>改查 {line.query}</div>}
                     </td>

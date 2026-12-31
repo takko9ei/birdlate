@@ -26,11 +26,12 @@
   flex-wrap: wrap;
 }
 .app header {
-  justify-content: space-between;
-  padding: 10px 0 22px;
+  justify-content: flex-start;
+  padding: 0 0 14px;
   border-bottom: 1px solid var(--line);
 }
-.app strong {
+.app header > strong {
+  margin-right: auto;
   font: bold 1.65rem Georgia;
   color: var(--green);
 }
@@ -41,12 +42,12 @@
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
   gap: 5%;
-  margin: 44px 0;
+  margin: 28px 0;
 }
 .app article {
   background: white;
   border: 1px solid var(--line);
-  padding: clamp(15px, 3vw, 36px);
+  padding: clamp(14px, 2vw, 24px);
   border-radius: 20px;
   align-self: start;
   box-shadow: 0 8px 32px #153f3007;
@@ -116,12 +117,12 @@
   color: white;
 }
 .app :focus-visible {
-  outline: 3px solid #bd691a;
+  outline: 3px solid #9b4900;
   outline-offset: 2px;
 }
 .search {
   border-radius: 14px;
-  border: 1px solid #9fb6a9;
+  border: 1px solid #718679;
   padding: 5px;
   background: white;
 }
@@ -134,19 +135,6 @@
 }
 .app label {
   margin-right: 10px;
-}
-.row {
-  border-bottom: 1px solid var(--line);
-  margin: 14px 0;
-  padding-bottom: 6px;
-}
-.row > div {
-  flex: 1;
-  min-width: min(145px, 100%);
-}
-.row details {
-  width: 100%;
-  font-size: 0.9rem;
 }
 .app [data-candidate] {
   display: grid;
@@ -164,7 +152,9 @@
 }
 .app dialog {
   color: inherit;
-  width: min(90vw, 900px);
+  box-sizing: border-box;
+  max-height: 90dvh;
+  width: min(94vw, 900px);
   text-align: center;
   border: 0;
   border-radius: 20px;
@@ -201,10 +191,6 @@
   .flex {
     gap: 5px;
   }
-  .row {
-    margin: 9px 0;
-    padding: 0;
-  }
 }
 .order {
   display: flex;
@@ -213,7 +199,7 @@
   justify-content: space-between;
 }
 .flex input {
-  border: 1px solid #9fb6a9;
+  border: 1px solid #718679;
   border-radius: 10px;
   padding: 8px;
   min-height: 44px;
@@ -234,7 +220,7 @@
   min-height: 44px;
   max-width: 100%;
   font: inherit;
-  border: 1px solid var(--line);
+  border: 1px solid #718679;
   border-radius: 10px;
   background: #fff;
   color: var(--green);
@@ -302,7 +288,12 @@
   margin-top: 10px;
 }
 .batch {
-  margin-top: 10px;
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+.batch[open] {
+  flex: 1 0 100%;
 }
 .batch textarea {
   width: 100%;
@@ -344,8 +335,17 @@
   min-height: 44px;
 }
 @media (max-width: 800px) {
+  .grid {
+    background: transparent;
+    border-radius: 0;
+    padding: 4px;
+  }
   .grid thead {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .grid tr,
   .grid td,
@@ -359,7 +359,10 @@
     border: 0;
   }
   .grid tr {
-    border-bottom: 4px solid var(--line);
+    background: white;
+    margin: 0 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
     padding: 10px 0;
   }
   .grid td[data-label]:before {
@@ -399,4 +402,308 @@
   max-height: 160px;
   overflow: auto;
   margin-bottom: 10px;
+}
+.app header > *,
+.app section,
+.app article,
+.app details,
+.app label {
+  min-width: 0;
+}
+.app button,
+.app summary,
+.app a,
+.app label {
+  min-width: min(44px, 100%);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.app a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.app button:disabled {
+  opacity: 1;
+  border-style: dashed;
+}
+.app select,
+.app input:not([type="checkbox"]),
+.app textarea {
+  min-height: 44px;
+  font-size: max(1rem, 16px);
+}
+.app input[type="search"] {
+  font-size: 1.15rem;
+}
+.app input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--green);
+}
+.app label:has(input[type="checkbox"]) {
+  gap: 5px;
+}
+.app :lang(ja) {
+  font-family:
+    system-ui, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans CJK JP",
+    sans-serif;
+}
+.app [lang="zh"] {
+  font-family:
+    system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+.app [data-missing] {
+  font: normal 1rem/1.5 system-ui;
+  color: #674310;
+}
+.languages,
+.settings,
+.match {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.languages {
+  margin-top: 14px;
+}
+.languages button {
+  flex: 1 0 auto;
+}
+.languages button[aria-pressed="false"] {
+  background: white;
+  border-color: #718679;
+}
+.settings {
+  justify-content: space-between;
+  gap: 0 8px;
+  margin-top: 4px;
+}
+.settings details[open] {
+  flex-basis: 100%;
+}
+.match {
+  justify-content: space-between;
+}
+.match small {
+  flex: 1 1 10rem;
+  order: -1;
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 0 6px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  position: relative;
+}
+.row > div {
+  display: contents;
+}
+.row small {
+  grid-column: 1/-1;
+  margin-right: 4.6rem;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.row details {
+  grid-column: 1/-1;
+  font-size: 0.9rem;
+}
+.row details[open] {
+  padding: 10px 0 0;
+}
+.row summary {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.row h2 {
+  margin: 0;
+  line-height: 1.35;
+}
+.row button {
+  align-self: center;
+}
+.app [data-candidate] {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3px;
+  padding: 10px 14px;
+  background: #fff;
+  border-color: var(--line);
+}
+.app [data-candidate] span {
+  font-weight: 650;
+  font-size: 1.1rem;
+}
+.app [data-candidate]:is(:hover, :focus-visible) {
+  background: #eaf1e9;
+  border-color: var(--green);
+}
+.app footer summary {
+  flex-wrap: wrap;
+}
+.grid tr[data-issue] td[data-label="状态"] {
+  font-weight: 650;
+  color: #803c0b;
+}
+.grid td:first-child {
+  font-weight: 600;
+}
+.grid td:first-child b {
+  color: #496357;
+}
+.grid td:last-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.grid {
+  scroll-padding: 4rem 0 8px;
+}
+.app dialog h1 {
+  line-height: 1.26;
+  cursor: pointer;
+}
+.app dialog[aria-label="大字交流"] {
+  padding: clamp(12px, 3vw, 32px);
+}
+@media (max-width: 800px) {
+  .app header {
+    row-gap: 5px;
+  }
+  .app header > select {
+    flex: 1;
+    min-width: min(65%, 15rem);
+  }
+  .app section > h1 {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .app main {
+    margin: 12px 0;
+  }
+  .languages {
+    margin-top: 9px;
+  }
+  .app article {
+    padding: 12px;
+  }
+  .grid td:last-child {
+    justify-content: flex-end;
+  }
+  .grid td:first-child {
+    padding: 4px 12px 8px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 4px;
+  }
+  .grid td[data-label] {
+    display: grid;
+    grid-template-columns: minmax(0, 4.7rem) minmax(0, 1fr);
+    gap: 5px;
+  }
+  .grid td[data-label]:before {
+    min-width: 0;
+    font-style: normal;
+  }
+  .grid td[data-label] > div {
+    grid-column: 1/-1;
+  }
+  .grid select {
+    flex: 1;
+    min-width: min(9rem, 100%);
+    max-width: 100%;
+  }
+}
+@media (max-width: 500px) {
+  .app {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
+  .app header > strong {
+    font-size: 1.35rem;
+  }
+  .app header > strong img {
+    width: 30px;
+  }
+  .app .languages button {
+    padding-inline: 6px;
+  }
+}
+@media (max-width: 24rem) {
+  .app .order {
+    flex-wrap: wrap;
+  }
+  .app .book > .flex {
+    position: static;
+  }
+}
+@media (max-width: 20rem) {
+  .row {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .row h2 {
+    grid-column: 1/-1;
+  }
+  .row small {
+    margin-right: 4.2rem;
+  }
+  .app header > select {
+    flex-basis: 100%;
+  }
+}
+.app article {
+  container-type: inline-size;
+}
+@container (max-width: 18rem) {
+  .row {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .row h2 {
+    grid-column: 1/-1;
+  }
+  .row small {
+    margin-right: 4.5rem;
+  }
+}
+.app label:has(select) {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0;
+  width: 100%;
+}
+.app label select {
+  min-width: 0;
+  flex: 1 1 9rem;
+}
+.app .search input::-webkit-search-cancel-button {
+  display: none;
+}
+.app .search input:focus-visible {
+  outline: none;
+}
+.search:focus-within {
+  outline: 3px solid var(--green);
+  outline-offset: 1px;
+}
+.app footer summary {
+  flex-wrap: nowrap;
+}
+.app .book > .flex {
+  flex-wrap: wrap;
+}
+@media (max-width: 500px) {
+  .app .book > .flex {
+    position: static;
+  }
 }
