@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { split, tsv, result } from "./batch";
+import { split, tsv, result, rankHint } from "./batch";
 import { match } from "./index";
 test("preserves duplicates and blanks, escapes tabs and formulas", () => {
   const rows = split("a\r\n\r\na\n=1\t2\n");
@@ -23,4 +23,12 @@ test("ambiguous and partial stay empty, strict hand pick cannot add unapproved t
   expect(
     result({ ...line, hits: match([b], "ab", ["en"]) }, ["la"], false).names,
   ).toEqual([""]);
+});
+test("shape is only a hint for unmatched scientific-only input", () => {
+  const raw = "Falco peregrinus anatum";
+  expect(rankHint(raw, ["en", "la"])).toBe("");
+  expect(rankHint("Falco peregrinus", ["la"])).toBe("");
+  expect(rankHint("Ara macao × Ara militaris", ["la"])).toBe("疑似杂交组合");
+  expect(result(split(raw)[0], ["la"], true, ["la"]).names).toEqual([""]);
+  expect(result(split(raw)[0], ["la"], true).state).toBe("无精确匹配");
 });
