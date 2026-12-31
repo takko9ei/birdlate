@@ -70,10 +70,15 @@ def build(local=None):
     if digest(raw)!=PIN: raise ValueError('Unreviewed input')
     birds,grams=records(json.loads(raw),local)
     ioc,extra=ioc_records()
+    if __package__:
+        from .concepts import attach
+    else:
+        from concepts import attach
+    supplements=attach(birds,ioc)
     chunks=[]
     out=Path('apps/web/public/data')
     out.mkdir(parents=True,exist_ok=True)
-    for obsolete in ('dual-2.birdlate','dual-3.birdlate'):
+    for obsolete in ('dual-2.birdlate','dual-3.birdlate','dual-4.birdlate','dual-5.birdlate'):
         (out/obsolete).unlink(missing_ok=True)
     for old in out.glob('*.json'):
         if old.name=='sample.json' or old.name.startswith('av26-'): old.unlink()
@@ -87,14 +92,14 @@ def build(local=None):
             name='av26-'+sha[:16]+'.json'
             (out/name).write_bytes(buf)
             chunks.append(dict(table=table,ioc=rows is ioc or rows is extra,path=name,first=part[0][field],last=part[-1][field],count=len(part),size=len(buf),sha=sha))
-    meta=dict(version='dual-4',schema=4,release='AviList v2026 + IOC 15.2',
+    meta=dict(version='dual-6',schema=4,supplements=supplements,release='AviList v2026 + IOC 15.1 via GBIF',
               sha=digest(''.join(c['sha'] for c in chunks).encode()),
               size=sum(c['size'] for c in chunks),species=len(birds)+len(ioc),grams=len(grams)+len(extra),
               ioc=dict(species=len(ioc),en=len(ioc),la=len(ioc),ja=sum("ja" in b for b in ioc),zh=sum("zhNames" in b for b in ioc),both=sum("zhNames" in b and "ja" in b for b in ioc)),
-              license='AviList Core Team 2026 CC BY 4.0 https://doi.org/10.2173/avilist.v2026 + IOU IOC via GBIF CC BY 4.0 https://doi.org/10.48580/d4g8 · https://creativecommons.org/licenses/by/4.0/ · species subset, indexed',
+              license='AviList Core Team 2026 CC BY 4.0 https://doi.org/10.2173/avilist.v2026 + IOU IOC via GBIF CC BY 4.0 https://doi.org/10.48580/d4g8 · https://creativecommons.org/licenses/by/4.0/ · species subset, indexed · Concept links © 2025 Denis Lepage, Avibase Bibliographic Data 2025 v1 https://avibase.bsc-eoc.org/avibase_data_bibliographic_2025_v1.jsp · CC BY-NC 4.0 https://creativecommons.org/licenses/by-nc/4.0/ · noncommercial use only',
               coverage={k:sum(k in b for b in birds) for k in LOCALES},chunks=chunks)
     if local:
-        meta.update(version="dual-104",local={l:sum(l in row for row in local.values()) for l in ("zh","ja")})
+        meta.update(version="dual-106",local={l:sum(l in row for row in local.values()) for l in ("zh","ja")})
         meta["license"]+=" + eBird 27 Oct 2026 Sparse / local only"
     Path('apps/web/meta.json').write_text(json.dumps(meta,indent=2)+'\n')
 

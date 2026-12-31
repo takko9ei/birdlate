@@ -39,6 +39,11 @@ test("CFR independent pair audit through offline TSV", async ({
       expect(result.map((r) => r[0])).toEqual(batch.map((r) => r[2]));
       batch.forEach(([id, , en, la], j) => {
         const r = result[j];
+        // A matching source spelling alone cannot resolve the 2026-067 split.
+        if (en === "Willet" && source === "ioc") {
+          expect(r.slice(1, 5)).toEqual(["", "", "", ""]);
+          expect(r[5]).toBe("范围变化 · 待核");
+        }
         if (r[3] === en && r[4] === la && r[5].startsWith("精确")) {
           exact.push(id);
           union.add(id);
@@ -53,16 +58,17 @@ test("CFR independent pair audit through offline TSV", async ({
     expect(createHash("sha256").update(exact.join(",")).digest("hex")).toBe(
       source === "av"
         ? "5ec01a5c7d125891da3afab598db13148aea63ea12719c7f0bcf466dc0720a1a"
-        : "4def45fe614187f5a01ccb139f5a3e9c75d39e3810d5303c6a7cda2e8b220698",
+        : "4f87a8e42d4c8cc9b3ab9040ddc7b1c99062ef3ee1c0b23feabcbe03738fa171",
     );
-    expect.soft(exact.length).toBe(source === "av" ? 885 : 892);
+    expect.soft(exact.length).toBe(source === "av" ? 885 : 891);
   }
   writeFileSync(info.outputPath("differences.tsv"), gaps.join("\n") + "\n");
   await info.attach("differences.tsv", {
     body: gaps.join("\n"),
     contentType: "text/tab-separated-values",
   });
-  expect(union.size).toBe(903);
+  expect(union.size).toBe(902);
+  expect(union.has("1064")).toBe(false);
   expect(pairs.filter((r) => union.has(r[0]) && r[4] !== "-")).toHaveLength(
     116,
   );
@@ -90,8 +96,7 @@ test("historical label collisions never authorize a cross-list answer", async ({
   for (const r of collisions) {
     await page.getByRole("searchbox").fill(r[2]);
     await expect(card.locator("aside")).toContainText(r[3].split(" ")[1]);
-    await expect(card.locator("aside")).toContainText("目标范围待核");
-    await expect(card.locator("h2")).toHaveCount(0);
-    await expect(card.getByRole("button", { name: /复制/ })).toHaveCount(0);
+    await expect(card.locator("aside")).toContainText("已核等范围");
+    await expect(card.locator("h2[lang=la]")).toContainText(r[3].split(" ")[1]);
   }
 });

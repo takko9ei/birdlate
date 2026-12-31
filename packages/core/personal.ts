@@ -39,7 +39,7 @@ export const entry = z
   .strictObject({
     raw: text.refine((s) => s.length <= 180),
     conceptId: text,
-    release: z.enum(["IOC 15.2", "AviList v2026"]),
+    release: z.enum(["IOC 15.1", "IOC 15.2", "AviList v2026"]),
     packageVersion: z.string().regex(/^dual-[1-9][0-9]{0,5}$/),
     sparse: z.literal(true).optional(),
     packageSha: z.string().regex(/^[a-f0-9]{64}$/),
@@ -56,7 +56,7 @@ export const entry = z
   })
   .refine(
     (e) =>
-      e.settings.ioc === (e.release === "IOC 15.2") &&
+      e.settings.ioc === e.release.startsWith("IOC ") &&
       (e.settings.ioc
         ? /^[A-Za-z0-9_.:-]+$/.test(e.conceptId)
         : /^[1-9][0-9]*$/.test(e.conceptId)) &&
@@ -64,7 +64,8 @@ export const entry = z
   );
 export type Entry = z.infer<typeof entry>;
 export type Options = z.infer<typeof options>;
-export const identity = (e: Entry) => e.release + "#" + e.conceptId;
+export const identity = (e: Entry) =>
+  (e.release === "IOC 15.2" ? "IOC 15.1" : e.release) + "#" + e.conceptId;
 export const recentKey = (e: Entry) =>
   JSON.stringify([identity(e), e.raw, e.packageSha, !!e.sparse]);
 export const newest = (a: Entry, b: Entry) => b.when - a.when;

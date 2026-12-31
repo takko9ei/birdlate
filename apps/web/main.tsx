@@ -273,7 +273,7 @@ function App() {
           }}
         >
           <option value="av">AviList v2026</option>
-          <option value="ioc">IOC · GBIF 版</option>
+          <option value="ioc">IOC 15.1 · GBIF</option>
         </select>
         <Batch
           opts={{ targetIOC, region, fallback }}
@@ -579,10 +579,21 @@ function App() {
               </h2>
               <p>
                 {ioc ? (
-                  "GBIF 标注 IOC 15.2 · 日文 10,704 种，中文 11,208 种，未标地区。"
+                  "IOC 15.1 · GBIF · 日文 10,704 种，中文 11,208 种，未标地区。"
                 ) : (
                   <>
-                    英文和学名各 11,172 种。
+                    {pack &&
+                    ![meta.version, "dual-7"].includes(pack.version) ? (
+                      <button
+                        disabled={!!phase}
+                        onClick={() => manage("install")}
+                      >
+                        启用等范围中日补名 · 更新数据{" "}
+                        {(meta.size / 1e6).toFixed(2)} MB（仅非商业）
+                      </button>
+                    ) : (
+                      "中日补名来自 IOC 15.1，仅用于已核等范围的种。"
+                    )}
                     {sparse ? (
                       "本机 eBird 中文 11,143 种、日文 10,556 种。"
                     ) : (
@@ -594,7 +605,7 @@ function App() {
                           }
                         }}
                       >
-                        导入中日名称
+                        可选 · 导入中日名称
                       </button>
                     )}
                     {"local" in meta && "本机另有 eBird Sparse 2026 名称。"}
@@ -745,20 +756,40 @@ function App() {
           </p>
           <div className={styles.pack}>
             <p>
-              应用 0.14 · <span data-shell={shell}>应用缓存{shell}</span> ·{" "}
+              应用 0.15 · <span data-shell={shell}>应用缓存{shell}</span> ·{" "}
               {ready ? "本地查询通过" : "查询待验证"}
             </p>
             {!offline && <button onClick={retry}>重试应用自检</button>}
             <p>
-              AviList v2026 · 英文和学名 11,172 种，IOC 已核等范围中日补名{" "}
-              {ledger.groups.filter((g) => g.equal && g.complete).length} 种
+              AviList v2026 · 英文和学名 11,172 种，
+              {[meta.version, "dual-7"].includes(
+                state.active?.version ?? "",
+              ) ? (
+                <>
+                  IOC 15.1 等范围 {meta.supplements.equal} 种，中文补名{" "}
+                  {meta.supplements.zh} 种，日文补名 {meta.supplements.ja} 种
+                </>
+              ) : (
+                <>
+                  旧包 · 已核等范围{" "}
+                  {ledger.groups.filter((g) => g.equal && g.complete).length} 种
+                </>
+              )}
               <br />
-              GBIF 标注 IOC 15.2 · 英文和学名 11,250 种，中文 11,208 种，日文
+              IOC 15.1 · GBIF · 英文和学名 11,250 种，中文 11,208 种，日文
               10,704 种
             </p>
             <p>
-              GBIF 归档标注 15.2，但种级序列与 IOC 15.1 相符，和官方 15.2
-              主表有差异。
+              GBIF 归档标注 15.2，实际分类序列与 IOC 15.1 相符，和官方 15.2
+              主表有差异。概念对照 © 2025 Denis Lepage ·{" "}
+              <a href="https://avibase.bsc-eoc.org/avibase_data_bibliographic_2025_v1.jsp">
+                Avibase 2025 v1
+              </a>{" "}
+              ·{" "}
+              <a href="https://creativecommons.org/licenses/by-nc/4.0/">
+                CC BY-NC 4.0
+              </a>
+              ，仅限非商业用途。
             </p>
             {state.active && ready && (
               <p>
@@ -798,7 +829,7 @@ function App() {
               <button disabled={!!phase} onClick={() => manage("install")}>
                 {state.active?.version === meta.version
                   ? "重新下载"
-                  : state.active?.version === "dual-5"
+                  : state.active?.version === "dual-7"
                     ? "恢复内置 " + meta.version
                     : "安装更新"}{" "}
                 · {(meta.size / 1e6).toFixed(2)} MB
@@ -820,7 +851,7 @@ function App() {
           <p>
             IOU (2026) ·{" "}
             <a href="https://doi.org/10.48580/d4g8">
-              IOC World Bird List 15.2 via GBIF
+              IOC World Bird List 15.1 via GBIF
             </a>{" "}
             ·{" "}
             <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>{" "}

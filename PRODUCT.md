@@ -23,7 +23,7 @@ iPhone Safari 和主屏幕、Windows 浏览器优先。兼顾 Android、macOS、
 沉静、准确、直接。用观察者熟悉的词解释结果，保留原文和不确定性，避免用内部 ID 指导操作。
 
 ## Evidence on Hand
-见 docs/NAMES14.md 和 docs/DESIGN-AUDIT.md。公共跨名录补名有限，IOC 版次仍待核。用户主动导入的覆盖须单列。没有真实设备可用性结论。
+见 docs/NAMES14.md 和 docs/DESIGN-AUDIT.md。当前公共等范围补名、IOC 15.1 版次证据与非商业限制见 docs/CONCEPTS15.md。用户主动导入的覆盖须单列。没有真实设备可用性结论。
 
 ## Product Principles
 1. 科学与实际可用性优先。同名不能自动推出同范围，严格模式不填备用名。

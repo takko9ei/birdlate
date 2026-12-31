@@ -60,7 +60,7 @@ export function usePersonal(
           selected,
           via: hit.via,
           conceptId: hit.b.ioc ?? String(hit.b.id),
-          release: hit.b.ioc ? "IOC 15.2" : "AviList v2026",
+          release: hit.b.ioc ? "IOC 15.1" : "AviList v2026",
           packageVersion: pack.version,
           packageSha: pack.sha,
           ...(pack.sparse && !settings.ioc ? { sparse: true } : {}),

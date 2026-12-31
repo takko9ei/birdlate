@@ -5,7 +5,10 @@ from pathlib import Path
 
 def coverage():
     groups = json.loads(Path('packages/core/reviewed.json').read_bytes())['groups']
-    equal = [g for g in groups if g['equal'] and g['complete'] and len(g['av']) == len(g['ioc']) == 1]
+    av,ioc = [{b['id']:b for b in json.loads(Path('tools/data/'+name+'.json').read_bytes())['species']}
+              for name in ['avilist','ioc']]
+    edges=json.loads(Path('tools/data/concepts-nc.json').read_bytes())
+    equal=[dict(av=[av[a]],ioc=[ioc[b]]) for a,b,_ in edges]
     result = {}
     for side, filename in [('av','avilist'), ('ioc','ioc')]:
         species = json.loads(Path('tools/data/'+filename+'.json').read_bytes())['species']

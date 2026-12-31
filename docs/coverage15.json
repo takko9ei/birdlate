@@ -1,0 +1,84 @@
+{
+  "av": {
+    "total": 11172,
+    "equal": 10959,
+    "equalPercent": 98.0934,
+    "changed": 4,
+    "unknown": 209,
+    "languages": {
+      "en": {
+        "indexed": 11172,
+        "fallback": 0,
+        "missing": 0,
+        "coveredPercent": 100.0,
+        "indexedWithoutScopeProof": 209,
+        "indexedChanged": 4
+      },
+      "la": {
+        "indexed": 11172,
+        "fallback": 0,
+        "missing": 0,
+        "coveredPercent": 100.0,
+        "indexedWithoutScopeProof": 209,
+        "indexedChanged": 4
+      },
+      "zh": {
+        "indexed": 0,
+        "fallback": 10917,
+        "missing": 255,
+        "coveredPercent": 97.7175,
+        "indexedWithoutScopeProof": 0,
+        "indexedChanged": 0
+      },
+      "ja": {
+        "indexed": 0,
+        "fallback": 10469,
+        "missing": 703,
+        "coveredPercent": 93.7075,
+        "indexedWithoutScopeProof": 0,
+        "indexedChanged": 0
+      }
+    }
+  },
+  "ioc": {
+    "total": 11250,
+    "equal": 10959,
+    "equalPercent": 97.4133,
+    "changed": 6,
+    "unknown": 285,
+    "languages": {
+      "en": {
+        "indexed": 11250,
+        "fallback": 0,
+        "missing": 0,
+        "coveredPercent": 100.0,
+        "indexedWithoutScopeProof": 285,
+        "indexedChanged": 6
+      },
+      "la": {
+        "indexed": 11250,
+        "fallback": 0,
+        "missing": 0,
+        "coveredPercent": 100.0,
+        "indexedWithoutScopeProof": 285,
+        "indexedChanged": 6
+      },
+      "zh": {
+        "indexed": 11208,
+        "fallback": 0,
+        "missing": 42,
+        "coveredPercent": 99.6267,
+        "indexedWithoutScopeProof": 285,
+        "indexedChanged": 6
+      },
+      "ja": {
+        "indexed": 10704,
+        "fallback": 0,
+        "missing": 546,
+        "coveredPercent": 95.1467,
+        "indexedWithoutScopeProof": 231,
+        "indexedChanged": 4
+      }
+    }
+  }
+}

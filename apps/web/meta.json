@@ -1,9 +1,15 @@
 {
-  "version": "dual-4",
+  "version": "dual-6",
   "schema": 4,
-  "release": "AviList v2026 + IOC 15.2",
-  "sha": "9f2d471075575c55a25e4fad72c30acb35134b1358799201e42036c258ecf72e",
-  "size": 17049504,
+  "supplements": {
+    "equal": 10959,
+    "zh": 10917,
+    "ja": 10469,
+    "both": 10469
+  },
+  "release": "AviList v2026 + IOC 15.1 via GBIF",
+  "sha": "a310f1a544685c76ad6b2e6f553471c72713db318be7e0409181ab2cb9a2cd02",
+  "size": 20760560,
   "species": 22422,
   "grams": 5504,
   "ioc": {
@@ -14,7 +20,7 @@
     "zh": 11208,
     "both": 10704
   },
-  "license": "AviList Core Team 2026 CC BY 4.0 https://doi.org/10.2173/avilist.v2026 + IOU IOC via GBIF CC BY 4.0 https://doi.org/10.48580/d4g8 \u00b7 https://creativecommons.org/licenses/by/4.0/ \u00b7 species subset, indexed",
+  "license": "AviList Core Team 2026 CC BY 4.0 https://doi.org/10.2173/avilist.v2026 + IOU IOC via GBIF CC BY 4.0 https://doi.org/10.48580/d4g8 \u00b7 https://creativecommons.org/licenses/by/4.0/ \u00b7 species subset, indexed \u00b7 Concept links \u00a9 2025 Denis Lepage, Avibase Bibliographic Data 2025 v1 https://avibase.bsc-eoc.org/avibase_data_bibliographic_2025_v1.jsp \u00b7 CC BY-NC 4.0 https://creativecommons.org/licenses/by-nc/4.0/ \u00b7 noncommercial use only",
   "coverage": {
     "en": 11172,
     "la": 11172,
@@ -25,82 +31,82 @@
     {
       "table": "birds",
       "ioc": false,
-      "path": "av26-8fccd0fdd5ac23ff.json",
+      "path": "av26-900088b78cc9b67e.json",
       "first": 4,
       "last": 4097,
       "count": 1500,
-      "size": 129035,
-      "sha": "8fccd0fdd5ac23ff91691eead076e229266ba46c534dce976223f96b3975c025"
+      "size": 449989,
+      "sha": "900088b78cc9b67e9e30a5e7148b0eb6645237e5a5907aa27d6ac86163ec33f6"
     },
     {
       "table": "birds",
       "ioc": false,
-      "path": "av26-055f6eeea093637f.json",
+      "path": "av26-ecf3a2a9a1f73910.json",
       "first": 4098,
       "last": 8087,
       "count": 1500,
-      "size": 130303,
-      "sha": "055f6eeea093637f10be9cd7627d58c2284f1a52a4f586e5e20ecb3b7da1a86b"
+      "size": 454631,
+      "sha": "ecf3a2a9a1f7391018e208cf1ffe5e477bfd9246585dd17148b2452cfd8cddba"
     },
     {
       "table": "birds",
       "ioc": false,
-      "path": "av26-1e358bf9c7b287a9.json",
+      "path": "av26-6e2a977dfe9d8fca.json",
       "first": 8088,
       "last": 12507,
       "count": 1500,
-      "size": 133744,
-      "sha": "1e358bf9c7b287a9528cd1f763c8b193c91c1577ec7cd5877c64a1d06645042d"
+      "size": 460448,
+      "sha": "6e2a977dfe9d8fca7893e67cc2bc02deb59a815a3daaa08b78c15b747b846769"
     },
     {
       "table": "birds",
       "ioc": false,
-      "path": "av26-82124c689f40708a.json",
+      "path": "av26-cca77dd8747ddd5b.json",
       "first": 12511,
       "last": 17007,
       "count": 1500,
-      "size": 139507,
-      "sha": "82124c689f40708aa6fcf95399420d7f161def7d335fa949683ab62ecea0c2d5"
+      "size": 482153,
+      "sha": "cca77dd8747ddd5b8ddbb1488ab815c9111d4aca2c40ce53b39c9ed41da0a04d"
     },
     {
       "table": "birds",
       "ioc": false,
-      "path": "av26-f6579611d4586a00.json",
+      "path": "av26-99aed67bdf7f5674.json",
       "first": 17011,
       "last": 22148,
       "count": 1500,
-      "size": 133474,
-      "sha": "f6579611d4586a0065c9d5428d3e4935830206a4d1d98e8db9b09929c1591a02"
+      "size": 458965,
+      "sha": "99aed67bdf7f567470f62f998ebf365ad5a78d562106c101b9954df9ebc2726b"
     },
     {
       "table": "birds",
       "ioc": false,
-      "path": "av26-70c14f13918139a8.json",
+      "path": "av26-9706fc3a8f550f4f.json",
       "first": 22149,
       "last": 26912,
       "count": 1500,
-      "size": 136687,
-      "sha": "70c14f13918139a8e5a49263ac913727b46f5c5bf8d713f7b6abada8a1f6ce6a"
+      "size": 466757,
+      "sha": "9706fc3a8f550f4f2da12f1319c1c792a044c461a10303748437d275ec785c5b"
     },
     {
       "table": "birds",
       "ioc": false,
-      "path": "av26-bc60c329efa86fb9.json",
+      "path": "av26-2da25a46c609b20e.json",
       "first": 26913,
       "last": 31536,
       "count": 1500,
-      "size": 134885,
-      "sha": "bc60c329efa86fb9ed6ceb2e10d386e8c0b469b3aa29961d7cd7ad70157242b4"
+      "size": 460397,
+      "sha": "2da25a46c609b20e3e66e5490652d03ddc21d0a47edaac7d3277441d3eeac660"
     },
     {
       "table": "birds",
       "ioc": false,
-      "path": "av26-a3f26c658f5b54e4.json",
+      "path": "av26-f222e7bf15010b97.json",
       "first": 31540,
       "last": 33692,
       "count": 672,
-      "size": 60742,
-      "sha": "a3f26c658f5b54e4317c5c187bd75c5a3011423709f6ecbc1c60879fe06b543a"
+      "size": 212032,
+      "sha": "f222e7bf15010b9790c31e407aa0e183cf0d98d04f70145daa6fbb2f46a9bff8"
     },
     {
       "table": "grams",
@@ -215,102 +221,102 @@
     {
       "table": "birds",
       "ioc": true,
-      "path": "av26-13e3ee7a96c7f659.json",
+      "path": "av26-50f9486ed384a283.json",
       "first": 100005,
       "last": 103444,
       "count": 1200,
-      "size": 235319,
-      "sha": "13e3ee7a96c7f659267be32f4a880de23c3866d096540f61f34d0f8487dbfeac"
+      "size": 368589,
+      "sha": "50f9486ed384a2835fc00a657fc637c70b2294a2fc4471d5cb24fb3db463196b"
     },
     {
       "table": "birds",
       "ioc": true,
-      "path": "av26-92d4214ecdf21b57.json",
+      "path": "av26-629a906f67d46eb3.json",
       "first": 103449,
       "last": 106495,
       "count": 1200,
-      "size": 228464,
-      "sha": "92d4214ecdf21b57892395795b8100276dabe96f178df4f86f0a6a444bccb42a"
+      "size": 360645,
+      "sha": "629a906f67d46eb31bd7185c347e135460f17413481ef0e93b08503adc82c264"
     },
     {
       "table": "birds",
       "ioc": true,
-      "path": "av26-0e1a36308c22f002.json",
+      "path": "av26-2208671ce7e04c16.json",
       "first": 106496,
       "last": 109723,
       "count": 1200,
-      "size": 230020,
-      "sha": "0e1a36308c22f0024692893cdd36c63ce5e5998f90f760d4b42b252f06ab04db"
+      "size": 359855,
+      "sha": "2208671ce7e04c16e484422b67d35c758c53bd42e1b94e249bade401e4676402"
     },
     {
       "table": "birds",
       "ioc": true,
-      "path": "av26-476ee42197a08f6c.json",
+      "path": "av26-8277d78446015672.json",
       "first": 109724,
       "last": 113453,
       "count": 1200,
-      "size": 241314,
-      "sha": "476ee42197a08f6cd48357ab42490bc6116146192d8c3c40990f63c236c9d76e"
+      "size": 378235,
+      "sha": "8277d7844601567281c7ec97b8d19bd7e89c21e0f321c96b43a5b81ad94663c6"
     },
     {
       "table": "birds",
       "ioc": true,
-      "path": "av26-6f55ce6aafb04bd9.json",
+      "path": "av26-d432a58e4de3969c.json",
       "first": 113454,
       "last": 116815,
       "count": 1200,
-      "size": 248545,
-      "sha": "6f55ce6aafb04bd941bbee1a610ffbf8517c57452fec3e12a2c4d88ebd9e60e1"
+      "size": 386873,
+      "sha": "d432a58e4de3969cba73989562dce3c1883fd1ebf8e7b9d3dc570e10180ee1c0"
     },
     {
       "table": "birds",
       "ioc": true,
-      "path": "av26-2333117773bb0af6.json",
+      "path": "av26-42a834e7d694db90.json",
       "first": 116817,
       "last": 120612,
       "count": 1200,
-      "size": 236294,
-      "sha": "2333117773bb0af6823768cc56d97c493189274858e43078061f6bb198c4f2c4"
+      "size": 370779,
+      "sha": "42a834e7d694db90508546e5482babdcb79bf14a0e1001a41a7b809d8b9e4486"
     },
     {
       "table": "birds",
       "ioc": true,
-      "path": "av26-dada60454e78003d.json",
+      "path": "av26-9947a651d164f261.json",
       "first": 120616,
       "last": 124657,
       "count": 1200,
-      "size": 236068,
-      "sha": "dada60454e78003d53dbb5dac291c1989a2921c6d208ac4fd86f8ec4b416f737"
+      "size": 372527,
+      "sha": "9947a651d164f26123c62665ca855f9f129a5cb46bde6804dde150db764b1a44"
     },
     {
       "table": "birds",
       "ioc": true,
-      "path": "av26-8ff2d41e407accf7.json",
+      "path": "av26-0ebac9d5bfb7e62a.json",
       "first": 124660,
       "last": 128539,
       "count": 1200,
-      "size": 234042,
-      "sha": "8ff2d41e407accf78b98f379cf8bfe1399427a6fd441a3dcbeb34fea72f16e3b"
+      "size": 370010,
+      "sha": "0ebac9d5bfb7e62a91bcf0ff28a9e3d70ba3d60dd2d845dee7cd5a6799714788"
     },
     {
       "table": "birds",
       "ioc": true,
-      "path": "av26-494a813731783632.json",
+      "path": "av26-57aee0afcdf27f2e.json",
       "first": 128544,
       "last": 132278,
       "count": 1200,
-      "size": 236630,
-      "sha": "494a8137317836325164c3a332f83813068cb2d7b9a268575a0aa174d16115dc"
+      "size": 371680,
+      "sha": "57aee0afcdf27f2e9ded0c3dbb8c7e5af4cbad885a570a6b77414e3ece98e88a"
     },
     {
       "table": "birds",
       "ioc": true,
-      "path": "av26-8eebc5dc9801a507.json",
+      "path": "av26-88477b3729131477.json",
       "first": 132284,
       "last": 133718,
       "count": 450,
-      "size": 91701,
-      "sha": "8eebc5dc9801a50782b4e162be7101e5d164b8216f61d95c8d56cd3196e1f257"
+      "size": 143265,
+      "sha": "88477b3729131477bea63058b2750c6d7d0312644663cbd8107b2fc4aed2e46f"
     },
     {
       "table": "grams",

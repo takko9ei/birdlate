@@ -20,7 +20,7 @@ export function Evidence({ bird, l }: { bird: Bird; l: Lang }) {
       {bird.ioc ? (
         <>
           <a href="https://doi.org/10.48580/d4g8">
-            IOU · GBIF 标注 IOC 15.2（与主表有差异）
+            IOU · IOC 15.1（GBIF 元数据误标 15.2）
           </a>{" "}
           · {bird.ioc} ·{" "}
           {l === "la"
@@ -57,6 +57,17 @@ export function Scope({
   source: Bird;
 }) {
   if (!cross && (edge.equivalent || edge.scope === "unknown")) return null;
+  if (edge.equivalent)
+    return (
+      <aside>
+        已核等范围 · <i>{source.la}</i>{" "}
+        <details>
+          <summary>概念依据</summary>
+          {edge.from} → {edge.targets[0].id} ·{" "}
+          <a href={edge.url}>{edge.evidence}</a>
+        </details>
+      </aside>
+    );
   const dest = source.ioc ? "AviList" : "IOC";
   return (
     <aside>
@@ -131,7 +142,7 @@ export function Historical({ query }: { query: string }) {
       <strong>历史案例 · {event.title}</strong>
       <p>
         拆分前名录未安装。下列 {event.records.length} 项仅供核对，以下是 IOC
-        15.2 的参考记录。旧名不能自动选成其中一个，反向也不作为等价旧译名。
+        15.1 的参考记录。旧名不能自动选成其中一个，反向也不作为等价旧译名。
       </p>
       {event.records.map((b) => (
         <p key={b.id}>
