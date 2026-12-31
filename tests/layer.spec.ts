@@ -29,7 +29,7 @@ test("local Sparse import, offline search, replacement, strict and removal", asy
         r.url().startsWith("blob:" + new URL(url).origin + "/")
       ) && requests.push(r.method()),
   );
-  await p.getByText("可选 · 导入中日名称", { exact: true }).click();
+  await p.getByText(/本机中日名称 · 未安装/).click();
   const choose = p.getByLabel("选择 eBird 工作簿");
   const consent = p.getByLabel("我有权在本机使用此文件");
   const load = async (replace = false) => {

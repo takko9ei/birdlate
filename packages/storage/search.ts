@@ -442,7 +442,63 @@ if (localChanges)
     if (!controller) void manage("boot");
     else reloadLayer = true;
   };
+// Read a small window from the active generation, then verify against the
+// same query path as typing. No raw search text or private labels in storage.
+async function examples(
+  db: ReturnType<typeof engine>,
+  seed: number,
+  input: Lang[],
+  ioc: boolean,
+) {
+  const blocks = meta.chunks.filter(
+    (c) => c.table === "birds" && c.ioc === ioc,
+  );
+  const block = blocks[seed % blocks.length];
+  const start =
+    Number(block.first) +
+    (Math.floor(seed / blocks.length) %
+      Math.max(1, Number(block.last) - Number(block.first) - 128));
+  const birds = await db.db.birds(
+    Array.from({ length: 128 }, (_, i) => start + i),
+  );
+  const result: { lang: Lang; text: string }[] = [];
+  const used = new Set<number>();
+  for (let pass = 0; pass < 4 && result.length < 4; pass++) {
+    for (const lang of input) {
+      if (result.length === 4 || db !== active) return result;
+      for (const b of birds) {
+        if (!b || used.has(b.id)) continue;
+        const names = ioc ? b : b.peer;
+        const local = db.layer?.byId.get(b.id);
+        const text =
+          lang === "zh"
+            ? (local?.zh ?? names?.zhNames?.[0])
+            : lang === "ja"
+              ? (local?.ja ?? names?.ja)
+              : b[lang];
+        if (!text || text.length > 30 || text.includes("〔")) continue;
+        used.add(b.id);
+        const hit = unique((await db.query(text, input, 0, ioc)).hits);
+        if (!hit || (hit.b.id !== b.id && hit.b.peer?.id !== b.id)) continue;
+        result.push({ lang, text });
+        break;
+      }
+    }
+  }
+  return result;
+}
 self.onmessage = async ({ data }) => {
+  if (data.examples) {
+    const pinned = active;
+    if (pinned?.gen.id !== data.gen || !pinned) return;
+    try {
+      const rows = await examples(pinned, data.seed, data.input, data.ioc);
+      if (pinned === active) postMessage({ examples: data.examples, rows });
+    } catch {
+      postMessage({ examples: data.examples, rows: [] });
+    }
+    return;
+  }
   if (data.layer) {
     if (importing) return;
     importing = true;
