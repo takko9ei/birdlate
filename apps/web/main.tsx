@@ -1,3 +1,4 @@
+import { rankHint } from "../../packages/core/batch";
 import { useShell } from "./shell";
 import { Updates } from "./updates";
 import { Batch } from "./batch";
@@ -473,13 +474,18 @@ function App() {
             </p>
           ) : !b || !hit ? (
             <>
+              {!hits.length && rankHint(raw, input) && (
+                <p>
+                  当前名录包只收录种级记录，已保留原文。请核对原始名录，不自动归入某个种。
+                </p>
+              )}
               {input.includes("en") && key(raw) === "house wren" && <House />}
               <h2>
                 {!raw.trim()
                   ? "试查一个鸟名"
                   : hits.length
                     ? "等待选择"
-                    : "当前名称包暂无匹配"}
+                    : rankHint(raw, input) || "当前名称包暂无匹配"}
               </h2>
               <p>
                 {ioc ? (
@@ -645,7 +651,7 @@ function App() {
           </p>
           <div className={styles.pack}>
             <p>
-              应用 0.10 · <span data-shell={shell}>应用缓存{shell}</span> ·{" "}
+              应用 0.11 · <span data-shell={shell}>应用缓存{shell}</span> ·{" "}
               {ready ? "本地查询通过" : "查询待验证"}
             </p>
             {!offline && <button onClick={retry}>重试应用自检</button>}

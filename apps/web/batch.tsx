@@ -78,7 +78,7 @@ export function Batch({ worker, gen }: { worker: Worker; gen?: string }) {
       gen,
     });
   }
-  const issues = lines.filter((l) => result(l, out, strict).issue);
+  const issues = lines.filter((l) => result(l, out, strict, input).issue);
   const visible = only ? issues : lines;
   return (
     <details className={s.batch}>
@@ -136,7 +136,7 @@ export function Batch({ worker, gen }: { worker: Worker; gen?: string }) {
             <button
               disabled={busy}
               onClick={async () => {
-                const str = tsv(lines, out, strict);
+                const str = tsv(lines, out, strict, input);
                 try {
                   await navigator.clipboard.writeText(str);
                   msg("已复制全部 " + lines.length + " 行");
@@ -177,7 +177,7 @@ export function Batch({ worker, gen }: { worker: Worker; gen?: string }) {
             </thead>
             <tbody>
               {visible.slice(0, limit).map((line) => {
-                const { names, state } = result(line, out, strict);
+                const { names, state } = result(line, out, strict, input);
                 return (
                   <tr key={line.id}>
                     <td>
