@@ -230,3 +230,39 @@
 .app button {
   overflow-wrap: anywhere;
 }
+.app select {
+  min-height: 44px;
+  max-width: 100%;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--green);
+  padding: 5px 8px;
+}
+.app aside {
+  margin: 14px 0;
+  background: #fff3dc;
+  color: #563916;
+  padding: 14px;
+  border-radius: 10px;
+}
+.app aside strong {
+  font: inherit;
+  font-weight: bold;
+  color: inherit;
+}
+.pack {
+  padding: 4px 16px 18px;
+  background: white;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+}
+.app progress {
+  accent-color: var(--green);
+  max-width: 100%;
+  vertical-align: middle;
+}
+.app [role="alert"] {
+  color: #853c0f;
+}

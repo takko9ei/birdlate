@@ -4,6 +4,7 @@ const files = self.__WB_MANIFEST as { url: string }[];
 precacheAndRoute(files);
 self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener("message", (e) => {
+  if (e.data?.claim) e.waitUntil(self.clients.claim());
   if (e.data?.asset)
     e.waitUntil(
       Promise.all(files.map((f) => matchPrecache(f.url))).then((rows) =>

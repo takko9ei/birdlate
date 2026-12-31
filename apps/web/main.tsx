@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { usePrefs, save, restore, Combinations } from "./preferences";
-import { official } from "../../packages/core";
+import { official, compare } from "../../packages/core";
 import {
   labels,
   langs,
@@ -10,6 +10,7 @@ import {
   type Lang,
 } from "../../packages/core";
 import styles from "./ui.module.css";
+import type { Slots } from "../../packages/storage/pack";
 import meta from "./meta.json";
 const worker = new Worker(
   new URL("../../packages/storage/search.ts", import.meta.url),
@@ -17,9 +18,16 @@ const worker = new Worker(
 );
 function App() {
   const {
-    options: { out, input, strict, tab },
+    options: { out, input, strict, tab, ioc },
     temporary,
   } = usePrefs();
+  const [state, setState] = useState<Slots>({}),
+    [phase, setPhase] = useState("正在准备"),
+    [status, setStatus] = useState(""),
+    [problem, setProblem] = useState("");
+  function manage(action: string) {
+    worker.postMessage({ action });
+  }
   const [raw, setRaw] = useState(""),
     [composing, setComposing] = useState(false),
     [next, setNext] = useState<number>(),
@@ -71,6 +79,22 @@ function App() {
         .catch(() => setPersist("申请失败"));
     worker.onmessage = ({ data: d }) => {
       if (d.id && seq.current !== d.id) return;
+      if (d.phase) {
+        fail(false);
+        setPhase(d.phase);
+        setProblem("");
+        setStatus("");
+        if (d.loaded === 0) setLoaded(0);
+        return;
+      }
+      if (d.problem) {
+        setPhase("");
+        setProblem(d.problem);
+        setReady(d.usable);
+        fail(!d.usable);
+        if (!d.usable) reset();
+        return;
+      }
       if (d.loaded) {
         setLoaded(d.loaded);
         return;
@@ -81,6 +105,11 @@ function App() {
         return;
       }
       if (d.ready) {
+        setPhase("");
+        setStatus(d.note);
+        setProblem("");
+        fail(false);
+        setState(d.state);
         setReady(true);
         check();
       } else {
@@ -88,9 +117,23 @@ function App() {
         setNext(d.next);
       }
     };
-    worker.onerror = () => fail(true);
+    worker.onerror = () => {
+      fail(true);
+      setReady(false);
+      setPhase("");
+      setProblem("查询服务未启动，请刷新");
+    };
     worker.postMessage({});
     navigator.serviceWorker?.addEventListener("controllerchange", check);
+    navigator.serviceWorker?.ready.then((reg) => {
+      if (!navigator.serviceWorker.controller)
+        reg.active?.postMessage({ claim: true });
+      check();
+    });
+    window.addEventListener("pageshow", check);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) check();
+    });
     window.addEventListener("keydown", (e) => {
       if (
         !ime.current &&
@@ -105,14 +148,15 @@ function App() {
   }, []);
   useEffect(() => {
     if (!composing && ready && raw.trim())
-      worker.postMessage({ id: ++seq.current, raw, input });
-  }, [raw, input, ready, composing]);
+      worker.postMessage({ id: ++seq.current, raw, input, ioc });
+  }, [raw, input, ready, composing, ioc, state]);
   const hit = hits.find((h) => h.b.id === picked) ?? unique(hits),
     b = hit ? official(hit.b, strict) : undefined;
   useEffect(() => {
     msg("");
     setManual("");
   }, [strict, out, tab]);
+  const relation = b ? compare(b) : undefined;
   const shown = out.filter((l) => b?.[l]);
   async function copy(text: string) {
     setManual("");
@@ -135,7 +179,17 @@ function App() {
           <img src="/192.png" width="36" alt="" />
           BirdLate
         </strong>
-        <small>AviList v2026 · 11,172 种</small>
+        <select
+          aria-label="查询名录"
+          value={ioc ? "ioc" : "av"}
+          onChange={(e) => {
+            reset();
+            save({ ioc: e.target.value === "ioc" });
+          }}
+        >
+          <option value="av">AviList v2026 · 11,172 种</option>
+          <option value="ioc">IOC 15.2 · 中日英 · 11,250 种</option>
+        </select>
       </header>
       <main>
         <section>
@@ -247,7 +301,7 @@ function App() {
                 checked={strict}
                 onChange={() => save({ strict: !strict })}
               />
-              严格模式 · 只输出 AviList 原表名称
+              严格模式 · 只输出当前名录有据名称
             </label>
             <label>
               <input
@@ -258,7 +312,13 @@ function App() {
               整组用制表符分隔
             </label>
           </details>
-          {strict && <p>严格模式 · 中日示例及旧名仅供搜索</p>}
+          {strict && (
+            <p>
+              {ioc
+                ? "严格模式 · IOC 原表"
+                : "严格模式 · 中日示例及旧名仅供搜索"}
+            </p>
+          )}
           {!b && hits.length > 0 && (
             <>
               <h3>
@@ -296,6 +356,7 @@ function App() {
                       raw,
                       input,
                       cursor: next,
+                      ioc,
                     });
                     setNext(undefined);
                   }}
@@ -308,10 +369,21 @@ function App() {
         </section>
         <article aria-live="polite">
           {error ? (
-            <p>本地数据不可用，请检查空间并联网刷新。</p>
+            <>
+              <p role="alert">本地数据不可用 · {problem}</p>
+              <button disabled={!!phase} onClick={() => manage("install")}>
+                联网重试
+              </button>
+              <button disabled={!!phase} onClick={() => manage("verify")}>
+                检查本地副本
+              </button>
+            </>
           ) : !ready ? (
             <p>
-              正在校验并准备名称包 · {Math.floor((loaded / meta.size) * 100)}%
+              {phase} · {Math.floor((loaded / meta.size) * 100)}%<br />
+              <progress value={loaded} max={meta.size} />{" "}
+              {(loaded / 1e6).toFixed(1)} / {(meta.size / 1e6).toFixed(1)} MB{" "}
+              <button onClick={() => manage("cancel")}>取消</button>
             </p>
           ) : !b || !hit ? (
             <>
@@ -323,7 +395,21 @@ function App() {
                     : "当前名称包暂无匹配"}
               </h2>
               <p>
-                英文和学名各 11,172 种。中日名仅红尾水鸲示例。
+                {ioc ? (
+                  "IOC 15.2 · 日文 10,704 种，中文 11,208 种，未标地区。"
+                ) : (
+                  <>
+                    英文和学名各 11,172 种。中日名仅红尾水鸲示例。
+                    <button
+                      onClick={() => {
+                        reset();
+                        save({ ioc: true });
+                      }}
+                    >
+                      切换到 IOC 查中日名
+                    </button>
+                  </>
+                )}
                 {input.length < 4 && (
                   <>
                     仅搜索了{input.map((l) => labels[l]).join("、")}。
@@ -339,7 +425,11 @@ function App() {
                 )}
               </p>
               <div className={styles.flex}>
-                {["红尾水鸲", "かわびたき", "Common Kingfisher"].map((s) => (
+                {[
+                  "红尾水鸲",
+                  ioc ? "ルリビタキ" : "かわびたき",
+                  "Common Kingfisher",
+                ].map((s) => (
                   <button
                     key={s}
                     onClick={() => {
@@ -365,10 +455,32 @@ function App() {
                     ? "精确命中"
                     : "已选候选"}
               </small>
+              {relation && relation.scope !== "unknown" && (
+                <aside>
+                  <strong>
+                    {relation.scope === "broader"
+                      ? "此种在 IOC 分为两个种"
+                      : "在 AviList 归入较广范围"}
+                  </strong>
+                  <p>范围不同，不能等同互译。以下名称仅属当前名录。</p>
+                  {relation.targets.map((t) => (
+                    <div key={t.id}>
+                      <i>{t.la}</i> · {t.id}
+                    </div>
+                  ))}
+                  <small>{relation.evidence}</small>
+                </aside>
+              )}
               {out.map((l) => (
                 <div key={l} className={styles.row}>
                   <div>
-                    <small>{labels[l]}</small>
+                    <small>
+                      {labels[l]}
+                      {l === "zh" && ioc
+                        ? " · 未分地区" +
+                          ((b.zhNames?.length ?? 0) > 1 ? " · 原表并列" : "")
+                        : ""}
+                    </small>
                     <h2 lang={l}>
                       {b[l] ?? (strict ? "原表缺名" : "尚无该语言名称")}
                     </h2>
@@ -392,7 +504,19 @@ function App() {
                       </button>
                       <details>
                         <summary>出处</summary>
-                        {l === "en" || l === "la" ? (
+                        {ioc ? (
+                          <>
+                            IOU · IOC 15.2 · {b.ioc} ·{" "}
+                            {l === "la"
+                              ? "NameUsage.tsv"
+                              : "VernacularName.tsv / " +
+                                { zh: "zho", ja: "jpn", en: "eng" }[l]}{" "}
+                            ·{" "}
+                            <a href="https://doi.org/10.48580/d4g8">
+                              GBIF 归档
+                            </a>
+                          </>
+                        ) : l === "en" || l === "la" ? (
                           <>
                             AviList Core Team 2026 · 种 #{b.id} ·{" "}
                             {l === "en"
@@ -411,6 +535,14 @@ function App() {
                   )}
                 </div>
               ))}
+              <details>
+                <summary>跨名录核对</summary>
+                {relation?.from} ·{" "}
+                {relation?.scope === "unknown"
+                  ? "暂无已核范围关系，不能据同名推定等价。"
+                  : "范围有变化，见卡片上方。"}
+                切换名录会用原输入独立查找。
+              </details>
               <button
                 disabled={!shown.length}
                 aria-pressed="true"
@@ -435,15 +567,78 @@ function App() {
       <footer>
         <details>
           <summary>
-            {ready && offline && !error ? "✓ 离线就绪" : "离线未就绪"} ·{" "}
-            {meta.version} · 英文及学名 · 中日示例 1 种
+            {ready && offline && !error ? "✓ 离线就绪" : "离线未就绪"} · 数据包
+            · {state.active?.version ?? meta.version} · AviList + IOC ·
+            中日英及学名
           </summary>
           <p>
             持久化存储 · {persist} · {meta.size} B ·
             主屏幕入口请另行自检，断网关闭后重开试查。
           </p>
-          <button onClick={() => location.reload()}>重新加载并自检</button>
+          <div className={styles.pack}>
+            <p>
+              应用 0.5 · {offline ? "应用缓存已核对" : "应用缓存待核对"} ·{" "}
+              {ready ? "本地查询通过" : "查询待验证"}
+            </p>
+            <p>
+              AviList v2026 · 英文和学名 11,172 种，中日示例 1 种<br />
+              IOC 15.2 · 英文和学名 11,250 种，中文 11,208 种，日文 10,704 种
+            </p>
+            {state.active && (
+              <p>
+                当前 {state.active.version} ·{" "}
+                {state.active.installed
+                  ? new Date(state.active.installed).toLocaleString()
+                  : "从 0.4 保留"}{" "}
+                · 摘要 {state.active.sha.slice(0, 12)}
+              </p>
+            )}
+            <p>
+              可下载 {meta.version} · {meta.chunks.length} 块 ·{" "}
+              {(meta.size / 1e6).toFixed(2)} MB。索引重排，鸟名与 dual-1 相同。
+            </p>
+            {phase && ready && (
+              <p role="status">
+                {phase} · {Math.floor((loaded / meta.size) * 100)}%{" "}
+                <progress value={loaded} max={meta.size} />
+                {loaded < meta.size && (
+                  <button onClick={() => manage("cancel")}>取消</button>
+                )}
+              </p>
+            )}
+            {status && <p role="status">{status}</p>}
+            {problem && ready && <p role="alert">{problem} · 当前包仍可查询</p>}
+            <div className={styles.flex}>
+              <button
+                disabled={!!phase}
+                onClick={() => {
+                  check();
+                  manage("verify");
+                }}
+              >
+                完整校验
+              </button>
+              <button disabled={!!phase} onClick={() => manage("install")}>
+                {state.active?.version === meta.version
+                  ? "重新下载"
+                  : "安装更新"}{" "}
+                · {(meta.size / 1e6).toFixed(2)} MB
+              </button>
+              {state.previous && (
+                <button disabled={!!phase} onClick={() => manage("rollback")}>
+                  回退到 {state.previous.version} · 上一副本
+                </button>
+              )}
+              <button onClick={() => location.reload()}>重新加载并自检</button>
+            </div>
+          </div>
           <p>
+            IOU (2026) ·{" "}
+            <a href="https://doi.org/10.48580/d4g8">
+              IOC World Bird List 15.2 via GBIF
+            </a>{" "}
+            · CC BY 4.0 · 提取种级名称并索引，中文并列项用 ／ 分隔。
+            <br />
             AviList Core Team. 2026.{" "}
             <a href="https://www.avilist.org/checklist/v2026/">
               AviList: The Global Avian Checklist, v2026
@@ -451,7 +646,7 @@ function App() {
             ·{" "}
             <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>{" "}
             · © 2026 AviList Core Team。提取全部种级行，转换为 JSON
-            并建立检索索引。中日名和旧名另取自需求示例。
+            并建立检索索引。AviList 页的中日名和旧名另取自需求示例。
           </p>
         </details>
       </footer>

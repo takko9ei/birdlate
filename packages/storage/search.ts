@@ -1,4 +1,15 @@
-import Dexie, { type Table } from "dexie";
+import meta from "../../apps/web/meta.json";
+import {
+  Reader,
+  legacyGeneration,
+  slots,
+  stage,
+  commit,
+  withWriter,
+  collect,
+  type Slots,
+  type Generation,
+} from "./pack";
 import {
   match,
   key,
@@ -8,126 +19,262 @@ import {
   type Lang,
   type Hits,
 } from "../core";
-import meta from "../../apps/web/meta.json";
-type Gram = { key: string; ids?: number[]; words?: Record<string, number[]> };
-const db = new Dexie("BirdLate-" + meta.sha) as Dexie & {
-  birds: Table<Bird, number>;
-  grams: Table<Gram, string>;
-  checks: Table<{ sha: string }, string>;
-};
-db.version(1).stores({ birds: "id", grams: "key", checks: "sha" });
-const cache = new Map<string, Gram>();
-async function read(k: string) {
-  const found = cache.get(k);
-  if (found) return found;
-  const row = await db.grams.get(k);
-  if (row) {
-    if (cache.size >= 48) cache.delete(cache.keys().next().value!);
-    cache.set(k, row);
+function bucket(token: string) {
+  let n = 0;
+  for (const c of token) n = (n * 31 + c.codePointAt(0)!) % 4096;
+  return "ioc:" + n;
+}
+function engine(db: Reader) {
+  async function read(token: string, ioc: boolean) {
+    const k = ioc ? bucket(token) : token;
+    const row = await db.gram(k, ioc);
+    return ioc ? row?.entries?.[token] : row;
   }
-  return row;
-}
-async function verify(ids: number[], raw: string, input: Lang[]) {
-  return match(
-    (await db.birds.bulkGet(ids)).filter((x): x is Bird => !!x),
-    raw,
-    input,
-  );
-}
-async function search(raw: string, input: Lang[], cursor = 0) {
-  const q = key(raw);
-  if (!q) return { hits: [] };
-  // Check the full exact bucket first, regardless of page size or input language.
-  const words = (await read("=" + q.slice(0, 2)))?.words;
-  if (words && Object.hasOwn(words, q)) {
-    const hits = (await verify([...new Set(words[q])], raw, input)).filter(
-      (h) => h.exact,
+  async function verify(ids: number[], raw: string, input: Lang[]) {
+    return match(
+      (await db.birds(ids)).filter((x): x is Bird => !!x),
+      raw,
+      input,
     );
-    if (hits.length) return { hits };
   }
-  const tokens = [
-    ...new Set(
-      Array.from({ length: Math.max(1, q.length - 1) }, (_, i) =>
-        q.slice(i, i + 2),
+  async function search(raw: string, input: Lang[], cursor = 0, ioc = false) {
+    const q = key(raw);
+    if (!q) return { hits: [] };
+    // Check the full exact bucket first, regardless of page size or input language.
+    const chars = Array.from(q);
+    const words = (await read("=" + chars.slice(0, 2).join(""), ioc))?.words;
+    if (words && Object.hasOwn(words, q)) {
+      const hits = (await verify([...new Set(words[q])], raw, input)).filter(
+        (h) => h.exact || h.conflict,
+      );
+      if (hits.length) return { hits };
+    }
+    const tokens = [
+      ...new Set(
+        Array.from({ length: Math.max(1, chars.length - 1) }, (_, i) =>
+          chars.slice(i, i + 2).join(""),
+        ),
       ),
-    ),
-  ];
-  const locales = input.includes("en") ? [...input, "old"] : input;
-  const candidates = new Set<number>();
-  for (const l of locales) {
-    const lists = (
-      await Promise.all(
-        tokens.map(async (t) => (await read(l + ":" + t))?.ids ?? []),
-      )
-    ).sort((a, b) => a.length - b.length);
-    let ids = lists[0];
-    for (const list of lists.slice(1)) {
-      if (!ids.length) break;
-      const s = new Set(list);
-      ids = ids.filter((x) => s.has(x));
+    ];
+    const locales = input.includes("en") ? [...input, "old"] : input;
+    const candidates = new Set<number>();
+    for (const l of locales) {
+      const lists = (
+        await Promise.all(
+          tokens.map(async (t) => (await read(l + ":" + t, ioc))?.ids ?? []),
+        )
+      ).sort((a, b) => a.length - b.length);
+      let ids = lists[0];
+      for (const list of lists.slice(1)) {
+        if (!ids.length) break;
+        const s = new Set(list);
+        ids = ids.filter((x) => s.has(x));
+      }
+      for (const id of ids) candidates.add(id);
     }
-    for (const id of ids) candidates.add(id);
-  }
-  const ids = [...candidates].sort((a, b) => a - b);
-  const hits: Hits = [];
-  for (let i = cursor; i < ids.length; i += 48) {
-    for (const hit of await verify(ids.slice(i, i + 48), raw, input)) {
-      if (hits.length === 40) return { hits, next: ids.indexOf(hit.b.id, i) };
-      hits.push(hit);
+    const ids = [...candidates].sort((a, b) => a - b);
+    const hits: Hits = [];
+    for (let i = cursor; i < ids.length; i += 48) {
+      for (const hit of await verify(ids.slice(i, i + 48), raw, input)) {
+        if (hits.length === 40) return { hits, next: ids.indexOf(hit.b.id, i) };
+        hits.push(hit);
+      }
     }
+    return { hits };
   }
-  return { hits };
+  const recent = new Map<string, Hits>();
+  async function query(raw: string, input: Lang[], cursor = 0, ioc = false) {
+    const k = JSON.stringify([key(raw), input, ioc]);
+    if (!cursor && recent.has(k)) return { hits: recent.get(k)! };
+    const result = await search(raw, input, cursor, ioc);
+    if (!cursor && result.hits.length === 1 && result.hits[0].exact) {
+      if (recent.size >= 64) recent.delete(recent.keys().next().value!);
+      recent.set(k, result.hits);
+    }
+    return result;
+  }
+  return { gen: db.gen, query };
 }
-async function check() {
-  if (
-    !(await db.checks.get(meta.sha)) ||
-    (await db.birds.count()) !== meta.species ||
-    (await db.grams.count()) !== meta.grams
-  )
-    return false;
+async function probe(reader: Reader) {
+  const { query } = engine(reader);
   for (const [raw, id] of [
     ["かわびたき", 27919],
     ["Somali Ostrich", 4],
     ["Stilpnia cayana", 33692],
-  ] as const)
-    if (unique((await search(raw, langs)).hits)?.b.id !== id) return false;
-  return (await search("水鸲", langs)).hits[0]?.b.id === 27919;
-}
-async function init() {
-  if (await check()) return;
-  cache.clear();
-  let loaded = 0;
-  for (const chunk of meta.chunks) {
-    const res = await fetch("/data/" + chunk.path, { cache: "no-store" });
-    if (!res.ok) throw Error("fetch");
-    const bytes = await res.arrayBuffer();
-    const digest = Array.from(
-      new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)),
-      (x) => x.toString(16).padStart(2, "0"),
-    ).join("");
-    if (bytes.byteLength !== chunk.size || digest !== chunk.sha)
-      throw Error("digest");
-    const rows = JSON.parse(new TextDecoder().decode(bytes));
-    if (!Array.isArray(rows) || rows.length !== chunk.count)
-      throw Error("count");
-    // Idempotent writes to a content-addressed DB. Unverified generations stay unreadable.
-    await db.table(chunk.table).bulkPut(rows);
-    loaded += chunk.size;
-    postMessage({ loaded });
+  ] as const) {
+    if (unique((await query(raw, langs)).hits)?.b.id !== id)
+      throw Error("AviList 自检失败");
   }
-  await db.transaction("rw", db.birds, db.grams, db.checks, async () => {
-    await db.checks.put({ sha: meta.sha });
-    if (!(await check())) throw Error("probe");
+  for (const raw of ["ルリビタキ", "红胁蓝尾鸲"]) {
+    if (
+      unique((await query(raw, langs, 0, true)).hits)?.b.ioc !==
+      "Tarsiger_cyanurus"
+    )
+      throw Error("IOC 自检失败");
+  }
+  if ((await query("水鸲", langs)).hits[0]?.b.id !== 27919)
+    throw Error("局部查名自检失败");
+}
+async function open(g: Generation, full = false) {
+  const reader = new Reader(g);
+  await reader.verify(full);
+  await probe(reader);
+  return reader;
+}
+let active: ReturnType<typeof engine> | undefined;
+let controller: AbortController | undefined;
+let release: (() => void) | undefined;
+const channel =
+  typeof BroadcastChannel === "function"
+    ? new BroadcastChannel("BirdLate-pack-v4")
+    : undefined;
+channel?.addEventListener("message", () => {
+  if (active && !controller) void manage("boot");
+});
+async function publish(
+  before: Slots,
+  reader: Reader,
+  previous?: Generation,
+  note = "",
+) {
+  const state = { active: reader.gen, previous };
+  const changed = before.active?.id !== reader.gen.id;
+  if (changed) await commit(before, state);
+  if (navigator.locks && reader.gen.id !== active?.gen.id) {
+    const prior = release;
+    const pin = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    void navigator.locks.request(
+      "BirdLate-pin-" + reader.gen.id,
+      { mode: "shared" },
+      () => pin,
+    );
+    prior?.();
+  }
+  active = engine(reader);
+  postMessage({ ready: true, state, note });
+  if (changed) channel?.postMessage(reader.gen.id);
+}
+async function manage(action: string) {
+  if (controller) return;
+  const ctrl = (controller = new AbortController());
+  postMessage({
+    phase:
+      action === "verify"
+        ? "正在完整校验"
+        : action === "install"
+          ? "正在下载"
+          : "正在检查本机数据",
+    loaded: 0,
   });
+  const requested = active?.gen.id;
+  try {
+    await withWriter(async () => {
+      const before = await slots();
+      ctrl.signal.throwIfAborted();
+      const { active: current, previous } = before;
+      if (requested && current && requested !== current.id) {
+        return publish(
+          before,
+          await open(current),
+          previous,
+          "其他页面已切换，已同步当前版本",
+        );
+      }
+      if (action === "rollback") {
+        if (!previous) throw Error("没有可回退版本");
+        const older = await open(previous, true);
+        return publish(before, older, current, "已回退并完整校验");
+      }
+      if (action !== "install") {
+        if (current) {
+          try {
+            const found = await open(current, action === "verify");
+            return publish(
+              before,
+              found,
+              previous,
+              action === "verify" ? "完整校验通过" : "",
+            );
+          } catch {
+            active = undefined;
+            if (previous) {
+              try {
+                const older = await open(previous, true);
+                return publish(
+                  before,
+                  older,
+                  undefined,
+                  "原包损坏，已恢复上一个可用版本",
+                );
+              } catch {}
+            }
+            throw Error("本地数据不可用，请重新下载");
+          }
+        }
+        try {
+          const old = await open(legacyGeneration);
+          return publish(
+            before,
+            old,
+            undefined,
+            "已保留 0.4 数据包，可以更新索引",
+          );
+        } catch {}
+      }
+      if (action === "verify") throw Error("没有可用的本地包");
+      await collect(before);
+      const estimate = await navigator.storage
+        ?.estimate?.()
+        .catch(() => undefined);
+      if (estimate?.quota && estimate.quota - (estimate.usage ?? 0) < meta.size)
+        throw Error("空间不足，请预留至少 17.1 MB");
+      postMessage({ phase: "正在下载", loaded: 0 });
+      const staged = await stage(ctrl, probe);
+      await publish(
+        before,
+        staged,
+        active?.gen ?? previous,
+        "安装完成，完整校验通过",
+      );
+    });
+  } catch (e) {
+    const reason =
+      e instanceof Error
+        ? e.name === "AbortError"
+          ? "已取消"
+          : e.name === "QuotaExceededError"
+            ? "空间不足"
+            : e.message
+        : "安装失败";
+    postMessage({ problem: reason, usable: !!active });
+  } finally {
+    controller = undefined;
+  }
 }
 self.onmessage = async ({ data }) => {
-  const { id, raw, input, cursor } = data;
+  const { id, raw, input, cursor, ioc, action } = data;
+  if (action === "cancel") {
+    controller?.abort();
+    return;
+  }
+  if (!id) {
+    await manage(action ?? "boot");
+    return;
+  }
+  const pinned = active;
+  if (!pinned) return;
   try {
-    if (!id) {
-      await init();
-      postMessage({ ready: true });
-    } else postMessage({ id, cursor, ...(await search(raw, input, cursor)) });
+    const result = await pinned.query(raw, input, cursor, ioc);
+    if (active === pinned) postMessage({ id, cursor, ...result });
   } catch {
-    postMessage({ error: true, id });
+    if (active === pinned) {
+      active = undefined;
+      postMessage({
+        problem: "本地数据不可用，请完整校验或重新下载",
+        usable: false,
+      });
+    }
   }
 };
