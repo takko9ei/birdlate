@@ -13,7 +13,7 @@ def test_pack():
     build()
     assert meta==Path('apps/web/meta.json').read_bytes()
     info=json.loads(meta)
-    assert info['coverage']==dict(en=11172,la=11172,ja=1,**{'zh':1})
+    assert info['coverage']==dict(en=11172,la=11172,ja=0,**{'zh':0})
     grams={}
     birds=[]
     for c in info['chunks']:
@@ -63,9 +63,9 @@ def test_ioc_language_and_scope():
 def test_dual_2_routes_and_identity():
     current=json.loads(Path("apps/web/meta.json").read_text())
     old=json.loads(Path("packages/storage/legacy.json").read_text())
-    assert (old['version'],current['version'])==('dual-1','dual-2')
+    assert (old['version'],current['version'])==('dual-1','dual-4')
     assert current['sha']!=old['sha']
-    for field in ['coverage','ioc','release','license','species','grams']:
+    for field in ['ioc','release','license','species']:
         assert current[field]==old[field]
     assert current['sha']==digest(''.join(c['sha'] for c in current['chunks']).encode())
     ends={}
@@ -86,7 +86,7 @@ def test_portable_reproducible_and_equivalent():
     if not (base/'public/data/latest.json').exists():
         build()
     pack()
-    files=[base/'public/data'/f'dual-{n}.birdlate' for n in [2,3]]
+    files=[base/'public/data'/f'dual-{n}.birdlate' for n in [4,5]]
     hashes=[digest(f.read_bytes()) for f in files]
     pack()
     assert hashes==[digest(f.read_bytes()) for f in files]
@@ -107,7 +107,7 @@ def test_portable_reproducible_and_equivalent():
             assert len(group)==c['count']
             rows.extend(group)
             pos+=len(part)
-        assert len(data)==pos and len(rows)==22422+5552
+        assert len(data)==pos and len(rows)==22422+head['package']['grams']
         if original is not None:
             assert original==rows
         original=rows

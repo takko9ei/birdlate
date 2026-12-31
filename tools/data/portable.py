@@ -13,14 +13,14 @@ def pack(root=Path("apps/web")):
     base=json.loads((root/'meta.json').read_bytes())
     out=root/'public/data'
     catalog=[]
-    for n in [2,3]:
+    for n in [4,5]:
         chunks=[]
         parts=[]
         for chunk in base["chunks"]:
             part=(out/chunk["path"]).read_bytes()
             if digest(part)!=chunk['sha'] or len(part)!=chunk['size']:
                 raise ValueError('base chunk mismatch')
-            if n==3 and chunk['table']=='birds' and chunk['count']<1000:
+            if n==5 and chunk['table']=='birds' and chunk['count']<1000:
                 # Combine the short final bird block with its predecessor per checklist.
                 prev=chunks.pop()
                 assert prev['table']=='birds' and prev['ioc']==chunk['ioc']
@@ -30,10 +30,10 @@ def pack(root=Path("apps/web")):
                            sha=sha,size=len(part),path='av26-'+sha[:16]+'.json')
             chunks.append(chunk)
             parts.append(part)
-        meta=dict(base,version=f'dual-{n}',chunks=chunks,size=sum(map(len,parts)),
+        meta=dict(base,version=f"dual-{n+100 if 'local' in base else n}",chunks=chunks,size=sum(map(len,parts)),
                   sha=digest(''.join(c['sha'] for c in chunks).encode()))
-        desc=dict(format='BirdLate/1',client='0.8.x',dependencies=[],compression='none',
-                  change='标准索引' if n==2 else '合并两组末尾物种块，减少读取次数。分类、版内 ID 和名称不变。',
+        desc=dict(format='BirdLate/1',client='0.13.x',dependencies=[],compression='none',
+                  change='独立名称来源及检索索引' if n==4 else '合并两组末尾物种块，减少读取次数。独立来源索引，版内 ID 不变。',
                   package=meta)
         header=encode(desc)
         assert len(header)<65536

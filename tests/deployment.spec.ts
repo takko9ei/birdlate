@@ -17,7 +17,7 @@ test("installed base, update and offline reopen", async ({
       new RegExp("✓ 离线就绪.*dual-" + v),
       { timeout: 60000 },
     );
-  await ready(page, 2);
+  await ready(page, 4);
   const manifest = await page.evaluate(async () => {
     const reg = await navigator.serviceWorker.ready;
     const m = await (
@@ -44,17 +44,17 @@ test("installed base, update and offline reopen", async ({
     base.pathname + "512.png",
     base.href + "192.png",
   ]);
-  await page.getByRole("searchbox").fill("红尾水鸲");
-  await expect(page.locator("article h2[lang=ja]")).toHaveText("カワビタキ");
+  await page.getByRole("searchbox").fill("普通翠鸟");
+  await expect(page.locator("article h2[lang=ja]")).toHaveText("カワセミ");
   await page.getByLabel("查询名录").selectOption("ioc");
   await page.getByRole("searchbox").fill("红胁蓝尾鸲");
   await expect(page.locator("article h2[lang=ja]")).toHaveText("ルリビタキ");
   await page.locator("footer summary").click();
   await page.getByText("检查数据更新").click();
   await page.getByText("确认下载安装", { exact: true }).click();
-  await ready(page, 3);
+  await ready(page, 5);
   expect(requests).toContain(base.href + "data/latest.json");
-  expect(requests).toContain(base.href + "data/dual-3.birdlate");
+  expect(requests).toContain(base.href + "data/dual-5.birdlate");
   expect(
     requests.filter(
       (s) =>
@@ -65,12 +65,14 @@ test("installed base, update and offline reopen", async ({
   await page.close();
   const fresh = await context.newPage();
   await fresh.goto(base.href);
-  await ready(fresh, 3);
+  await ready(fresh, 5);
   await fresh.getByRole("searchbox").fill("ルリビタキ");
   await expect(fresh.locator("article h2[lang=la]")).toHaveText(
     "Tarsiger cyanurus",
   );
   await fresh.getByLabel("查询名录").selectOption("av");
-  await fresh.getByRole("searchbox").fill("かわびたき");
-  await expect(fresh.locator("article h2[lang=zh]")).toHaveText("红尾水鸲");
+  await fresh.getByRole("searchbox").fill("かわせみ");
+  await expect(fresh.locator("article h2[lang=zh]")).toHaveText(
+    "普通翠鸟 ／ 普通翠鳥",
+  );
 });

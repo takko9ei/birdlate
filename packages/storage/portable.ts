@@ -1,3 +1,4 @@
+import previous from "./previous.json";
 import catalog from "../../apps/web/catalog.json";
 export type Release = (typeof catalog)[number];
 export type Transfer = { header: string; file?: File; expected?: string };
@@ -10,7 +11,13 @@ export function installed(g: { version: string; sha: string }) {
   const item = catalog.find(
     (r) => r.package.version === g.version && r.package.sha === g.sha,
   );
-  if (!item) throw Error("版本不兼容");
+  if (!item) {
+    const old = previous.find(
+      (p) => p.version === g.version && p.sha === g.sha,
+    );
+    if (old) return old;
+    throw Error("版本不兼容");
+  }
   return item.package;
 }
 // Only compare bounded bytes against build-time approval. Never use paths, sizes,

@@ -1,4 +1,4 @@
-import { official, unique, type Hits, type Lang } from "./index";
+import { output, unique, type Hits, type Lang } from "./index";
 export type Line = {
   id: number;
   raw: string;
@@ -24,12 +24,22 @@ export function result(
   out: Lang[],
   strict: boolean,
   input: Lang[] = [],
+  opts?: { targetIOC: boolean; region: string; fallback: boolean },
 ) {
   const { query, hits, pick } = line;
   const h =
     pick === undefined ? unique(hits) : hits.find((x) => x.b.id === pick);
-  const bird = h && official(h.b, strict);
-  const names = out.map((l) => bird?.[l] ?? "");
+  const resolved =
+    h &&
+    output(
+      h.b,
+      opts ? !!h.b.ioc !== opts.targetIOC : h.foreign,
+      strict,
+      opts?.region ?? "",
+      opts?.fallback ?? true,
+    );
+  const bird = resolved?.primary;
+  const names = out.map((l) => resolved?.text[l] ?? "");
   const state = !query.trim()
     ? "空行"
     : !hits.length
@@ -38,11 +48,21 @@ export function result(
         : "无精确匹配"
       : !h
         ? "待选择"
-        : pick !== undefined
-          ? "手选"
-          : h.via === "old"
-            ? "旧名命中"
-            : "精确";
+        : !bird
+          ? resolved?.edge.scope === "unknown"
+            ? "来源范围待核"
+            : "范围变化 · 待核"
+          : (pick !== undefined ? "手选" : "精确") +
+            ((opts ? !!h.b.ioc !== opts.targetIOC : h.foreign)
+              ? " · 等范围"
+              : "") +
+            (out.some((l) => resolved?.origins[l]?.ioc && !bird.ioc)
+              ? " · IOC 补名"
+              : "") +
+            (bird.local &&
+            out.some((l) => (l === "zh" || l === "ja") && bird.local?.[l])
+              ? " · 本地 Sparse 补名"
+              : "");
   return {
     names,
     state: state + (bird && names.includes("") ? " · 缺名" : ""),
@@ -62,10 +82,11 @@ export function tsv(
   out: Lang[],
   strict: boolean,
   input: Lang[] = [],
+  opts?: { targetIOC: boolean; region: string; fallback: boolean },
 ) {
   return rows
     .map((l) => {
-      const { names, state } = result(l, out, strict, input);
+      const { names, state } = result(l, out, strict, input, opts);
       return [l.raw, ...names, state, l.query === l.raw ? "" : l.query]
         .map(cell)
         .join("\t");

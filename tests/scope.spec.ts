@@ -40,7 +40,7 @@ test("offline audited scope, regional gaps, histories and candidate collisions",
     ["Apus affinis", "Apus nipalensis"],
     ["Ocreatus underwoodii", "Ocreatus addae"],
     ["Tringa inornata", "2026-067"],
-    ["Mallard", "目标范围待核"],
+    ["Somali Ostrich", "目标范围待核"],
   ]) {
     await ask(name);
     await expect(card.locator("aside")).toContainText(proof);

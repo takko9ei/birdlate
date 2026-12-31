@@ -16,10 +16,10 @@ test("offline exact batch, resolution, undo and 1000 distinct names", async ({
     await page.locator("footer summary").click();
     await page
       .getByLabel("导入本地包")
-      .setInputFiles("apps/web/dist/data/dual-3.birdlate");
+      .setInputFiles("apps/web/dist/data/dual-5.birdlate");
     await page.getByText("确认导入").click();
     await expect(page.locator("footer summary")).toContainText(
-      /✓ 离线就绪.*dual-3/,
+      /✓ 离线就绪.*dual-5/,
       { timeout: 40000 },
     );
     await page.locator("footer summary").click();
@@ -48,7 +48,7 @@ test("offline exact batch, resolution, undo and 1000 distinct names", async ({
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(width);
   await page.getByLabel("候选 2").selectOption({ index: 1 });
-  await expect(rows.nth(1)).toContainText("手选");
+  await expect(rows.nth(1)).toContainText("范围变化 · 待核");
   const undo = page.getByText("撤销", { exact: true });
   await undo.click();
   await expect(rows.nth(1)).toContainText("待选择");
@@ -99,4 +99,28 @@ test("offline exact batch, resolution, undo and 1000 distinct names", async ({
     const data = await page.evaluate(() => navigator.clipboard.readText());
     expect(data.split(/\r?\n/).map((s) => s.split("\t")[4])).toEqual(names);
   }
+});
+test("AviList shares cross-source evidence gates with single search", async ({
+  page: p,
+}) => {
+  await p.goto("/");
+  await expect(p.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
+  await p.getByText("批量查名", { exact: true }).click();
+  await p
+    .getByLabel("批量原文")
+    .fill(
+      "マガモ\n白鹭\nCommon Kingfisher\nアオサギ\nPlumbeous Redstart\nApus affinis\n小雨燕",
+    );
+  await p.getByText("查询鸟单").click();
+  const rows = p.locator("tbody tr");
+  for (const [i, str] of [
+    "Mallard",
+    "来源范围待核",
+    "普通翠鸟",
+    "来源范围待核",
+    "无精确匹配",
+    "范围变化",
+    "待选择",
+  ].entries())
+    await expect(rows.nth(i)).toContainText(str);
 });

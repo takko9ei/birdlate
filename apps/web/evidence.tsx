@@ -9,7 +9,7 @@ export function Range({ bird }: { bird: Bird }) {
   const area = ledger.ranges[bird.ioc as keyof typeof ledger.ranges];
   return area ? (
     <small style={{ display: "block" }}>
-      IOC 15.2 · Distribution.tsv · {area}
+      GBIF IOC · Distribution.tsv · {area}
     </small>
   ) : null;
 }
@@ -19,8 +19,10 @@ export function Evidence({ bird, l }: { bird: Bird; l: Lang }) {
       <summary>出处</summary>
       {bird.ioc ? (
         <>
-          <a href="https://doi.org/10.48580/d4g8">IOU · IOC 15.2</a> ·{" "}
-          {bird.ioc} ·{" "}
+          <a href="https://doi.org/10.48580/d4g8">
+            IOU · GBIF 标注 IOC 15.2（与主表有差异）
+          </a>{" "}
+          · {bird.ioc} ·{" "}
           {l === "la"
             ? "NameUsage.tsv / accepted species"
             : "VernacularName.tsv / " +
@@ -37,11 +39,9 @@ export function Evidence({ bird, l }: { bird: Bird; l: Lang }) {
         </>
       ) : (
         <>
-          {" "}
-          <a href="https://doi.org/10.48580/d4g8">IOU · IOC 15.2</a> ·
-          Phoenicurus_fuliginosus · VernacularName.tsv /{" "}
-          {l === "zh" ? "zho · 节选并列原名之一，未标地区" : "jpn"} ·
-          已核等范围补名
+          eBird 27 Oct 2026 · Sparse · {bird.local?.code} ·{" "}
+          {bird.local?.concept} · {l === "zh" ? "Chinese, Simple" : "Japanese"}{" "}
+          · 本机导入
         </>
       )}
     </details>
@@ -75,12 +75,19 @@ export function Scope({
       </strong>
       <p>
         输入 · <i>{source.la}</i> · {edge.from}
+        {!edge.equivalent && (
+          <span>
+            {" "}
+            · 仅供核对{" "}
+            {[source.en, source.zh, source.ja].filter(Boolean).join(" · ")}
+          </span>
+        )}
       </p>
       {!edge.equivalent && (
         <p>
           {cross
             ? "目标译名留空，不能据同名认定等价。"
-            : "范围不同，以下译名仅属输入名录。"}
+            : "范围不同，请核对版次。"}
         </p>
       )}
       {edge.targets.length > 0 && (
@@ -116,24 +123,24 @@ export function Scope({
     </aside>
   );
 }
-export function House() {
+export function Historical({ query }: { query: string }) {
+  const event = ledger.history.find((e) => e.query === query);
+  if (!event) return null;
   return (
     <aside>
-      <strong>历史案例 · 2024 年 House Wren 拆分</strong>
+      <strong>历史案例 · {event.title}</strong>
       <p>
-        拆分前名录未安装。Cornell 列出七个相关种，以下是 IOC 15.2
-        的参考记录。旧名不能自动选成其中一个，反向也不作为等价旧译名。
+        拆分前名录未安装。下列 {event.records.length} 项仅供核对，以下是 IOC
+        15.2 的参考记录。旧名不能自动选成其中一个，反向也不作为等价旧译名。
       </p>
-      {ledger.wrens.map((b) => (
+      {event.records.map((b) => (
         <p key={b.id}>
           {b.en} · <i>{b.la}</i>
           <br />
           <small>{concept(b)}</small>
         </p>
       ))}
-      <a href="https://www.allaboutbirds.org/guide/Northern_House_Wren/overview">
-        Cornell Lab · Northern House Wren · Cool Facts
-      </a>
+      <a href={event.url}>{event.source}</a>
     </aside>
   );
 }

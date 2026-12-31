@@ -13,12 +13,12 @@ for (const width of [360, 1280])
     const input = page.getByRole("searchbox");
     const button = (name: string) =>
       page.getByRole("button", { name, exact: true });
-    await input.fill("Plumbeous Redstart");
+    await input.fill("Common Kingfisher");
     await page.getByText(/组合与顺序/).click();
     await button("中日").click();
     await button("上移日本語").click();
     const rows = page.locator("article h2");
-    await expect(rows).toHaveText(["カワビタキ", "红尾水鸲"]);
+    await expect(rows).toHaveText(["カワセミ", "普通翠鸟 ／ 普通翠鳥"]);
     const title = page.getByLabel("组合名称");
     await title.fill("野外");
     await button("保存当前组合").click();
@@ -28,12 +28,12 @@ for (const width of [360, 1280])
     await button("资料整理").click();
     await expect(rows).toHaveCount(4);
     await button("东京").click();
-    await expect(rows).toHaveText(["カワビタキ", "红尾水鸲"]);
+    await expect(rows).toHaveText(["カワセミ", "普通翠鸟 ／ 普通翠鳥"]);
     if (browserName === "chromium") {
       await context.grantPermissions(["clipboard-read", "clipboard-write"]);
       await button("复制整组").click();
       expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-        "カワビタキ\n红尾水鸲",
+        "カワセミ\n普通翠鸟 ／ 普通翠鳥",
       );
       await page.screenshot({
         path: "docs/options-" + width + ".png",
@@ -45,21 +45,21 @@ for (const width of [360, 1280])
       await page.getByRole("checkbox", { name: l, exact: true }).uncheck();
     await expect(page.getByRole("checkbox", { name: "日本語" })).toBeDisabled();
     await expect(rows).toHaveText(["当前名称包暂无匹配"]);
-    await expect(input).toHaveValue("Plumbeous Redstart");
-    await input.fill("かわびたき");
-    await expect(rows).toHaveText(["カワビタキ", "红尾水鸲"]);
+    await expect(input).toHaveValue("Common Kingfisher");
+    await input.fill("かわせみ");
+    await expect(rows).toHaveText(["カワセミ", "普通翠鸟 ／ 普通翠鳥"]);
     await page.getByLabel(/严格模式/).check();
     await expect(rows).toHaveText(["原表缺名", "原表缺名"]);
     await expect(page.getByRole("button", { name: /复制整组/ })).toBeDisabled();
     await context.setOffline(true);
     await page.reload();
     await expect(page.getByText(/搜索范围 · 日本語/)).toBeVisible();
-    await input.fill("カワビタキ");
+    await input.fill("カワセミ");
     await expect(rows).toHaveText(["原表缺名", "原表缺名"]);
     await button("学名").click();
     await button("中文").click();
     await button("日本語").click();
-    await expect(rows).toHaveText(["Phoenicurus fuliginosus"]);
+    await expect(rows).toHaveText(["Alcedo atthis"]);
     await expect(button("学名")).toBeDisabled();
     await page.getByText(/组合与顺序/).click();
     await button("删除").click();
@@ -86,11 +86,11 @@ test("IME and late Worker result", async ({ page }) => {
   await input.press("Enter");
   await expect(page).toHaveTitle("sent");
   await expect(page.locator("[data-candidate]")).toHaveCount(0);
-  await input.fill("かわびたき");
+  await input.fill("かわせみ");
   await input.dispatchEvent("compositionend");
-  await expect(page.locator("article h2[lang=ja]")).toHaveText("カワビタキ");
+  await expect(page.locator("article h2[lang=ja]")).toHaveText("カワセミ");
   await input.fill("Mallard");
-  await input.fill("红尾水鸲");
+  await input.fill("普通翠鸟");
   await page.waitForTimeout(600);
-  await expect(page.locator("article h2[lang=ja]")).toHaveText("カワビタキ");
+  await expect(page.locator("article h2[lang=ja]")).toHaveText("カワセミ");
 });

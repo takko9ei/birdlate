@@ -38,7 +38,7 @@ export function usePersonal(
   hit: Hits[number] | undefined,
   raw: string,
   selected: boolean,
-  pack?: Generation,
+  pack?: Generation & { sparse?: boolean },
 ) {
   const { options } = usePrefs();
   const [lib, set] = useState(empty),
@@ -63,6 +63,7 @@ export function usePersonal(
           release: hit.b.ioc ? "IOC 15.2" : "AviList v2026",
           packageVersion: pack.version,
           packageSha: pack.sha,
+          ...(pack.sparse && !settings.ioc ? { sparse: true } : {}),
           names: {
             zh: hit.b.zh ?? null,
             ja: hit.b.ja ?? null,
@@ -111,7 +112,7 @@ export function usePersonal(
 }
 type Props = {
   personal: ReturnType<typeof usePersonal>;
-  pack?: Generation;
+  pack?: Generation & { sparse?: boolean };
   clear: (s?: string) => void;
 };
 export function Notebook({ personal, pack, clear }: Props) {
@@ -185,13 +186,15 @@ export function Notebook({ personal, pack, clear }: Props) {
               const compatible =
                 !!pack &&
                 pack.sha === e.packageSha &&
+                (e.settings.ioc || !!pack.sparse === !!e.sparse) &&
                 pack.version === e.packageVersion;
               return (
                 <section key={id(e)} className={s.note}>
                   <b>{e.raw}</b>
                   <small> · {new Date(e.when).toLocaleString()}</small>
                   <p>
-                    {identity(e)} · {e.packageVersion} ·{" "}
+                    {identity(e)} · {e.packageVersion}
+                    {e.sparse ? " + Sparse 2026" : ""} ·{" "}
                     {compatible
                       ? "保存时快照"
                       : "仅快照 · 数据包不可用或已变化，待复核"}

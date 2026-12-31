@@ -1,3 +1,4 @@
+import ledger from "../../packages/core/reviewed.json";
 import { rankHint } from "../../packages/core/batch";
 import { useShell } from "./shell";
 import { Updates } from "./updates";
@@ -6,7 +7,7 @@ import { Notebook, usePersonal } from "./personal";
 import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { usePrefs, save, restore, Combinations } from "./preferences";
-import { Scope, Range, House, Evidence } from "./evidence";
+import { Scope, Range, Historical, Evidence } from "./evidence";
 import { official, key, output } from "../../packages/core";
 import {
   labels,
@@ -23,15 +24,28 @@ const worker = new Worker(
   { type: "module" },
 );
 function App() {
+  const [sparse, setSparse] = useState(false),
+    [layerError, setLayerError] = useState(false),
+    [layerStatus, report] = useState(""),
+    [busy, busyLayer] = useState(false);
+  const [file, choose] = useState<File>(),
+    [rights, consent] = useState(false),
+    [remove, confirmRemove] = useState(false);
+  const panel = useRef<HTMLDetailsElement>(null);
+  function installNames(file?: File) {
+    busyLayer(true);
+    report(file ? "正在本机校验与提取…" : "正在移除…");
+    worker.postMessage({ layer: true, file });
+  }
   const {
     options: { out, input, strict, tab, ioc },
     temporary,
   } = usePrefs();
   const [target, aim] = useState("same"),
     [region, area] = useState(""),
-    [fallback, allow] = useState(false);
-  const cross = target !== "same" && (target === "ioc") !== ioc;
-  const special = cross || !!region || (fallback && !strict);
+    [fallback, allow] = useState(true);
+  const targetIOC = target === "same" ? ioc : target === "ioc";
+  const special = targetIOC !== ioc || !!region || !fallback;
   const [state, setState] = useState<Slots>({}),
     [phase, setPhase] = useState("正在准备"),
     [status, setStatus] = useState(""),
@@ -85,6 +99,14 @@ function App() {
         .then((ok) => setPersist(ok ? "已获准" : "未获准，浏览器可能清理数据"))
         .catch(() => setPersist("申请失败"));
     worker.onmessage = ({ data: d }) => {
+      if (d.layerStatus) {
+        busyLayer(false);
+        report(d.layerStatus);
+        choose(undefined);
+        consent(false);
+        confirmRemove(false);
+        return;
+      }
       if (d.batch) return;
       if (d.id && seq.current !== d.id) return;
       if (d.phase) {
@@ -119,6 +141,8 @@ function App() {
         fail(false);
         reset();
         setState(d.state);
+        setSparse(d.sparse);
+        setLayerError(d.layerError);
         setReady(true);
         check();
       } else {
@@ -151,20 +175,25 @@ function App() {
   }, [raw, input, ready, composing, ioc, state]);
   const hit = hits.find((h) => h.b.id === picked) ?? unique(hits),
     b = hit ? official(hit.b, strict) : undefined;
+  const cross = hit ? !!hit.b.ioc !== targetIOC : targetIOC !== ioc;
+  const resolved = hit
+    ? output(hit.b, cross, strict, region, fallback)
+    : undefined;
   const pack = ready ? state.active : undefined;
+  const snapshot = pack && { ...pack, sparse };
   const personal = usePersonal(
-    hit && b && !composing && !special ? { ...hit, b } : undefined,
+    hit && resolved?.primary && !composing && !special
+      ? { ...hit, b: { ...resolved.primary, ...resolved.text } }
+      : undefined,
     raw,
     picked !== undefined,
-    pack,
+    snapshot,
   );
   useEffect(() => {
     msg("");
     setManual("");
   }, [strict, out, tab, target, region, fallback]);
-  const resolved = hit
-    ? output(hit.b, cross, strict, region, fallback)
-    : undefined;
+
   const relation = resolved?.edge;
   const names = resolved?.text ?? {};
   const shown = out.filter((l) => names[l]);
@@ -224,11 +253,11 @@ function App() {
         </strong>
         <Notebook
           personal={personal}
-          pack={pack}
+          pack={snapshot}
           clear={(value = "") => {
             aim("same");
             area("");
-            allow(false);
+            allow(true);
             field.current!.value = value;
             reset();
             setRaw(value);
@@ -244,9 +273,14 @@ function App() {
           }}
         >
           <option value="av">AviList v2026</option>
-          <option value="ioc">IOC 15.2 · 中日英</option>
+          <option value="ioc">IOC · GBIF 版</option>
         </select>
-        <Batch worker={worker} gen={pack?.id} />
+        <Batch
+          opts={{ targetIOC, region, fallback }}
+          worker={worker}
+          gen={pack?.id}
+          sparse={sparse}
+        />
       </header>
       {updated && (
         <p role="status">
@@ -350,7 +384,7 @@ function App() {
                 >
                   <option value="same">跟随输入</option>
                   <option value="av">AviList v2026</option>
-                  <option value="ioc">IOC 15.2</option>
+                  <option value="ioc">GBIF IOC</option>
                 </select>
               </label>
               <label>
@@ -422,14 +456,14 @@ function App() {
           </div>
           {special && (
             <p>
-              单条核对 · {ioc ? "IOC 15.2" : "AviList v2026"} →{" "}
-              {(cross ? !ioc : ioc) ? "IOC 15.2" : "AviList v2026"} {region} ·
+              单条核对 · {ioc ? "GBIF IOC" : "AviList v2026"} →{" "}
+              {targetIOC ? "GBIF IOC" : "AviList v2026"} {region} ·
               暂不写入收藏与历史{" "}
               <button
                 onClick={() => {
                   aim("same");
                   area("");
-                  allow(false);
+                  allow(true);
                 }}
               >
                 返回普通查询
@@ -438,9 +472,9 @@ function App() {
           )}
           {strict && (
             <p>
-              {(cross ? !ioc : ioc)
+              {targetIOC
                 ? "严格模式 · IOC 原表"
-                : "严格模式 · IOC 补名及旧名仅供搜索"}
+                : "严格模式 · IOC 补名仅供搜索"}
             </p>
           )}
           {!b && hits.length > 0 && (
@@ -449,7 +483,7 @@ function App() {
                 请选择候选 · {hits.length}
                 {next ? "＋" : ""}
               </h3>
-              {hits.map(({ b, via }) => (
+              {hits.map(({ b, via, suggestion }) => (
                 <button
                   data-candidate={b.id}
                   key={b.id}
@@ -473,7 +507,9 @@ function App() {
                     );
                   }}
                 >
-                  <span lang={via === "old" ? "en" : via}>{b[via]}</span>
+                  {suggestion ? "漏词建议 · " : ""}
+                  {b.ioc ? "GBIF IOC" : "AviList v2026"} ·{" "}
+                  <span lang={via}>{b[via]}</span>
                   <small>
                     种 · <i lang="la">{b.la}</i> · {b.family}
                     <Range bird={b} />
@@ -488,6 +524,7 @@ function App() {
                       raw,
                       input,
                       cursor: next,
+                      foreignPage: hits[0]?.foreign,
                       ioc,
                     });
                     setNext(undefined);
@@ -532,7 +569,7 @@ function App() {
                   当前名录包只收录种级记录，已保留原文。请核对原始名录，不自动归入某个种。
                 </p>
               )}
-              {input.includes("en") && key(raw) === "house wren" && <House />}
+              {input.includes("en") && <Historical query={key(raw)} />}
               <h2>
                 {!raw.trim()
                   ? "试查一个鸟名"
@@ -542,18 +579,25 @@ function App() {
               </h2>
               <p>
                 {ioc ? (
-                  "IOC 15.2 · 日文 10,704 种，中文 11,208 种，未标地区。"
+                  "GBIF 标注 IOC 15.2 · 日文 10,704 种，中文 11,208 种，未标地区。"
                 ) : (
                   <>
-                    英文和学名各 11,172 种。中日补名仅红尾水鸲（IOC）。
-                    <button
-                      onClick={() => {
-                        reset();
-                        save({ ioc: true });
-                      }}
-                    >
-                      切换到 IOC 查中日名
-                    </button>
+                    英文和学名各 11,172 种。
+                    {sparse ? (
+                      "本机 eBird 中文 11,143 种、日文 10,556 种。"
+                    ) : (
+                      <button
+                        onClick={() => {
+                          if (panel.current) {
+                            panel.current.open = true;
+                            panel.current.scrollIntoView();
+                          }
+                        }}
+                      >
+                        导入中日名称
+                      </button>
+                    )}
+                    {"local" in meta && "本机另有 eBird Sparse 2026 名称。"}
                   </>
                 )}
                 {input.length < 4 && (
@@ -571,11 +615,7 @@ function App() {
                 )}
               </p>
               <div className={styles.flex}>
-                {[
-                  "红尾水鸲",
-                  ioc ? "ルリビタキ" : "かわびたき",
-                  "Common Kingfisher",
-                ].map((s) => (
+                {["绿头鸭", "スズメ", "Common Kingfisher"].map((s) => (
                   <button
                     key={s}
                     onClick={() => {
@@ -591,20 +631,15 @@ function App() {
           ) : (
             <>
               <div className={styles.match}>
-                {!special && (
+                {!special && resolved?.primary && (
                   <button disabled={!personal.item} onClick={personal.toggle}>
                     {personal.saved ? "已收藏 · 取消" : "收藏此鸟"}
                   </button>
                 )}
                 {picked && <button onClick={back}>返回候选</button>}
                 <small>
-                  种 · {b.family} ·{" "}
-                  {hit.via === "old" ? "English" : labels[hit.via]} ·
-                  {hit.via === "old"
-                    ? "英文旧名命中 · Avibase 记录 eBird 2024–2026 亦使用此名"
-                    : hit.exact
-                      ? "精确命中"
-                      : "已选候选"}
+                  种 · {b.family} · {hit.b.ioc ? "GBIF IOC" : "AviList v2026"} ·{" "}
+                  {labels[hit.via]} · {hit.exact ? "精确命中" : "已选候选"}
                 </small>
               </div>
               {relation && <Scope edge={relation} cross={cross} source={b} />}
@@ -615,15 +650,11 @@ function App() {
                       <div>
                         <small>
                           {labels[l]}
-                          {!strict &&
-                            !b.ioc &&
-                            b.id === 27919 &&
-                            !cross &&
+                          {resolved.origins[l]?.local &&
                             (l === "zh" || l === "ja") &&
-                            (l === "ja" || !region) &&
-                            " · IOC 等范围补名"}
+                            " · eBird Sparse 2026 本地补名"}
                           {resolved?.origins[l]?.ioc && !resolved?.primary?.ioc
-                            ? " · IOC 15.2 等范围补名"
+                            ? " · GBIF IOC 等范围补名"
                             : ""}
                           {l === "zh" && resolved?.origins[l]?.ioc
                             ? " · 未分地区" +
@@ -714,13 +745,20 @@ function App() {
           </p>
           <div className={styles.pack}>
             <p>
-              应用 0.12 · <span data-shell={shell}>应用缓存{shell}</span> ·{" "}
+              应用 0.14 · <span data-shell={shell}>应用缓存{shell}</span> ·{" "}
               {ready ? "本地查询通过" : "查询待验证"}
             </p>
             {!offline && <button onClick={retry}>重试应用自检</button>}
             <p>
-              AviList v2026 · 英文和学名 11,172 种，IOC 中日补名 1 种<br />
-              IOC 15.2 · 英文和学名 11,250 种，中文 11,208 种，日文 10,704 种
+              AviList v2026 · 英文和学名 11,172 种，IOC 已核等范围中日补名{" "}
+              {ledger.groups.filter((g) => g.equal && g.complete).length} 种
+              <br />
+              GBIF 标注 IOC 15.2 · 英文和学名 11,250 种，中文 11,208 种，日文
+              10,704 种
+            </p>
+            <p>
+              GBIF 归档标注 15.2，但种级序列与 IOC 15.1 相符，和官方 15.2
+              主表有差异。
             </p>
             {state.active && ready && (
               <p>
@@ -733,7 +771,7 @@ function App() {
             )}
             <p>
               内置下载 {meta.version} · {meta.chunks.length} 块 ·{" "}
-              {(meta.size / 1e6).toFixed(2)} MB。索引重排，鸟名与 dual-1 相同。
+              {(meta.size / 1e6).toFixed(2)} MB。名称来源与分类分开检索。
             </p>
             {phase && ready && (
               <p role="status">
@@ -760,8 +798,8 @@ function App() {
               <button disabled={!!phase} onClick={() => manage("install")}>
                 {state.active?.version === meta.version
                   ? "重新下载"
-                  : state.active?.version === "dual-3"
-                    ? "恢复内置 dual-2"
+                  : state.active?.version === "dual-5"
+                    ? "恢复内置 " + meta.version
                     : "安装更新"}{" "}
                 · {(meta.size / 1e6).toFixed(2)} MB
               </button>
@@ -795,15 +833,86 @@ function App() {
             ·{" "}
             <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>{" "}
             · © 2026 AviList Core Team。提取全部种级行，转换为 JSON
-            并建立检索索引。AviList 页红尾水鸲的中日补名来自 IOC 15.2。Plumbeous
-            Redstart 仅作检索别名，
-            <a href="https://avibase.bsc-eoc.org/species.jsp?avibaseid=1850B440B1436E49">
-              历史记录
-            </a>
-            。
+            并建立检索索引。跨表补名仅采用已核等范围的 IOC 原名。
           </p>
         </details>
       </footer>
+      <details ref={panel}>
+        <summary>
+          本机中日名称 ·{" "}
+          {sparse ? "已安装" : layerError ? "读取失败" : "未安装"}
+        </summary>
+        <p>
+          eBird 2026-10-27 · Sparse。中文简体列（未指定地区）和日文，仅供
+          AviList 日常补名。严格模式只用于检索。文件留在本机。
+        </p>
+        <p>
+          先从{" "}
+          <a
+            href="https://cornell.box.com/s/fjp112mh25nlvbyr1p28r9ya7nriblls"
+            rel="noreferrer"
+            target="_blank"
+          >
+            Cornell 官方文件
+          </a>{" "}
+          下载完整名称矩阵（47.36 MB）。iPhone
+          请存到“文件”，返回这个入口选择原版 XLSX。
+        </p>
+        {sparse && (
+          <p>
+            本机覆盖 · 中文 11,143 种 · 日文 10,556
+            种。重新导入只替换此版本。删除后保留已有个人快照，需复核。
+          </p>
+        )}
+        <p>个人备份会包含已保存的名称快照，不包含整份名称表。请勿公开分享。</p>
+        <label>
+          选择 eBird 工作簿
+          <input
+            style={{ maxWidth: "100%" }}
+            type="file"
+            disabled={busy}
+            accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            onChange={(e) => {
+              choose(e.currentTarget.files?.[0]);
+              e.currentTarget.value = "";
+              consent(false);
+              report("");
+              confirmRemove(false);
+            }}
+          />
+        </label>
+        {file && (
+          <>
+            <p>
+              {file.name} · {(file.size / 1e6).toFixed(2)} MB
+            </p>
+            <label>
+              <input
+                type="checkbox"
+                checked={rights}
+                onChange={(e) => consent(e.target.checked)}
+              />
+              我有权在本机使用此文件
+            </label>
+            <button
+              disabled={busy || !rights || !!phase || !ready}
+              onClick={() => installNames(file)}
+            >
+              {sparse ? "确认替换名称" : "确认导入名称"}
+            </button>
+          </>
+        )}
+        {(sparse || layerError) && (
+          <button
+            disabled={busy || !!phase || !ready}
+            onClick={() => (remove ? installNames() : confirmRemove(true))}
+          >
+            {remove ? "确认移除名称" : "移除本机名称"}
+          </button>
+        )}
+        <p role="status">{layerStatus}</p>
+      </details>
+
       <dialog
         ref={dialog}
         aria-label="大字交流"

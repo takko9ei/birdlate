@@ -1,0 +1,934 @@
+[
+  {
+    "version": "dual-2",
+    "schema": 4,
+    "release": "AviList v2026 + IOC 15.2",
+    "sha": "39e06719df528847ea29618e5c01fab0e760678f49a8582eecca30723d8aadea",
+    "size": 17051142,
+    "species": 22422,
+    "grams": 5552,
+    "ioc": {
+      "species": 11250,
+      "en": 11250,
+      "la": 11250,
+      "ja": 10704,
+      "zh": 11208,
+      "both": 10704
+    },
+    "license": "AviList Core Team 2026 CC BY 4.0 https://doi.org/10.2173/avilist.v2026 + IOU IOC via GBIF CC BY 4.0 https://doi.org/10.48580/d4g8 \u00b7 https://creativecommons.org/licenses/by/4.0/ \u00b7 species subset, indexed",
+    "coverage": {
+      "en": 11172,
+      "la": 11172,
+      "zh": 1,
+      "ja": 1
+    },
+    "chunks": [
+      {
+        "table": "birds",
+        "ioc": false,
+        "path": "av26-8fccd0fdd5ac23ff.json",
+        "first": 4,
+        "last": 4097,
+        "count": 1500,
+        "size": 129035,
+        "sha": "8fccd0fdd5ac23ff91691eead076e229266ba46c534dce976223f96b3975c025"
+      },
+      {
+        "table": "birds",
+        "ioc": false,
+        "path": "av26-055f6eeea093637f.json",
+        "first": 4098,
+        "last": 8087,
+        "count": 1500,
+        "size": 130303,
+        "sha": "055f6eeea093637f10be9cd7627d58c2284f1a52a4f586e5e20ecb3b7da1a86b"
+      },
+      {
+        "table": "birds",
+        "ioc": false,
+        "path": "av26-1e358bf9c7b287a9.json",
+        "first": 8088,
+        "last": 12507,
+        "count": 1500,
+        "size": 133744,
+        "sha": "1e358bf9c7b287a9528cd1f763c8b193c91c1577ec7cd5877c64a1d06645042d"
+      },
+      {
+        "table": "birds",
+        "ioc": false,
+        "path": "av26-82124c689f40708a.json",
+        "first": 12511,
+        "last": 17007,
+        "count": 1500,
+        "size": 139507,
+        "sha": "82124c689f40708aa6fcf95399420d7f161def7d335fa949683ab62ecea0c2d5"
+      },
+      {
+        "table": "birds",
+        "ioc": false,
+        "path": "av26-f6579611d4586a00.json",
+        "first": 17011,
+        "last": 22148,
+        "count": 1500,
+        "size": 133474,
+        "sha": "f6579611d4586a0065c9d5428d3e4935830206a4d1d98e8db9b09929c1591a02"
+      },
+      {
+        "table": "birds",
+        "ioc": false,
+        "path": "av26-70c14f13918139a8.json",
+        "first": 22149,
+        "last": 26912,
+        "count": 1500,
+        "size": 136687,
+        "sha": "70c14f13918139a8e5a49263ac913727b46f5c5bf8d713f7b6abada8a1f6ce6a"
+      },
+      {
+        "table": "birds",
+        "ioc": false,
+        "path": "av26-95f9b5089535e325.json",
+        "first": 26913,
+        "last": 31536,
+        "count": 1500,
+        "size": 134955,
+        "sha": "95f9b5089535e325ded5f470e8a0edb3182580b51b756081982691133b8f1daa"
+      },
+      {
+        "table": "birds",
+        "ioc": false,
+        "path": "av26-a3f26c658f5b54e4.json",
+        "first": 31540,
+        "last": 33692,
+        "count": 672,
+        "size": 60742,
+        "sha": "a3f26c658f5b54e4317c5c187bd75c5a3011423709f6ecbc1c60879fe06b543a"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-807893b5c392a0de.json",
+        "first": "=ab",
+        "last": "=mn",
+        "count": 140,
+        "size": 354044,
+        "sha": "807893b5c392a0dea3d0036f7b1656d484b58ac14c349336a4675a226cb2f662"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-b45208ea905487ef.json",
+        "first": "=mo",
+        "last": "en: v",
+        "count": 140,
+        "size": 465141,
+        "sha": "b45208ea905487efa53c8ff94095f10a5feeeeab53b0abb082de9e827591deeb"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-3b332ea6fc57ed10.json",
+        "first": "en: w",
+        "last": "en:fg",
+        "count": 140,
+        "size": 575884,
+        "sha": "3b332ea6fc57ed10b9d22fc5fc466fd0de97d3160c604abcc5d4b235c571b840"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-10a9a855a661e2e0.json",
+        "first": "en:fi",
+        "last": "en:lv",
+        "count": 140,
+        "size": 368274,
+        "sha": "10a9a855a661e2e04a7356c0ed54c46ef69da129a219f988457403b9a20dee61"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-73684526140ba435.json",
+        "first": "en:lw",
+        "last": "en:s'",
+        "count": 140,
+        "size": 458400,
+        "sha": "73684526140ba4358b5e2bfa3c18872a83a7a84eff8e62914c5ddedce653bbba"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-08982feb4baf6462.json",
+        "first": "en:s.",
+        "last": "en:yu",
+        "count": 140,
+        "size": 292397,
+        "sha": "08982feb4baf64624c489ee684837321034d7de69e188be1fd07c833f205b3d2"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-318250a78a741e10.json",
+        "first": "en:yw",
+        "last": "la:dh",
+        "count": 140,
+        "size": 448639,
+        "sha": "318250a78a741e1050655baf5d4164f45d7bd5bbf7d39858b0396edcb1f1c702"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-3dd140472d039033.json",
+        "first": "la:di",
+        "last": "la:kn",
+        "count": 140,
+        "size": 415560,
+        "sha": "3dd140472d03903315a1edab084df7a6089d0a75c6547d536ee666c63c7935c8"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-f9587dc3983e1398.json",
+        "first": "la:ko",
+        "last": "la:rl",
+        "count": 140,
+        "size": 575678,
+        "sha": "f9587dc3983e139837bb1c8d5b97d1c3f1b4a9e3b5640ec96d48e8707b836200"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-56c49626ecbf434a.json",
+        "first": "la:rm",
+        "last": "la:yr",
+        "count": 140,
+        "size": 428211,
+        "sha": "56c49626ecbf434a693abba7dd62aea992151d4083f09607b88f15ed07c4ca88"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-c4faa4d0e741be27.json",
+        "first": "la:ys",
+        "last": "zh:\u9e32",
+        "count": 56,
+        "size": 14798,
+        "sha": "c4faa4d0e741be278c3bcb39f70c6af29270ee6aa8801ba2e14f9a38b2581fbc"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-13e3ee7a96c7f659.json",
+        "first": 100005,
+        "last": 103444,
+        "count": 1200,
+        "size": 235319,
+        "sha": "13e3ee7a96c7f659267be32f4a880de23c3866d096540f61f34d0f8487dbfeac"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-92d4214ecdf21b57.json",
+        "first": 103449,
+        "last": 106495,
+        "count": 1200,
+        "size": 228464,
+        "sha": "92d4214ecdf21b57892395795b8100276dabe96f178df4f86f0a6a444bccb42a"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-0e1a36308c22f002.json",
+        "first": 106496,
+        "last": 109723,
+        "count": 1200,
+        "size": 230020,
+        "sha": "0e1a36308c22f0024692893cdd36c63ce5e5998f90f760d4b42b252f06ab04db"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-476ee42197a08f6c.json",
+        "first": 109724,
+        "last": 113453,
+        "count": 1200,
+        "size": 241314,
+        "sha": "476ee42197a08f6cd48357ab42490bc6116146192d8c3c40990f63c236c9d76e"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-6f55ce6aafb04bd9.json",
+        "first": 113454,
+        "last": 116815,
+        "count": 1200,
+        "size": 248545,
+        "sha": "6f55ce6aafb04bd941bbee1a610ffbf8517c57452fec3e12a2c4d88ebd9e60e1"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-2333117773bb0af6.json",
+        "first": 116817,
+        "last": 120612,
+        "count": 1200,
+        "size": 236294,
+        "sha": "2333117773bb0af6823768cc56d97c493189274858e43078061f6bb198c4f2c4"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-dada60454e78003d.json",
+        "first": 120616,
+        "last": 124657,
+        "count": 1200,
+        "size": 236068,
+        "sha": "dada60454e78003d53dbb5dac291c1989a2921c6d208ac4fd86f8ec4b416f737"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-8ff2d41e407accf7.json",
+        "first": 124660,
+        "last": 128539,
+        "count": 1200,
+        "size": 234042,
+        "sha": "8ff2d41e407accf78b98f379cf8bfe1399427a6fd441a3dcbeb34fea72f16e3b"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-494a813731783632.json",
+        "first": 128544,
+        "last": 132278,
+        "count": 1200,
+        "size": 236630,
+        "sha": "494a8137317836325164c3a332f83813068cb2d7b9a268575a0aa174d16115dc"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-8eebc5dc9801a507.json",
+        "first": 132284,
+        "last": 133718,
+        "count": 450,
+        "size": 91701,
+        "sha": "8eebc5dc9801a50782b4e162be7101e5d164b8216f61d95c8d56cd3196e1f257"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-7e6c399e0896c9e9.json",
+        "first": "ioc:0",
+        "last": "ioc:1227",
+        "count": 256,
+        "size": 432686,
+        "sha": "7e6c399e0896c9e960cc6450083145598e2d2d4ab71871bf8319e6e168411b67"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-8b7b0853c6b1e666.json",
+        "first": "ioc:1228",
+        "last": "ioc:1458",
+        "count": 256,
+        "size": 196651,
+        "sha": "8b7b0853c6b1e666195bb87af7049a24095f1ad6908701816bb6e628dfe1d3df"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-bd4f0c4a7f8b2b14.json",
+        "first": "ioc:1459",
+        "last": "ioc:1689",
+        "count": 256,
+        "size": 208255,
+        "sha": "bd4f0c4a7f8b2b141dcd213635e9df28416ffabfa6e0b47baa8dfe476356d2ba"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-2b1cd1f773e7f46b.json",
+        "first": "ioc:169",
+        "last": "ioc:1919",
+        "count": 256,
+        "size": 201399,
+        "sha": "2b1cd1f773e7f46ba37d1911a3f5ca64daf0f31bb1450a9bbb4224d02983463c"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-e7bf4949317ca9eb.json",
+        "first": "ioc:192",
+        "last": "ioc:2149",
+        "count": 256,
+        "size": 347607,
+        "sha": "e7bf4949317ca9eb069ebfb6ce32fe6275cc4d1fecb01c4efe0454569a86a6b0"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-a952cfcf789ddff1.json",
+        "first": "ioc:215",
+        "last": "ioc:238",
+        "count": 256,
+        "size": 621855,
+        "sha": "a952cfcf789ddff1c961b4fc081cd1aaa49b4aa2bdd7e984ec794c2b69bca8de"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-4c4c011dfdd74949.json",
+        "first": "ioc:2380",
+        "last": "ioc:261",
+        "count": 256,
+        "size": 664908,
+        "sha": "4c4c011dfdd74949f97557066f6447138113012dd8792b87c15a3cb1b4ea8e4b"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-5f57ef2915aa27a1.json",
+        "first": "ioc:2610",
+        "last": "ioc:2840",
+        "count": 256,
+        "size": 655550,
+        "sha": "5f57ef2915aa27a196cf519858ed0cee1674449daa4a2e4756e039feac13c65c"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-282d686e1defd869.json",
+        "first": "ioc:2841",
+        "last": "ioc:3070",
+        "count": 256,
+        "size": 1252862,
+        "sha": "282d686e1defd869809240cb5ae27dee3a81a0ffcdbb8d1147931a2ec8f3dcc4"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-8bca49e9d2c094a1.json",
+        "first": "ioc:3071",
+        "last": "ioc:3300",
+        "count": 256,
+        "size": 499440,
+        "sha": "8bca49e9d2c094a1024ee45525756eef038f6da4b68530b2ef80d8ffa56d0056"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-e5e63a9dce9ac769.json",
+        "first": "ioc:3301",
+        "last": "ioc:3531",
+        "count": 256,
+        "size": 617794,
+        "sha": "e5e63a9dce9ac7696c081793e2f08739309238b7dd0e6028ab57edc103ae3923"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-3eea46c42acb1823.json",
+        "first": "ioc:3532",
+        "last": "ioc:3762",
+        "count": 256,
+        "size": 1495231,
+        "sha": "3eea46c42acb1823ec0408da4b5883c2a866c2abf7d92eb3983e36140a913d5c"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-2bb56a07d7052075.json",
+        "first": "ioc:3763",
+        "last": "ioc:3993",
+        "count": 256,
+        "size": 476004,
+        "sha": "2bb56a07d705207517e2548ce6bc7b36b2d412cc2e6368302f9c18d549c4a185"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-49cb57c3ce4a912e.json",
+        "first": "ioc:3994",
+        "last": "ioc:537",
+        "count": 256,
+        "size": 320265,
+        "sha": "49cb57c3ce4a912e89a0cfb6660ebd7eba9e58909b932b11825f73d65b7b00d7"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-695939f8c9a81611.json",
+        "first": "ioc:538",
+        "last": "ioc:768",
+        "count": 256,
+        "size": 424625,
+        "sha": "695939f8c9a816112df8714affd3edb9d15eed737d8d45c9de0c081e7b035579"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-b7c75fb434dd0780.json",
+        "first": "ioc:769",
+        "last": "ioc:999",
+        "count": 256,
+        "size": 1022140,
+        "sha": "b7c75fb434dd0780d18fe9aa49d8ef750f25328ef0b5aa19bdf2029d8943a60c"
+      }
+    ]
+  },
+  {
+    "version": "dual-3",
+    "schema": 4,
+    "release": "AviList v2026 + IOC 15.2",
+    "sha": "5ed3eb093d01c60c528513d93dfc4fe5c1972a190d12ca679d843a6c5a61bfa2",
+    "size": 17051140,
+    "species": 22422,
+    "grams": 5552,
+    "ioc": {
+      "species": 11250,
+      "en": 11250,
+      "la": 11250,
+      "ja": 10704,
+      "zh": 11208,
+      "both": 10704
+    },
+    "license": "AviList Core Team 2026 CC BY 4.0 https://doi.org/10.2173/avilist.v2026 + IOU IOC via GBIF CC BY 4.0 https://doi.org/10.48580/d4g8 \u00b7 https://creativecommons.org/licenses/by/4.0/ \u00b7 species subset, indexed",
+    "coverage": {
+      "en": 11172,
+      "la": 11172,
+      "zh": 1,
+      "ja": 1
+    },
+    "chunks": [
+      {
+        "table": "birds",
+        "ioc": false,
+        "path": "av26-8fccd0fdd5ac23ff.json",
+        "first": 4,
+        "last": 4097,
+        "count": 1500,
+        "size": 129035,
+        "sha": "8fccd0fdd5ac23ff91691eead076e229266ba46c534dce976223f96b3975c025"
+      },
+      {
+        "table": "birds",
+        "ioc": false,
+        "path": "av26-055f6eeea093637f.json",
+        "first": 4098,
+        "last": 8087,
+        "count": 1500,
+        "size": 130303,
+        "sha": "055f6eeea093637f10be9cd7627d58c2284f1a52a4f586e5e20ecb3b7da1a86b"
+      },
+      {
+        "table": "birds",
+        "ioc": false,
+        "path": "av26-1e358bf9c7b287a9.json",
+        "first": 8088,
+        "last": 12507,
+        "count": 1500,
+        "size": 133744,
+        "sha": "1e358bf9c7b287a9528cd1f763c8b193c91c1577ec7cd5877c64a1d06645042d"
+      },
+      {
+        "table": "birds",
+        "ioc": false,
+        "path": "av26-82124c689f40708a.json",
+        "first": 12511,
+        "last": 17007,
+        "count": 1500,
+        "size": 139507,
+        "sha": "82124c689f40708aa6fcf95399420d7f161def7d335fa949683ab62ecea0c2d5"
+      },
+      {
+        "table": "birds",
+        "ioc": false,
+        "path": "av26-f6579611d4586a00.json",
+        "first": 17011,
+        "last": 22148,
+        "count": 1500,
+        "size": 133474,
+        "sha": "f6579611d4586a0065c9d5428d3e4935830206a4d1d98e8db9b09929c1591a02"
+      },
+      {
+        "table": "birds",
+        "ioc": false,
+        "path": "av26-70c14f13918139a8.json",
+        "first": 22149,
+        "last": 26912,
+        "count": 1500,
+        "size": 136687,
+        "sha": "70c14f13918139a8e5a49263ac913727b46f5c5bf8d713f7b6abada8a1f6ce6a"
+      },
+      {
+        "table": "birds",
+        "ioc": false,
+        "path": "av26-a0a98c86eeaaa0bc.json",
+        "first": 26913,
+        "last": 33692,
+        "count": 2172,
+        "size": 195696,
+        "sha": "a0a98c86eeaaa0bc1363efcc9110488c1d55fef64eb01d8a26e35b8e56f9211d"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-807893b5c392a0de.json",
+        "first": "=ab",
+        "last": "=mn",
+        "count": 140,
+        "size": 354044,
+        "sha": "807893b5c392a0dea3d0036f7b1656d484b58ac14c349336a4675a226cb2f662"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-b45208ea905487ef.json",
+        "first": "=mo",
+        "last": "en: v",
+        "count": 140,
+        "size": 465141,
+        "sha": "b45208ea905487efa53c8ff94095f10a5feeeeab53b0abb082de9e827591deeb"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-3b332ea6fc57ed10.json",
+        "first": "en: w",
+        "last": "en:fg",
+        "count": 140,
+        "size": 575884,
+        "sha": "3b332ea6fc57ed10b9d22fc5fc466fd0de97d3160c604abcc5d4b235c571b840"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-10a9a855a661e2e0.json",
+        "first": "en:fi",
+        "last": "en:lv",
+        "count": 140,
+        "size": 368274,
+        "sha": "10a9a855a661e2e04a7356c0ed54c46ef69da129a219f988457403b9a20dee61"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-73684526140ba435.json",
+        "first": "en:lw",
+        "last": "en:s'",
+        "count": 140,
+        "size": 458400,
+        "sha": "73684526140ba4358b5e2bfa3c18872a83a7a84eff8e62914c5ddedce653bbba"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-08982feb4baf6462.json",
+        "first": "en:s.",
+        "last": "en:yu",
+        "count": 140,
+        "size": 292397,
+        "sha": "08982feb4baf64624c489ee684837321034d7de69e188be1fd07c833f205b3d2"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-318250a78a741e10.json",
+        "first": "en:yw",
+        "last": "la:dh",
+        "count": 140,
+        "size": 448639,
+        "sha": "318250a78a741e1050655baf5d4164f45d7bd5bbf7d39858b0396edcb1f1c702"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-3dd140472d039033.json",
+        "first": "la:di",
+        "last": "la:kn",
+        "count": 140,
+        "size": 415560,
+        "sha": "3dd140472d03903315a1edab084df7a6089d0a75c6547d536ee666c63c7935c8"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-f9587dc3983e1398.json",
+        "first": "la:ko",
+        "last": "la:rl",
+        "count": 140,
+        "size": 575678,
+        "sha": "f9587dc3983e139837bb1c8d5b97d1c3f1b4a9e3b5640ec96d48e8707b836200"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-56c49626ecbf434a.json",
+        "first": "la:rm",
+        "last": "la:yr",
+        "count": 140,
+        "size": 428211,
+        "sha": "56c49626ecbf434a693abba7dd62aea992151d4083f09607b88f15ed07c4ca88"
+      },
+      {
+        "table": "grams",
+        "ioc": false,
+        "path": "av26-c4faa4d0e741be27.json",
+        "first": "la:ys",
+        "last": "zh:\u9e32",
+        "count": 56,
+        "size": 14798,
+        "sha": "c4faa4d0e741be278c3bcb39f70c6af29270ee6aa8801ba2e14f9a38b2581fbc"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-13e3ee7a96c7f659.json",
+        "first": 100005,
+        "last": 103444,
+        "count": 1200,
+        "size": 235319,
+        "sha": "13e3ee7a96c7f659267be32f4a880de23c3866d096540f61f34d0f8487dbfeac"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-92d4214ecdf21b57.json",
+        "first": 103449,
+        "last": 106495,
+        "count": 1200,
+        "size": 228464,
+        "sha": "92d4214ecdf21b57892395795b8100276dabe96f178df4f86f0a6a444bccb42a"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-0e1a36308c22f002.json",
+        "first": 106496,
+        "last": 109723,
+        "count": 1200,
+        "size": 230020,
+        "sha": "0e1a36308c22f0024692893cdd36c63ce5e5998f90f760d4b42b252f06ab04db"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-476ee42197a08f6c.json",
+        "first": 109724,
+        "last": 113453,
+        "count": 1200,
+        "size": 241314,
+        "sha": "476ee42197a08f6cd48357ab42490bc6116146192d8c3c40990f63c236c9d76e"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-6f55ce6aafb04bd9.json",
+        "first": 113454,
+        "last": 116815,
+        "count": 1200,
+        "size": 248545,
+        "sha": "6f55ce6aafb04bd941bbee1a610ffbf8517c57452fec3e12a2c4d88ebd9e60e1"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-2333117773bb0af6.json",
+        "first": 116817,
+        "last": 120612,
+        "count": 1200,
+        "size": 236294,
+        "sha": "2333117773bb0af6823768cc56d97c493189274858e43078061f6bb198c4f2c4"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-dada60454e78003d.json",
+        "first": 120616,
+        "last": 124657,
+        "count": 1200,
+        "size": 236068,
+        "sha": "dada60454e78003d53dbb5dac291c1989a2921c6d208ac4fd86f8ec4b416f737"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-8ff2d41e407accf7.json",
+        "first": 124660,
+        "last": 128539,
+        "count": 1200,
+        "size": 234042,
+        "sha": "8ff2d41e407accf78b98f379cf8bfe1399427a6fd441a3dcbeb34fea72f16e3b"
+      },
+      {
+        "table": "birds",
+        "ioc": true,
+        "path": "av26-9cf8d58009c2434f.json",
+        "first": 128544,
+        "last": 133718,
+        "count": 1650,
+        "size": 328330,
+        "sha": "9cf8d58009c2434f8f1452c4a4269f0ef8cc788931fe6844fb88812ccb92f354"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-7e6c399e0896c9e9.json",
+        "first": "ioc:0",
+        "last": "ioc:1227",
+        "count": 256,
+        "size": 432686,
+        "sha": "7e6c399e0896c9e960cc6450083145598e2d2d4ab71871bf8319e6e168411b67"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-8b7b0853c6b1e666.json",
+        "first": "ioc:1228",
+        "last": "ioc:1458",
+        "count": 256,
+        "size": 196651,
+        "sha": "8b7b0853c6b1e666195bb87af7049a24095f1ad6908701816bb6e628dfe1d3df"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-bd4f0c4a7f8b2b14.json",
+        "first": "ioc:1459",
+        "last": "ioc:1689",
+        "count": 256,
+        "size": 208255,
+        "sha": "bd4f0c4a7f8b2b141dcd213635e9df28416ffabfa6e0b47baa8dfe476356d2ba"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-2b1cd1f773e7f46b.json",
+        "first": "ioc:169",
+        "last": "ioc:1919",
+        "count": 256,
+        "size": 201399,
+        "sha": "2b1cd1f773e7f46ba37d1911a3f5ca64daf0f31bb1450a9bbb4224d02983463c"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-e7bf4949317ca9eb.json",
+        "first": "ioc:192",
+        "last": "ioc:2149",
+        "count": 256,
+        "size": 347607,
+        "sha": "e7bf4949317ca9eb069ebfb6ce32fe6275cc4d1fecb01c4efe0454569a86a6b0"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-a952cfcf789ddff1.json",
+        "first": "ioc:215",
+        "last": "ioc:238",
+        "count": 256,
+        "size": 621855,
+        "sha": "a952cfcf789ddff1c961b4fc081cd1aaa49b4aa2bdd7e984ec794c2b69bca8de"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-4c4c011dfdd74949.json",
+        "first": "ioc:2380",
+        "last": "ioc:261",
+        "count": 256,
+        "size": 664908,
+        "sha": "4c4c011dfdd74949f97557066f6447138113012dd8792b87c15a3cb1b4ea8e4b"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-5f57ef2915aa27a1.json",
+        "first": "ioc:2610",
+        "last": "ioc:2840",
+        "count": 256,
+        "size": 655550,
+        "sha": "5f57ef2915aa27a196cf519858ed0cee1674449daa4a2e4756e039feac13c65c"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-282d686e1defd869.json",
+        "first": "ioc:2841",
+        "last": "ioc:3070",
+        "count": 256,
+        "size": 1252862,
+        "sha": "282d686e1defd869809240cb5ae27dee3a81a0ffcdbb8d1147931a2ec8f3dcc4"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-8bca49e9d2c094a1.json",
+        "first": "ioc:3071",
+        "last": "ioc:3300",
+        "count": 256,
+        "size": 499440,
+        "sha": "8bca49e9d2c094a1024ee45525756eef038f6da4b68530b2ef80d8ffa56d0056"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-e5e63a9dce9ac769.json",
+        "first": "ioc:3301",
+        "last": "ioc:3531",
+        "count": 256,
+        "size": 617794,
+        "sha": "e5e63a9dce9ac7696c081793e2f08739309238b7dd0e6028ab57edc103ae3923"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-3eea46c42acb1823.json",
+        "first": "ioc:3532",
+        "last": "ioc:3762",
+        "count": 256,
+        "size": 1495231,
+        "sha": "3eea46c42acb1823ec0408da4b5883c2a866c2abf7d92eb3983e36140a913d5c"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-2bb56a07d7052075.json",
+        "first": "ioc:3763",
+        "last": "ioc:3993",
+        "count": 256,
+        "size": 476004,
+        "sha": "2bb56a07d705207517e2548ce6bc7b36b2d412cc2e6368302f9c18d549c4a185"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-49cb57c3ce4a912e.json",
+        "first": "ioc:3994",
+        "last": "ioc:537",
+        "count": 256,
+        "size": 320265,
+        "sha": "49cb57c3ce4a912e89a0cfb6660ebd7eba9e58909b932b11825f73d65b7b00d7"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-695939f8c9a81611.json",
+        "first": "ioc:538",
+        "last": "ioc:768",
+        "count": 256,
+        "size": 424625,
+        "sha": "695939f8c9a816112df8714affd3edb9d15eed737d8d45c9de0c081e7b035579"
+      },
+      {
+        "table": "grams",
+        "ioc": true,
+        "path": "av26-b7c75fb434dd0780.json",
+        "first": "ioc:769",
+        "last": "ioc:999",
+        "count": 256,
+        "size": 1022140,
+        "sha": "b7c75fb434dd0780d18fe9aa49d8ef750f25328ef0b5aa19bdf2029d8943a60c"
+      }
+    ]
+  }
+]

@@ -9,9 +9,9 @@ https://creativecommons.org/licenses/by/4.0/
 Changes: selected species, linked names and family fields, extracted selected
 distributions, converted to JSON, indexed and packaged. Parallel IOC Chinese
 names are displayed together without inferring a preferred region.
-BirdLate's reviewed crosswalk supplies one IOC Chinese name and the Japanese
-name for AviList 27919 from IOC Phoenicurus_fuliginosus. These supplements
-are not AviList fields. Plumbeous Redstart is a single historical search alias.
-Concept and historical name reference:
-https://avibase.bsc-eoc.org/species.jsp?avibaseid=1850B440B1436E49
+Only positively reviewed equivalent concepts can use IOC supplements. See individual evidence in the app.
 These data licenses do not license BirdLate application code.
+AviList v2026 Extended (CC BY 4.0, same credit above): species row number,
+Cornell code and Avibase ID for species with a Clements English entry.
+Converted to an ID-only lookup. No eBird matrix names are distributed.
+The GBIF deposit labelled 15.2 differs from IOC's 15.2 Master list.

@@ -11,7 +11,7 @@ export type Bird = {
   family: string;
   en: string;
   la: string;
-  old?: string;
+  local?: { code: string; concept: string; zh?: string; ja?: string };
   ioc?: string;
   zhNames?: string[];
 } & Partial<Record<Lang, string>>;
@@ -31,13 +31,11 @@ export function match(birds: Bird[], raw: string, input: Lang[]) {
       const b = source.zhNames
         ? { ...source, zh: source.zhNames.join(" ／ ") }
         : source;
-      const values = (l: Lang | "old") =>
+      const values = (l: Lang) =>
         l === "zh" && b.zhNames ? b.zhNames : b[l] ? [b[l]!] : [];
-
-      const choices = [
-        ...input,
-        ...(input.includes("en") ? ["old" as const] : []),
-      ].filter((l) => values(l).some((v) => key(v).includes(q)));
+      const choices = input.filter((l) =>
+        values(l).some((v) => key(v).includes(q)),
+      );
       const exact = choices.find((l) => values(l).some((v) => key(v) === q));
       const conflict =
         input.includes("zh") &&
@@ -47,7 +45,18 @@ export function match(birds: Bird[], raw: string, input: Lang[]) {
             name.split(/[〔〕，、]/).some((s) => key(s) === q),
         );
       const via = exact ?? (conflict ? "zh" : choices[0]);
-      return via ? [{ b, via, exact: !!exact, conflict: !!conflict }] : [];
+      return via
+        ? [
+            {
+              b,
+              via,
+              foreign: false,
+              suggestion: false,
+              exact: !!exact,
+              conflict: !!conflict,
+            },
+          ]
+        : [];
     })
     .sort((a, b) => Number(b.exact) - Number(a.exact) || a.b.id - b.b.id);
 }
@@ -58,7 +67,8 @@ export function unique(h: Hits) {
 
 // Only fields extracted from the pinned checklist are approved for strict output.
 export function official(b: Bird, strict: boolean): Bird {
-  if (!strict || b.ioc) return b;
+  if (b.ioc) return b;
+  if (!strict && b.local) return { ...b, ...b.local };
   return { id: b.id, family: b.family, en: b.en, la: b.la };
 }
 
@@ -122,11 +132,14 @@ export function output(
   fallback: boolean,
 ) {
   const edge = compare(source);
-  const primary = cross
+  const target = cross
     ? edge.equivalent
       ? edge.targets[0].bird
       : undefined
-    : official(source, strict);
+    : !edge.equivalent && edge.targets.some((t) => key(t.la) === key(source.la))
+      ? undefined
+      : source;
+  const primary = target && official(target, strict);
   const text: Partial<Record<Lang, string>> = {};
   const origins: Partial<Record<Lang, Bird>> = {};
   const backup =
@@ -144,4 +157,37 @@ export function output(
     }
   }
   return { primary, text, origins, edge };
+}
+
+// Prefer the selected checklist. No name comparison is evidence of equality.
+export function selectSource(direct: Hits, other: Hits): Hits {
+  if (direct.some((h) => h.exact || h.conflict)) return direct;
+  if (other.some((h) => h.exact || h.conflict) || !direct.length)
+    return other.map((h) => ({ ...h, foreign: true }));
+  return direct;
+}
+
+export function suggest(birds: Bird[], raw: string): Hits {
+  const parts = key(raw).split(" ");
+  if (parts.length < 2) return [];
+  return birds.flatMap((b) => {
+    const words = key(b.en).split(" ");
+    if (
+      words.length !== parts.length + 1 ||
+      !words.some(
+        (_, i) => words.filter((_, j) => j !== i).join(" ") === key(raw),
+      )
+    )
+      return [];
+    return [
+      {
+        b,
+        via: "en" as const,
+        foreign: false,
+        suggestion: true,
+        exact: false,
+        conflict: false,
+      },
+    ];
+  });
 }
