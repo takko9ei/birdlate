@@ -4,7 +4,8 @@ import { Notebook, usePersonal } from "./personal";
 import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { usePrefs, save, restore, Combinations } from "./preferences";
-import { official, compare } from "../../packages/core";
+import { Scope, Range, House, Evidence } from "./evidence";
+import { official, key, output } from "../../packages/core";
 import {
   labels,
   langs,
@@ -24,6 +25,11 @@ function App() {
     options: { out, input, strict, tab, ioc },
     temporary,
   } = usePrefs();
+  const [target, aim] = useState("same"),
+    [region, area] = useState(""),
+    [fallback, allow] = useState(false);
+  const cross = target !== "same" && (target === "ioc") !== ioc;
+  const special = cross || !!region || (fallback && !strict);
   const [state, setState] = useState<Slots>({}),
     [phase, setPhase] = useState("正在准备"),
     [status, setStatus] = useState(""),
@@ -165,7 +171,7 @@ function App() {
     b = hit ? official(hit.b, strict) : undefined;
   const pack = ready ? state.active : undefined;
   const personal = usePersonal(
-    hit && b && !composing ? { ...hit, b } : undefined,
+    hit && b && !composing && !special ? { ...hit, b } : undefined,
     raw,
     picked !== undefined,
     pack,
@@ -173,9 +179,13 @@ function App() {
   useEffect(() => {
     msg("");
     setManual("");
-  }, [strict, out, tab]);
-  const relation = b ? compare(b) : undefined;
-  const shown = out.filter((l) => b?.[l]);
+  }, [strict, out, tab, target, region, fallback]);
+  const resolved = hit
+    ? output(hit.b, cross, strict, region, fallback)
+    : undefined;
+  const relation = resolved?.edge;
+  const names = resolved?.text ?? {};
+  const shown = out.filter((l) => names[l]);
   async function copy(text: string) {
     setManual("");
     try {
@@ -201,6 +211,9 @@ function App() {
           personal={personal}
           pack={pack}
           clear={(value = "") => {
+            aim("same");
+            area("");
+            allow(false);
             field.current!.value = value;
             reset();
             setRaw(value);
@@ -304,6 +317,44 @@ function App() {
                 ? "自动"
                 : input.map((l) => labels[l]).join("、")}
             </summary>
+            <p>
+              输入名录由页顶“查询名录”选择。下列三项仅用于本页单条核对，批量按输入名录查询。
+            </p>
+            <label>
+              目标名录
+              <select
+                aria-label="目标名录"
+                value={target}
+                onChange={(e) => aim(e.target.value)}
+              >
+                <option value="same">跟随输入</option>
+                <option value="av">AviList v2026</option>
+                <option value="ioc">IOC 15.2</option>
+              </select>
+            </label>
+            <label>
+              中文地区
+              <select
+                aria-label="中文地区"
+                value={region}
+                onChange={(e) => area(e.target.value)}
+              >
+                <option value="">未分地区</option>
+                {["中国大陆", "香港", "台湾"].map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={fallback}
+                disabled={strict}
+                onChange={(e) => allow(e.target.checked)}
+              />
+              允许 IOC 等范围补缺（仅日常）
+            </label>
+            <h3>输入语言</h3>
             {langs.map((l) => (
               <label key={l}>
                 <input
@@ -347,9 +398,25 @@ function App() {
               整组用制表符分隔
             </label>
           </details>
+          {special && (
+            <p>
+              单条核对 · {ioc ? "IOC 15.2" : "AviList v2026"} →{" "}
+              {(cross ? !ioc : ioc) ? "IOC 15.2" : "AviList v2026"} {region} ·
+              暂不写入收藏与历史{" "}
+              <button
+                onClick={() => {
+                  aim("same");
+                  area("");
+                  allow(false);
+                }}
+              >
+                返回普通查询
+              </button>
+            </p>
+          )}
           {strict && (
             <p>
-              {ioc
+              {(cross ? !ioc : ioc)
                 ? "严格模式 · IOC 原表"
                 : "严格模式 · 中日示例及旧名仅供搜索"}
             </p>
@@ -380,6 +447,7 @@ function App() {
                   {b[via]}
                   <small>
                     种 · {b.la} · {b.family}
+                    <Range bird={b} />
                   </small>
                 </button>
               ))}
@@ -425,6 +493,7 @@ function App() {
             </p>
           ) : !b || !hit ? (
             <>
+              {input.includes("en") && key(raw) === "house wren" && <House />}
               <h2>
                 {!raw.trim()
                   ? "试查一个鸟名"
@@ -482,124 +551,104 @@ function App() {
             </>
           ) : (
             <>
-              <button disabled={!personal.item} onClick={personal.toggle}>
-                {personal.saved ? "已收藏 · 取消" : "收藏此鸟"}
-              </button>
+              {!special && (
+                <button disabled={!personal.item} onClick={personal.toggle}>
+                  {personal.saved ? "已收藏 · 取消" : "收藏此鸟"}
+                </button>
+              )}
               {picked && (
                 <button onClick={() => pick(undefined)}>返回候选</button>
               )}
               <small>
-                种 · {b.family} ·
+                输入 · 种 · {b.family} ·{" "}
+                {hit.via === "old" ? "English" : labels[hit.via]} ·
                 {hit.via === "old"
-                  ? "英文旧名命中 · 规格 B，年代待核"
+                  ? "英文旧名命中 · 场景 B，Avibase 记录 eBird 2024–2026 亦使用此名"
                   : hit.exact
                     ? "精确命中"
                     : "已选候选"}
               </small>
-              {relation && relation.scope !== "unknown" && (
-                <aside>
-                  <strong>
-                    {relation.scope === "broader"
-                      ? "此种在 IOC 分为两个种"
-                      : "在 AviList 归入较广范围"}
-                  </strong>
-                  <p>范围不同，不能等同互译。以下名称仅属当前名录。</p>
-                  {relation.targets.map((t) => (
-                    <div key={t.id}>
-                      <i>{t.la}</i> · {t.id}
+              {relation && <Scope edge={relation} cross={cross} source={b} />}
+              {resolved?.primary && (
+                <>
+                  {out.map((l) => (
+                    <div key={l} className={styles.row}>
+                      <div>
+                        <small>
+                          {labels[l]}
+                          {resolved?.origins[l]?.ioc && !resolved?.primary?.ioc
+                            ? " · IOC 15.2 等范围补名"
+                            : ""}
+                          {l === "zh" && resolved?.origins[l]?.ioc
+                            ? " · 未分地区" +
+                              ((resolved?.origins[l]?.zhNames?.length ?? 0) > 1
+                                ? " · 原表并列"
+                                : "")
+                            : ""}
+                        </small>
+                        <h2 lang={l}>
+                          {names[l] ??
+                            (l === "zh" && region
+                              ? region + " · 暂无地区来源"
+                              : strict
+                                ? "原表缺名"
+                                : "尚无该语言名称")}
+                        </h2>
+                      </div>
+                      {names[l] && (
+                        <>
+                          <button
+                            aria-label={"复制" + labels[l]}
+                            onClick={() => copy(names[l]!)}
+                          >
+                            复制
+                          </button>
+                          <button
+                            aria-label={"放大" + labels[l]}
+                            onClick={() => {
+                              setZoom(l);
+                              dialog.current?.showModal();
+                            }}
+                          >
+                            放大
+                          </button>
+                          <Evidence l={l} bird={resolved.origins[l]!} />
+                        </>
+                      )}
                     </div>
                   ))}
-                  <small>{relation.evidence}</small>
-                </aside>
-              )}
-              {out.map((l) => (
-                <div key={l} className={styles.row}>
-                  <div>
-                    <small>
-                      {labels[l]}
-                      {l === "zh" && ioc
-                        ? " · 未分地区" +
-                          ((b.zhNames?.length ?? 0) > 1 ? " · 原表并列" : "")
-                        : ""}
-                    </small>
-                    <h2 lang={l}>
-                      {b[l] ?? (strict ? "原表缺名" : "尚无该语言名称")}
-                    </h2>
-                  </div>
-                  {b[l] && (
-                    <>
-                      <button
-                        aria-label={"复制" + labels[l]}
-                        onClick={() => copy(b[l]!)}
-                      >
-                        复制
-                      </button>
-                      <button
-                        aria-label={"放大" + labels[l]}
-                        onClick={() => {
-                          setZoom(l);
-                          dialog.current?.showModal();
-                        }}
-                      >
-                        放大
-                      </button>
-                      <details>
-                        <summary>出处</summary>
-                        {ioc ? (
-                          <>
-                            IOU · IOC 15.2 · {b.ioc} ·{" "}
-                            {l === "la"
-                              ? "NameUsage.tsv"
-                              : "VernacularName.tsv / " +
-                                { zh: "zho", ja: "jpn", en: "eng" }[l]}{" "}
-                            ·{" "}
-                            <a href="https://doi.org/10.48580/d4g8">
-                              GBIF 归档
-                            </a>
-                          </>
-                        ) : l === "en" || l === "la" ? (
-                          <>
-                            AviList Core Team 2026 · 种 #{b.id} ·{" "}
-                            {l === "en"
-                              ? "ENGLISH NAME: AVILIST"
-                              : "SCIENTIFIC NAME"}{" "}
-                            ·{" "}
-                            <a href="https://doi.org/10.2173/avilist.v2026">
-                              原表
-                            </a>
-                          </>
-                        ) : (
-                          "BirdLate v2.0 场景 B · 私人示例，地区名录待核"
-                        )}
-                      </details>
-                    </>
+                  <details>
+                    <summary>跨名录核对</summary>
+                    {relation?.from} ·{" "}
+                    {relation?.scope === "unknown" ? (
+                      "暂无已核范围关系，不能据同名推定等价。"
+                    ) : relation?.equivalent ? (
+                      <a href={relation.url}>
+                        {relation.evidence} · 已核等范围
+                      </a>
+                    ) : (
+                      "范围有变化，见卡片上方。"
+                    )}
+                    切换名录会用原输入独立查找。
+                  </details>
+                  <button
+                    disabled={!shown.length}
+                    aria-pressed="true"
+                    onClick={() =>
+                      copy(shown.map((l) => names[l]).join(tab ? "\t" : "\n"))
+                    }
+                  >
+                    复制整组{shown.length < out.length ? "（跳过缺名）" : ""}
+                  </button>{" "}
+                  {notice}
+                  {manual && (
+                    <textarea
+                      readOnly
+                      value={manual}
+                      onFocus={(e) => e.target.select()}
+                    />
                   )}
-                </div>
-              ))}
-              <details>
-                <summary>跨名录核对</summary>
-                {relation?.from} ·{" "}
-                {relation?.scope === "unknown"
-                  ? "暂无已核范围关系，不能据同名推定等价。"
-                  : "范围有变化，见卡片上方。"}
-                切换名录会用原输入独立查找。
-              </details>
-              <button
-                disabled={!shown.length}
-                aria-pressed="true"
-                onClick={() =>
-                  copy(shown.map((l) => b[l]).join(tab ? "\t" : "\n"))
-                }
-              >
-                复制整组{shown.length < out.length ? "（跳过缺名）" : ""}
-              </button>{" "}
-              {notice}
-              {manual && (
-                <textarea
-                  readOnly
-                  value={manual}
-                  onFocus={(e) => e.target.select()}
-                />
+                </>
               )}
             </>
           )}
@@ -616,7 +665,7 @@ function App() {
           </p>
           <div className={styles.pack}>
             <p>
-              应用 0.8 · {offline ? "应用缓存已核对" : "应用缓存待核对"} ·{" "}
+              应用 0.9 · {offline ? "应用缓存已核对" : "应用缓存待核对"} ·{" "}
               {ready ? "本地查询通过" : "查询待验证"}
             </p>
             <p>
@@ -706,13 +755,13 @@ function App() {
           if (e.key === "ArrowLeft") move(-1);
         }}
       >
-        {zoom && b && (
+        {zoom && resolved?.primary && names[zoom] && (
           <>
             <button onClick={() => dialog.current?.close()}>关闭</button>
             <h1 lang={zoom} onClick={() => dialog.current?.close()}>
-              {b[zoom]}
+              {names[zoom]}
             </h1>
-            {zoom !== "la" && <i>{b.la}</i>}
+            {zoom !== "la" && <i>{resolved.primary.la}</i>}
             <p>
               <button onClick={() => move(-1)}>← 上一个</button>{" "}
               <button onClick={() => move(1)}>下一个 →</button>

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "N01",
+    "file": "hk9",
+    "url": "https://avifauna.hkbws.org.hk/species/0410/051200",
+    "sha": "45885e5a7b804e995624a2116646893f36262fe1db8ae803d5bc275516a47890",
+    "en": "Plumbeous Water Redstart",
+    "la": "Phoenicurus fuliginosus"
+  },
+  {
+    "id": "N02",
+    "file": "mal9",
+    "url": "https://www.allaboutbirds.org/guide/Mallard/overview",
+    "sha": "25827427c1502ca45d700f99e051a3e45cd3a20c7d504cd9eb389bd412152ad3",
+    "en": "Mallard",
+    "la": "Anas platyrhynchos"
+  },
+  {
+    "id": "N03",
+    "file": "wil9",
+    "url": "https://www.allaboutbirds.org/guide/Willet/overview",
+    "sha": "a5093f500123278b9addc35d446f9142b42348d174249538fc4831ee171a4f08",
+    "en": "Saltmarsh Willet",
+    "la": "Tringa semipalmata"
+  },
+  {
+    "id": "N04",
+    "file": "pra9",
+    "url": "https://www.allaboutbirds.org/guide/Prairie_Willet/overview",
+    "sha": "079df6174348343a99ef03a6b3ce1bcf9e069c621165e93c9ac3f7dd7bc44a67",
+    "en": "Prairie Willet",
+    "la": "Tringa inornata"
+  }
+]

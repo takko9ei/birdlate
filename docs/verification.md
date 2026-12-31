@@ -1,3 +1,13 @@
+# BirdLate 0.9 · 范围证据
+
+基于 #6 d54237f。单条高级核对操作见 README，五组关系、来源和独立样例见 SCOPE.md。复核时运行 .venv/bin/python tools/data/review.py /tmp，原件字段与外部页面核对通过。提交只含核准提取物、事实与定位信息。独立核验按四条英文名与学名、一个外部拆分断言计 5 条，风险 1 条，不计合成、同源或派生的相关断言。离正式目标还差 495 条，其中至少再补 99 条风险场景。
+
+- npm run build、npm test 15 项、.venv/bin/python -m pytest tests -q 10 项通过。静态文件 51,847,005 B，Workbox 11 项 632.99 KiB。dual-2/3 两包不变，跨表审校与应用壳版本绑定。原始数据许可沿用 SOURCES.md。
+- 使用 0.4 和 0.6 真实 dist，按 README 设置 LEGACY_DIST、PERSONAL_DIST，执行 npm run e2e -- --project chromium --project webkit --workers 2。两引擎的 40 次查询抽样 P95 分别为 108.6 和 215 ms，未达到 100 ms 目标。千行 Worker 单次分别 631 和 324 ms。均为共享 Linux 云环境。
+- 完整回归进行中另补候选原记录折叠详情和候选地区换行。在隔离目录从提交 1a6bd39 干净导出，复用同版本依赖、npm run build，以 4199 端口运行最终生产产物。tests/scope.spec.ts 与 tests/ioc.spec.ts 两引擎共 6/6 通过，包括手动展开 House Swift、严格留空、候选和地区限制。docs/scope-390.png 来自 WebKit，scope-1280.png 来自 Chromium。其余截图来自同期回归。
+- WebKit 并发运行 tests/global.spec.ts 的坏块重开用例，数据恢复后离线就绪断言 60 秒超时。最终构建单独重跑 1/1 通过，未定位偶发原因。Firefox 在 browserContext.newPage 阶段崩溃，首例未进入应用，余 20 例停止。独立空白页与软件渲染复现，日志显示子进程 signal 11。未验证 Firefox、真实设备、外部专家复核或 GitHub Actions，不启用可能收费的自动触发。
+- 首轮 Chromium 与 WebKit 合计 41/42，唯一失败为上述 WebKit 恢复超时。未将单项重跑记作整套通过。
+
 # BirdLate 0.8 · 可携带数据包与更新
 
 基于 #5 的 42178ad。生产构建 npm run build 成功，Rollup 提示移除 Zod 部分注释。完整静态目录 51,838,800 B，含供手动导入的两份文件。首装只加载原 45 块，应用预缓存 11 项 624.97 KiB。未增加科学数据或改变原授权。详见 PACKS.md、SOURCES.md 及 import-390.png、import-1280.png。
