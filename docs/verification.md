@@ -1,3 +1,11 @@
+# BirdLate 0.12 · 现场查名与可访问性
+
+2026-12-31 UTC。详见 [F01–10、T01–14 验收及截图](ACCEPTANCE12.md)。集成 #9 7bf7bd7 与 main 6b05c5d，两者均保留在历史中。数据口径不变。使用同一生产预览入口，未发布。
+
+- npm run build 成功，静态文件 51,855,327 B，预缓存 11 项 641.08 KiB。npm test 16/16，.venv/bin/python -m pytest tests -q 10/10。
+- 设置 LEGACY_DIST 和 PERSONAL_DIST 分别指向 0.4 和 0.6 原始静态构建。npm run e2e -- --project chromium --project webkit --workers 2 合计 52/52，另在同一构建运行 tests/field-list.spec.ts --project chromium --project webkit --workers 1 通过 2/2。合计 54/54。首轮 access 测试两引擎失败及修正记录见验收表。修正后单独与完整套件中的 access 均通过，三处 axe 扫描无选定规则违规。没有托管 CI、Firefox 或真机结论。
+- 双并发且部分与补测重叠。40 次精确查询 P95 Chromium 68.8 ms、WebKit 421 ms，WebKit 超过目标。1,000 行不同精确名 Worker 542 / 1,036 ms，含并行单查及界面 1,245 / 1,834 ms。独立冷启动数据仍以 0.11 为准。
+
 # BirdLate 0.11 · 风险样例与 WebKit 隔离测量
 
 2026-12-31 UTC，基线 #8 c5e9a05。见 [风险证据、复现与原始性能记录](AUDIT11.md)。原有两套名录、包与范围映射不变。三名法和杂交提示仅用于人工核对。
