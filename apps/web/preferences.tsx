@@ -3,15 +3,8 @@ import { create } from "zustand";
 import Dexie from "dexie";
 import { langs, labels, type Lang } from "../../packages/core";
 import s from "./ui.module.css";
+import type { Options } from "../../packages/core/personal";
 type Preset = { name: string; out: Lang[] };
-type Options = {
-  out: Lang[];
-  input: Lang[];
-  strict: boolean;
-  ioc: boolean;
-  tab: boolean;
-  custom: Preset[];
-};
 const builtins: Preset[] = [
   { name: "中日", out: ["zh", "ja"] },
   { name: "中日英", out: ["zh", "ja", "en"] },
@@ -25,9 +18,9 @@ const defaults: Options = {
   tab: false,
   custom: [],
 };
-const user = new Dexie("BirdLate-user");
+export const user = new Dexie("BirdLate-user");
 user.version(1).stores({ prefs: "" });
-const db = user.table("prefs");
+export const db = user.table("prefs");
 export const usePrefs = create(() => ({ options: defaults, temporary: false }));
 const valid = (v: unknown): v is Lang[] =>
   Array.isArray(v) &&
@@ -36,6 +29,16 @@ const valid = (v: unknown): v is Lang[] =>
   v.every((x) => langs.includes(x));
 function temporary() {
   usePrefs.setState({ temporary: true });
+}
+export function normalized(v: Options): Options {
+  const fix = (a: Lang[]) => a.map((l) => (String(l) === "zh-CN" ? "zh" : l));
+  return {
+    ...defaults,
+    ...v,
+    input: fix(v.input),
+    out: fix(v.out),
+    custom: v.custom.map((p: Preset) => ({ ...p, out: fix(p.out) })),
+  };
 }
 export async function restore() {
   try {
@@ -59,7 +62,7 @@ export async function restore() {
       Array.isArray(v.custom) &&
       v.custom.every((x: Preset) => typeof x.name === "string" && valid(x.out))
     )
-      usePrefs.setState({ options: { ...defaults, ...v } });
+      usePrefs.setState({ options: normalized(v) });
     else if (valid(legacy))
       usePrefs.setState({ options: { ...defaults, out: legacy } });
   } catch {
@@ -145,7 +148,9 @@ export function Combinations() {
           onChange={(e) => set(e.target.value)}
         />
         <button
-          disabled={!name || duplicate}
+          disabled={
+            !name || duplicate || (edit === null && custom.length >= 1000)
+          }
           onClick={() => {
             save({
               custom:

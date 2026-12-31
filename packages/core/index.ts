@@ -62,43 +62,86 @@ export function official(b: Bird, strict: boolean): Bird {
   return { id: b.id, family: b.family, en: b.en, la: b.la };
 }
 
+import ledger from "./reviewed.json";
+export const concept = (b: Bird) =>
+  b.ioc ? "ioc15.2:" + b.ioc : "av2026:" + b.id;
 export type ScopeResult = {
-  scope: "narrower" | "broader" | "unknown";
+  scope: "equal" | "broader" | "narrower" | "unknown";
   from: string;
-  targets: { id: string; la: string }[];
+  targets: { id: string; la: string; bird: Bird }[];
   evidence: string | null;
-  equivalent: false;
+  url?: string;
+  complete: boolean;
+  equivalent: boolean;
 };
-// Explicit versioned edges only. These targets are references, never translation rows.
 export function compare(b: Bird): ScopeResult {
-  const from = b.ioc ? "ioc15.2:" + b.ioc : "av2026:" + b.id;
-  const pair = [
-    { id: "ioc15.2:Apus_affinis", la: "Apus affinis" },
-    { id: "ioc15.2:Apus_nipalensis", la: "Apus nipalensis" },
-  ];
-  const merged = { id: "av2026:6004", la: "Apus affinis" };
-  const evidence = "AviList v2026 · Decision summaries #8 · 2026-051 · lump";
-  if (from === merged.id)
+  const from = concept(b);
+  const group = ledger.groups.find((g) =>
+    (b.ioc ? g.ioc : g.av).some((r) => concept(r) === from && r.la === b.la),
+  );
+  if (!group)
     return {
       from,
-      scope: "broader",
-      targets: pair,
-      evidence,
+      scope: "unknown",
+      targets: [],
+      evidence: null,
+      complete: false,
       equivalent: false,
     };
-  if (pair.some((t) => t.id === from))
-    return {
-      from,
-      scope: "narrower",
-      targets: [merged],
-      evidence,
-      equivalent: false,
-    };
+  const dest: Bird[] = b.ioc ? group.av : group.ioc;
+  const equivalent =
+    group.equal &&
+    group.complete &&
+    group.av.length === 1 &&
+    group.ioc.length === 1;
   return {
     from,
-    scope: "unknown",
-    targets: [],
-    evidence: null,
-    equivalent: false,
+    scope: equivalent
+      ? "equal"
+      : group.equal
+        ? "unknown"
+        : dest.length > 1
+          ? "broader"
+          : "narrower",
+    targets: dest.map((r) => ({
+      id: concept(r),
+      la: r.la,
+      bird: r.zhNames ? { ...r, zh: r.zhNames.join(" ／ ") } : r,
+    })),
+    evidence: group.evidence,
+    url: group.url,
+    complete: group.complete,
+    equivalent,
   };
+}
+export function output(
+  source: Bird,
+  cross: boolean,
+  strict: boolean,
+  region: string,
+  fallback: boolean,
+) {
+  const edge = compare(source);
+  const primary = cross
+    ? edge.equivalent
+      ? edge.targets[0].bird
+      : undefined
+    : official(source, strict);
+  const text: Partial<Record<Lang, string>> = {};
+  const origins: Partial<Record<Lang, Bird>> = {};
+  const backup =
+    !strict && fallback && primary && !primary.ioc && edge.equivalent
+      ? cross
+        ? source
+        : edge.targets[0].bird
+      : undefined;
+  for (const l of langs) {
+    if (l === "zh" && region) continue;
+    const row = primary?.[l] ? primary : backup;
+    if (row?.[l]) {
+      text[l] = row[l];
+      origins[l] = row;
+    }
+  }
+  return { primary, text, origins, edge };
 }

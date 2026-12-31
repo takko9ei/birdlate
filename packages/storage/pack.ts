@@ -1,5 +1,6 @@
 import Dexie, { type Table } from "dexie";
 import type { Bird } from "../core";
+import { installed, approved, obtain, type Transfer } from "./portable";
 import current from "../../apps/web/meta.json";
 import legacy from "./legacy.json";
 
@@ -64,6 +65,9 @@ function index(c: Chunk, bytes: ArrayBuffer) {
 export class Reader {
   private cache = new Map<string, Promise<Map<string | number, Row>>>();
   constructor(readonly gen: Generation) {}
+  private get manifest() {
+    return installed(this.gen);
+  }
   private async load(c: Chunk) {
     const bytes = await store.blocks.get(storageKey(this.gen, c));
     if (!bytes) throw Error("分块丢失");
@@ -71,7 +75,7 @@ export class Reader {
     return index(c, bytes);
   }
   private async get(k: string | number, ioc: boolean) {
-    const c = current.chunks.find(
+    const c = this.manifest.chunks.find(
       (c) =>
         c.ioc === ioc &&
         typeof c.first === typeof k &&
@@ -113,18 +117,17 @@ export class Reader {
       if (full) await verifyLegacy();
       return;
     }
-    if (this.gen.version !== current.version || this.gen.sha !== current.sha)
-      throw Error("版本不兼容");
+
     const keys = await store.blocks
       .where(":id")
       .startsWith(this.gen.id + "/")
       .primaryKeys();
     if (
-      keys.length !== current.chunks.length ||
-      current.chunks.some((c) => !keys.includes(storageKey(this.gen, c)))
+      keys.length !== this.manifest.chunks.length ||
+      this.manifest.chunks.some((c) => !keys.includes(storageKey(this.gen, c)))
     )
       throw Error("分块不完整");
-    if (full) for (const c of current.chunks) await this.load(c);
+    if (full) for (const c of this.manifest.chunks) await this.load(c);
   }
 }
 // 0.4 used one object per row. Restore the builder's original ordering only on explicit verification.
@@ -153,26 +156,33 @@ export async function commit(before: Slots, after: Slots) {
 export async function stage(
   ctrl: AbortController,
   probe: (db: Reader) => Promise<void>,
+  request?: Transfer,
 ) {
+  const currentPack = request ? approved(request.header).package : current;
+  const parts = request ? await obtain(request, ctrl.signal) : undefined;
+  if (parts) postMessage({ phase: "正在写入并校验", loaded: 0 });
+
   const g = {
     id: crypto.randomUUID(),
-    version: current.version,
-    sha: current.sha,
+    version: currentPack.version,
+    sha: currentPack.sha,
     installed: Date.now(),
   };
   let loaded = 0;
-  const pending = [...current.chunks];
+  const pending = [...currentPack.chunks];
   const signal = ctrl.signal;
   async function download() {
     while (pending.length) {
       signal.throwIfAborted();
       const c = pending.shift()!;
-      const response = await fetch("/data/" + c.path, {
-        cache: "no-store",
-        redirect: "error",
-        signal,
-      });
-      if (!response.ok) throw Error("下载失败");
+      const response = parts
+        ? parts.get(c.sha)!
+        : await fetch("/data/" + c.path, {
+            cache: "no-store",
+            redirect: "error",
+            signal,
+          });
+      if (response instanceof Response && !response.ok) throw Error("下载失败");
       const bytes = await response.arrayBuffer();
       await validate(bytes, c);
       await store.blocks.put(bytes, storageKey(g, c));

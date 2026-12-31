@@ -1,3 +1,77 @@
+# BirdLate 0.12 · 现场查名与可访问性
+
+2026-12-31 UTC。详见 [F01–10、T01–14 验收及截图](ACCEPTANCE12.md)。集成 #9 7bf7bd7 与 main 6b05c5d，两者均保留在历史中。数据口径不变。使用同一生产预览入口，未发布。
+
+- npm run build 成功，静态文件 51,855,327 B，预缓存 11 项 641.08 KiB。npm test 16/16，.venv/bin/python -m pytest tests -q 10/10。
+- 设置 LEGACY_DIST 和 PERSONAL_DIST 分别指向 0.4 和 0.6 原始静态构建。npm run e2e -- --project chromium --project webkit --workers 2 合计 52/52，另在同一构建运行 tests/field-list.spec.ts --project chromium --project webkit --workers 1 通过 2/2。合计 54/54。首轮 access 测试两引擎失败及修正记录见验收表。修正后单独与完整套件中的 access 均通过，三处 axe 扫描无选定规则违规。没有托管 CI、Firefox 或真机结论。
+- 双并发且部分与补测重叠。40 次精确查询 P95 Chromium 68.8 ms、WebKit 421 ms，WebKit 超过目标。1,000 行不同精确名 Worker 542 / 1,036 ms，含并行单查及界面 1,245 / 1,834 ms。独立冷启动数据仍以 0.11 为准。
+
+# BirdLate 0.11 · 风险样例与 WebKit 隔离测量
+
+2026-12-31 UTC，基线 #8 c5e9a05。见 [风险证据、复现与原始性能记录](AUDIT11.md)。原有两套名录、包与范围映射不变。三名法和杂交提示仅用于人工核对。
+
+- npm run build 通过，静态构建 51,848,807 B，Workbox 11 项 634.71 KiB。npm test 16/16，.venv/bin/python -m pytest tests -q 10/10。cfr.py 与 risk.py 对锁定 XML 原件重放 --check 均通过。
+- 按 README 指定 0.4 与 0.6 静态构建，npm run e2e -- --project chromium --project webkit --workers 2 共 50/50，包含风险台账、真实离线升级、回退、双标签、丢包与用户记录。并发套件内 Chromium / WebKit 40 次精确查询 P95 为 191.9 / 157 ms，1,000 行 Worker 检索 469 / 1,574 ms，含并发单查及界面为 702 / 2,100 ms。部分时间与单元测试重叠。
+- WebKit 隔离负载 1,000 次输入至结果帧 P95 为 47 ms。完整进程冷启动至确认离线就绪 P95 为 2,332 ms，超目标。未采用无明显收益的并行自检。尚缺 Firefox、真机、内存峰值、CI 及独立专家复核。后续优先进一步分解进程启动与存储自检，补充独立地区缺名与拆并事件。
+
+# BirdLate 0.10 · 离线恢复与独立名称核验
+
+基于 #7 03803c6。见 [外部证据、差异与复现步骤](AUDIT10.md)。2026-12-30 至 31 UTC，云端 Linux 双 CPU 配额。npm run build 通过，静态文件 51,848,308 B，Workbox 11 项 634.22 KiB。dual-2 与 dual-3 数据不变。应用壳不负责写入包或个人记录。
+
+- npm test 15 项、.venv/bin/python -m pytest tests -q 10 项通过。锁定原始 XML 后 python tools/data/cfr.py /tmp --check 通过。
+- 按 README 设置 0.4 的 LEGACY_DIST 和 0.6 的 PERSONAL_DIST。生产预览 npm run e2e -- --project chromium --project webkit --workers 2 跑已有套件及壳回归 44/44。新增 tests/cfr.spec.ts 另以同构建两引擎单 worker 跑 4/4。总计 48/48，含断网重开、缺缓存、消息丢失、重试、跨标签、安装中断、坏包回退、升级及收藏。部分套件同时运行。未验证 Firefox、真机或 CI。
+- 40 次混合精确查询 P95，Chromium 76.6 ms、WebKit 546 ms。1,000 行检索 561 / 2,105 ms，含并发单查及界面 853 / 3,065 ms。WebKit 超目标，不能推断手机性能。下一步在隔离负载复测，优先补有独立证据的真实风险案例。
+- 最终 npm run e2e -- tests/global.spec.ts -g "corrupt block" --project webkit --workers 2 --repeat-each 6 全部通过，含恢复后断网刷新。未增加原 60 秒断言上限。中间版本 1/6 超时，原因与证据边界见 AUDIT10.md。
+
+# BirdLate 0.9 · 范围证据
+
+基于 #6 d54237f。单条高级核对操作见 README，五组关系、来源和独立样例见 SCOPE.md。复核时运行 .venv/bin/python tools/data/review.py /tmp，原件字段与外部页面核对通过。提交只含核准提取物、事实与定位信息。独立核验按四条英文名与学名、一个外部拆分断言计 5 条，风险 1 条，不计合成、同源或派生的相关断言。离正式目标还差 495 条，其中至少再补 99 条风险场景。
+
+- npm run build、npm test 15 项、.venv/bin/python -m pytest tests -q 10 项通过。静态文件 51,847,005 B，Workbox 11 项 632.99 KiB。dual-2/3 两包不变，跨表审校与应用壳版本绑定。原始数据许可沿用 SOURCES.md。
+- 使用 0.4 和 0.6 真实 dist，按 README 设置 LEGACY_DIST、PERSONAL_DIST，执行 npm run e2e -- --project chromium --project webkit --workers 2。两引擎的 40 次查询抽样 P95 分别为 108.6 和 215 ms，未达到 100 ms 目标。千行 Worker 单次分别 631 和 324 ms。均为共享 Linux 云环境。
+- 完整回归进行中另补候选原记录折叠详情和候选地区换行。在隔离目录从提交 1a6bd39 干净导出，复用同版本依赖、npm run build，以 4199 端口运行最终生产产物。tests/scope.spec.ts 与 tests/ioc.spec.ts 两引擎共 6/6 通过，包括手动展开 House Swift、严格留空、候选和地区限制。docs/scope-390.png 来自 WebKit，scope-1280.png 来自 Chromium。其余截图来自同期回归。
+- WebKit 并发运行 tests/global.spec.ts 的坏块重开用例，数据恢复后离线就绪断言 60 秒超时。最终构建单独重跑 1/1 通过，未定位偶发原因。Firefox 在 browserContext.newPage 阶段崩溃，首例未进入应用，余 20 例停止。独立空白页与软件渲染复现，日志显示子进程 signal 11。未验证 Firefox、真实设备、外部专家复核或 GitHub Actions，不启用可能收费的自动触发。
+- 首轮 Chromium 与 WebKit 合计 41/42，唯一失败为上述 WebKit 恢复超时。未将单项重跑记作整套通过。
+
+# BirdLate 0.8 · 可携带数据包与更新
+
+基于 #5 的 42178ad。生产构建 npm run build 成功，Rollup 提示移除 Zod 部分注释。完整静态目录 51,838,800 B，含供手动导入的两份文件。首装只加载原 45 块，应用预缓存 11 项 624.97 KiB。未增加科学数据或改变原授权。详见 PACKS.md、SOURCES.md 及 import-390.png、import-1280.png。
+
+- dual-2.birdlate 17,060,581 B，SHA-256 0b64ec8d527c3755d0f4194c03ce6ffad243fb17c2b5a5fefdc1602556be076f
+- dual-3.birdlate 17,060,272 B，SHA-256 7bac2ad638026d59bec87628df0bedfaf3411040a30ca74c72ce0b9fa216ab4c
+- .venv/bin/python -m pytest tests -q 7 通过。两次打包字节相同，逐块核对摘要、清单和新旧全部记录。npm test 12 通过。
+- LEGACY_DIST、PERSONAL_DIST 使用真实 0.4 和 0.6 恢复包的 dist，设置方法见 README。Linux 云环境使用 Chromium 与 Playwright WebKit。执行 npm run e2e -- tests/portable.spec.ts tests/pack.spec.ts tests/batch.spec.ts tests/personal.spec.ts tests/upgrade.spec.ts tests/flow.spec.ts --project chromium --project webkit --workers 2。
+- T09 覆盖坏包头、不兼容清单、末块损坏、预览空间不足、断网、双标签写入、旧包回退和取消。T10 用隔离上下文模拟拒绝持久化、移除鸟名 IndexedDB，保留离线应用与原收藏，从本地包恢复后按原文查询。JSON 备份恢复另测。T13 覆盖默认关闭、显式开启、关闭后重开和单条检索网络记录。仅测试本地同源静态清单，不包含公网服务。未模拟真实设备磁盘耗尽。
+- 1,000 个不同 IOC 学名用 0.8 客户端和默认 dual-2 包并发单查，单次 Chromium Worker 797 ms、含操作 1,224 ms，WebKit 1,333 / 1,849 ms。另设 BATCH_PORTABLE=1 跑 tests/batch.spec.ts --workers 1，离线导入 dual-3 后双引擎 2/2 通过。Chromium Worker 617 ms、含操作 943 ms，WebKit 363 / 1,224 ms。运行负载不同，不据此判断两版性能优劣。离线重开 Chromium 1,395 / 1,514 ms，WebKit 2,129 / 5,151 ms。共享机器并发负载下的单次观测不代表设备 P95，尚未达到可声明性能验收的条件。
+- 此版清单可独立发布已核准的两个数据版本，不支持未经内置目录核准的未来版本。保留旧壳缓存。未跑 Firefox、真机或全部科学测试。仅检查手动 CI 的 YAML 和本地命令，未在 GitHub 执行或发布。
+
+- 首轮组合 25/26。Chromium 鸟名库移除用例因提示文字和按钮同时包含“联网重试”而定位失败。限定 button 后独立重跑 tests/portable.spec.ts -g "evicted pack" 两个引擎 2/2 通过。升级场景标题沿用 0.7，实际指向本轮 0.8 dist。
+
+# BirdLate 0.7 · 应用接管与批量查名
+
+基于 f595a8e，未改数据和许可。npm run build 通过，Zod 注释有 Rollup 警告。静态文件共 17,663,296 B，11 项预缓存 580.51 KiB。npm test 12 通过，.venv/bin/python -m pytest tests -q 6 通过。
+
+复现旧问题时，在 0.4 安装 0.6 后去掉上轮固定等待，Chromium 4 次有 3 次仍加载 index-CxgNqTl_.js，页面和脚本来自旧 SW，active 为 activated，waiting 为 installed。成功一次加载 index-DeZHy7JL.js，waiting 不存在。新控制器等待旧客户端退出时，快速新导航可能继续占用旧控制器。修复协议见 PACKS.md。
+
+使用真实 0.4 与 0.6 恢复包 dist。修复壳后、加入批量前，Chromium 保留另一旧标签，控制器更换即重开 3/3，安装完成即关闭重开 3/3，均验证旧输入、切包、待复核及离线回退。最终构建使用 README 中的路径变量，生产入口测试如下。
+
+- npm run e2e -- tests/upgrade.spec.ts --project chromium --project webkit --workers 2 通过 4/4。包括 0.6 收藏、切换应用后断网关闭重开、原记录重查。
+- EARLY_CLOSE=1 npm run e2e -- tests/upgrade.spec.ts -g '0.4 real' --project chromium --project webkit --workers 1 早关路径 2/2。两个时序均无固定等待。
+- npm run e2e -- tests/batch.spec.ts tests/personal.spec.ts --project chromium --project webkit --workers 2 通过 6/6。断网校正、手选、撤销、重复和空行、异常筛选、单条并行、个人备份恢复。截图见 batch-1280.png 和 batch-390.png。
+
+云端 Linux 并发测试，各取 IOC 十个物种块的前 100 个不同学名，同页已查六行，断网单次。Chromium 1280 Worker 1191 ms，含同时操作单查到观察首屏 1934 ms。WebKit 390 分别为 289 和 517 ms。Chromium 逐行核对全部 TSV 学名、顺序和六行夹具，WebKit 未核剪贴板。以上是单次观测，未测 P95、峰值内存、真机、Firefox、全量回归、旧缓存回收和所有异常中断时序。批量限单名录精确检索，未做跨版拆分和 CSV。
+
+# BirdLate 0.6 · 个人记录
+
+基于 da702ab，沿用 dual-2 和原授权，未新增数据。生产静态文件合计 17,655,005 B，预缓存 11 项 573.18 KiB。README 说明合并规则。docs/personal-390.png、personal-1280.png 及首页截图来自云端 Chromium。
+
+- npm run build 完成，Rollup 移除 Zod 注释时有警告。npm test 10 通过，.venv/bin/python -m pytest tests -q 6 通过。
+- 在 README 的 Playwright 环境中用 0.4 真实 dist 设置 LEGACY_DIST，运行 npm run e2e -- tests/personal.spec.ts tests/upgrade.spec.ts tests/flow.spec.ts --project chromium --project webkit --workers 2。390 和 1280 离线刷新、JSON 下载、拒绝损坏和未知版本、合并去重、删除后覆盖恢复、原输入重查以及原野外查名通过。开关由数据库异步回显，首轮立即断言偶发失败，已改为点击后等待实际选中状态再核对导出字段。野外用例关闭再新开离线页面，各一次重开到就绪 Chromium 1599 / 1762 ms，WebKit 1216 / 1620 ms。并发云端采样，不代表设备 P95。
+- 升级场景从 0.4 首次安装进入 0.6，先在 dual-1 收藏，再升级 dual-2 验证待复核及无重查入口，离线回退 dual-1 后验证快照。两包分类内容相同，不涉及真实拆并。
+- 未跑全套端到端、Firefox、真机或 CI。未覆盖用户库并发压力、完全缺包、超大备份和独立科学复核。暂无批量、逐条跨版迁移。
+
+- 原并发套件 9/10。Chromium 切换应用壳后等收藏按钮超时，单跑又遇到页脚不存在。关闭旧客户端后给等待中的 Service Worker 留出 1.5 秒，并明确等待按钮可用，单独跑 tests/upgrade.spec.ts --workers 1 双引擎 2/2。即时重开仍有风险，尚未定位根因。
+
 # BirdLate 0.5 · 2026-12-30
 
 基于 0.4 的 1ca3e07，私有依赖分支 feat/offline-pack。完整静态产物 17,556,215 B，数据 17,051,142 B 共 45 块，dual-2 与 dual-1 的两套名录和版内原始 ID 相同，见 SOURCES.md。协议见 PACKS.md。截图来自 Chromium 视口，不是实机。

@@ -1,3 +1,4 @@
+import { approved, type Transfer } from "./portable";
 import meta from "../../apps/web/meta.json";
 import {
   Reader,
@@ -93,7 +94,66 @@ function engine(db: Reader) {
     }
     return result;
   }
-  return { gen: db.gen, query };
+  async function batch(
+    lines: string[],
+    input: Lang[],
+    ioc: boolean,
+    progress: (n: number) => void,
+  ) {
+    const keys = lines.map(key);
+    const tokens = [
+      ...new Set(
+        keys
+          .filter(Boolean)
+          .map((q) => "=" + Array.from(q).slice(0, 2).join("")),
+      ),
+    ];
+    if (ioc)
+      tokens.sort((a, b) =>
+        bucket(a) < bucket(b) ? -1 : bucket(a) > bucket(b) ? 1 : 0,
+      );
+    const exact = new Map<string, number[]>();
+    const wanted = new Set(keys);
+    async function tick(n: number) {
+      progress(n);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+    // Keep only requested keys. Read index blocks and concept blocks in storage order.
+    for (let i = 0; i < tokens.length; i += 64) {
+      await tick(Math.floor((45 * i) / tokens.length));
+      await Promise.all(
+        tokens.slice(i, i + 64).map(async (token) => {
+          const words = (await read(token, ioc))?.words;
+          if (words)
+            for (const [word, ids] of Object.entries(words))
+              if (wanted.has(word)) exact.set(word, ids);
+        }),
+      );
+    }
+    const ids = [...new Set([...exact.values()].flat())].sort((a, b) => a - b);
+    const records = new Map<number, Bird>();
+    for (let i = 0; i < ids.length; i += 128) {
+      await tick(45 + Math.floor((45 * i) / ids.length));
+      for (const bird of await db.birds(ids.slice(i, i + 128))) {
+        if (!bird) throw Error();
+        records.set(bird.id, bird);
+      }
+    }
+    const results: Hits[] = [];
+    for (let i = 0; i < keys.length; i++) {
+      if (i % 128 === 0) await tick(90 + Math.floor((10 * i) / keys.length));
+      const q = keys[i];
+      results.push(
+        match(
+          [...new Set(exact.get(q))].map((id) => records.get(id)!),
+          q,
+          input,
+        ).filter((h) => h.exact || h.conflict),
+      );
+    }
+    return results;
+  }
+  return { gen: db.gen, query, batch };
 }
 async function probe(reader: Reader) {
   const { query } = engine(reader);
@@ -126,7 +186,7 @@ let controller: AbortController | undefined;
 let release: (() => void) | undefined;
 const channel =
   typeof BroadcastChannel === "function"
-    ? new BroadcastChannel("BirdLate-pack-v4")
+    ? new BroadcastChannel("BirdLate-pack-v4-catalog")
     : undefined;
 channel?.addEventListener("message", () => {
   if (active && !controller) void manage("boot");
@@ -156,7 +216,7 @@ async function publish(
   postMessage({ ready: true, state, note });
   if (changed) channel?.postMessage(reader.gen.id);
 }
-async function manage(action: string) {
+async function manage(action: string, request?: Transfer) {
   if (controller) return;
   const ctrl = (controller = new AbortController());
   postMessage({
@@ -174,6 +234,18 @@ async function manage(action: string) {
       const before = await slots();
       ctrl.signal.throwIfAborted();
       const { active: current, previous } = before;
+      if (request && current?.id !== request.expected) {
+        if (current)
+          return publish(
+            before,
+            await open(current),
+            previous,
+            "其他页面已切换，请重新预览",
+          );
+        active = undefined;
+        throw Error("本地数据已移除，请重新预览");
+      }
+
       if (requested && current && requested !== current.id) {
         return publish(
           before,
@@ -224,14 +296,23 @@ async function manage(action: string) {
         } catch {}
       }
       if (action === "verify") throw Error("没有可用的本地包");
+      if (action === "boot" && navigator.onLine === false)
+        throw Error("本机缺少数据包，请联网重试或从页底导入本地包");
       await collect(before);
       const estimate = await navigator.storage
         ?.estimate?.()
         .catch(() => undefined);
-      if (estimate?.quota && estimate.quota - (estimate.usage ?? 0) < meta.size)
+      if (
+        estimate?.quota !== undefined &&
+        estimate.quota - (estimate.usage ?? 0) <
+          (request ? approved(request.header).bytes : meta.size)
+      )
         throw Error("空间不足，请预留至少 17.1 MB");
-      postMessage({ phase: "正在下载", loaded: 0 });
-      const staged = await stage(ctrl, probe);
+      postMessage({
+        phase: request?.file ? "读取本地包" : "正在下载",
+        loaded: 0,
+      });
+      const staged = await stage(ctrl, probe, request);
       await publish(
         before,
         staged,
@@ -253,14 +334,35 @@ async function manage(action: string) {
     controller = undefined;
   }
 }
+let job = 0;
 self.onmessage = async ({ data }) => {
   const { id, raw, input, cursor, ioc, action } = data;
+  if (data.batch) {
+    const batch = data.batch;
+    job = batch;
+    if (!data.lines) return;
+    const pinned = active;
+    const start = performance.now();
+    try {
+      if (!pinned || pinned.gen.id !== data.gen) throw Error();
+      function progress(percent: number) {
+        if (job !== batch || active !== pinned) throw Error();
+        postMessage({ batch, percent });
+      }
+      const rows = await pinned.batch(data.lines, input, ioc, progress);
+      progress(100);
+      postMessage({ batch, rows, ms: Math.round(performance.now() - start) });
+    } catch {
+      if (job === batch) postMessage({ batch, failed: true });
+    }
+    return;
+  }
   if (action === "cancel") {
     controller?.abort();
     return;
   }
   if (!id) {
-    await manage(action ?? "boot");
+    await manage(action ?? "boot", data.transfer);
     return;
   }
   const pinned = active;

@@ -1,0 +1,262 @@
+{
+  "groups": [
+    {
+      "av": [
+        {
+          "id": 6004,
+          "family": "Apodidae",
+          "la": "Apus affinis",
+          "en": "Little Swift"
+        }
+      ],
+      "ioc": [
+        {
+          "id": 102337,
+          "ioc": "Apus_affinis",
+          "la": "Apus affinis",
+          "family": "Apodidae",
+          "en": "Little Swift",
+          "zhNames": [
+            "小雨燕",
+            "歐洲小雨燕"
+          ],
+          "ja": "ニシヒメアマツバメ"
+        },
+        {
+          "id": 102344,
+          "ioc": "Apus_nipalensis",
+          "la": "Apus nipalensis",
+          "family": "Apodidae",
+          "en": "House Swift",
+          "zhNames": [
+            "小白腰雨燕",
+            "小雨燕 〔小白腰雨燕，家雨燕〕"
+          ],
+          "ja": "ヒメアマツバメ"
+        }
+      ],
+      "evidence": "AviList v2026 · Decision summaries #8 · 2026-051 + IOC 15.2 NameUsage.tsv",
+      "url": "https://doi.org/10.2173/avilist.v2026",
+      "equal": false,
+      "complete": true
+    },
+    {
+      "av": [
+        {
+          "id": 6482,
+          "family": "Trochilidae",
+          "la": "Ocreatus underwoodii",
+          "en": "Booted Racket-tail"
+        }
+      ],
+      "ioc": [
+        {
+          "id": 102821,
+          "ioc": "Ocreatus_underwoodii",
+          "la": "Ocreatus underwoodii",
+          "family": "Trochilidae",
+          "en": "White-booted Racket-tail",
+          "zhNames": [
+            "盘尾蜂鸟",
+            "長靴拍尾蜂鳥"
+          ],
+          "ja": "ラケットハチドリ"
+        },
+        {
+          "id": 102827,
+          "ioc": "Ocreatus_peruanus",
+          "la": "Ocreatus peruanus",
+          "family": "Trochilidae",
+          "en": "Peruvian Racket-tail",
+          "zhNames": [
+            "秘鲁盘尾蜂鸟"
+          ]
+        },
+        {
+          "id": 102828,
+          "ioc": "Ocreatus_addae",
+          "la": "Ocreatus addae",
+          "family": "Trochilidae",
+          "en": "Rufous-booted Racket-tail",
+          "zhNames": [
+            "棕靴盘尾蜂鸟"
+          ]
+        }
+      ],
+      "evidence": "AviList v2026 · Decision summaries #9 · 2026-020, 2025-0293 + IOC 15.2 NameUsage.tsv",
+      "url": "https://doi.org/10.2173/avilist.v2026",
+      "equal": false,
+      "complete": true
+    },
+    {
+      "av": [
+        {
+          "id": 4133,
+          "family": "Scolopacidae",
+          "la": "Tringa semipalmata",
+          "en": "Saltmarsh Willet"
+        },
+        {
+          "id": 4134,
+          "family": "Scolopacidae",
+          "la": "Tringa inornata",
+          "en": "Prairie Willet"
+        }
+      ],
+      "ioc": [
+        {
+          "id": 105911,
+          "ioc": "Tringa_semipalmata",
+          "la": "Tringa semipalmata",
+          "family": "Scolopacidae",
+          "en": "Willet",
+          "zhNames": [
+            "斑翅鹬",
+            "半蹼白翅鷸"
+          ],
+          "ja": "ハジロオオシギ"
+        }
+      ],
+      "evidence": "AviList v2026 · Decision summaries #7 · 2026-067 + IOC 15.2 NameUsage.tsv",
+      "url": "https://doi.org/10.2173/avilist.v2026",
+      "equal": false,
+      "complete": true
+    },
+    {
+      "av": [
+        {
+          "id": 27919,
+          "family": "Muscicapidae",
+          "la": "Phoenicurus fuliginosus",
+          "en": "Plumbeous Water Redstart"
+        }
+      ],
+      "ioc": [
+        {
+          "id": 127934,
+          "ioc": "Phoenicurus_fuliginosus",
+          "la": "Phoenicurus fuliginosus",
+          "family": "Muscicapidae",
+          "en": "Plumbeous Water Redstart",
+          "zhNames": [
+            "红尾水鸲",
+            "鉛色水鶇〔紅尾水鴝〕"
+          ],
+          "ja": "カワビタキ"
+        }
+      ],
+      "evidence": "Avibase 1850B440 v1 · AVILIST2026 / IOC15_02",
+      "url": "https://avibase.bsc-eoc.org/species.jsp?avibaseid=1850B440B1436E49",
+      "equal": true,
+      "complete": true
+    },
+    {
+      "av": [
+        {
+          "id": 27897,
+          "family": "Muscicapidae",
+          "la": "Tarsiger cyanurus",
+          "en": "Red-flanked Bluetail"
+        }
+      ],
+      "ioc": [
+        {
+          "id": 127920,
+          "ioc": "Tarsiger_cyanurus",
+          "la": "Tarsiger cyanurus",
+          "family": "Muscicapidae",
+          "en": "Red-flanked Bluetail",
+          "zhNames": [
+            "红胁蓝尾鸲",
+            "藍尾鴝〔紅脇藍尾鴝，藍尾林鴝〕"
+          ],
+          "ja": "ルリビタキ"
+        }
+      ],
+      "evidence": "Avibase E54B8DEE v1 · AVILIST2026 / IOC15_02",
+      "url": "https://avibase.bsc-eoc.org/species.jsp?avibaseid=E54B8DEE06ACE380",
+      "equal": true,
+      "complete": true
+    }
+  ],
+  "wrens": [
+    {
+      "id": 125734,
+      "ioc": "Troglodytes_aedon",
+      "la": "Troglodytes aedon",
+      "family": "Troglodytidae",
+      "en": "Northern House Wren",
+      "zhNames": [
+        "莺鹪鹩",
+        "北方鶯鷦鷯"
+      ],
+      "ja": "イエミソサザイ"
+    },
+    {
+      "id": 125739,
+      "ioc": "Troglodytes_musculus",
+      "la": "Troglodytes musculus",
+      "family": "Troglodytidae",
+      "en": "Southern House Wren",
+      "zhNames": [
+        "南鹪鹩"
+      ]
+    },
+    {
+      "id": 125761,
+      "ioc": "Troglodytes_beani",
+      "la": "Troglodytes beani",
+      "family": "Troglodytidae",
+      "en": "Cozumel Wren",
+      "zhNames": [
+        "科岛鹪鹩"
+      ]
+    },
+    {
+      "id": 125762,
+      "ioc": "Troglodytes_martinicensis",
+      "la": "Troglodytes martinicensis",
+      "family": "Troglodytidae",
+      "en": "Kalinago Wren",
+      "zhNames": [
+        "安岛鹪鹩"
+      ]
+    },
+    {
+      "id": 125766,
+      "ioc": "Troglodytes_mesoleucus",
+      "la": "Troglodytes mesoleucus",
+      "family": "Troglodytidae",
+      "en": "St. Lucia Wren",
+      "zhNames": [
+        "圣卢西亚鹪鹩"
+      ]
+    },
+    {
+      "id": 125767,
+      "ioc": "Troglodytes_musicus",
+      "la": "Troglodytes musicus",
+      "family": "Troglodytidae",
+      "en": "St. Vincent Wren",
+      "zhNames": [
+        "圣文森特鹪鹩"
+      ]
+    },
+    {
+      "id": 125768,
+      "ioc": "Troglodytes_grenadensis",
+      "la": "Troglodytes grenadensis",
+      "family": "Troglodytidae",
+      "en": "Grenada Wren",
+      "zhNames": [
+        "格林那达鹪鹩"
+      ]
+    }
+  ],
+  "ranges": {
+    "Apus_affinis": "AF, OR (Africa, sw Asia and India)",
+    "Apus_nipalensis": "OR (also s Japan)",
+    "Chaetura_andrei": "SA (e Venezuela)",
+    "Chaetura_meridionalis": "SA (s Brazil to e Bolivia, Paraguay and n Argentina)"
+  }
+}

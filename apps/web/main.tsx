@@ -1,7 +1,13 @@
+import { rankHint } from "../../packages/core/batch";
+import { useShell } from "./shell";
+import { Updates } from "./updates";
+import { Batch } from "./batch";
+import { Notebook, usePersonal } from "./personal";
 import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { usePrefs, save, restore, Combinations } from "./preferences";
-import { official, compare } from "../../packages/core";
+import { Scope, Range, House, Evidence } from "./evidence";
+import { official, key, output } from "../../packages/core";
 import {
   labels,
   langs,
@@ -21,6 +27,11 @@ function App() {
     options: { out, input, strict, tab, ioc },
     temporary,
   } = usePrefs();
+  const [target, aim] = useState("same"),
+    [region, area] = useState(""),
+    [fallback, allow] = useState(false);
+  const cross = target !== "same" && (target === "ioc") !== ioc;
+  const special = cross || !!region || (fallback && !strict);
   const [state, setState] = useState<Slots>({}),
     [phase, setPhase] = useState("正在准备"),
     [status, setStatus] = useState(""),
@@ -36,7 +47,6 @@ function App() {
     [picked, pick] = useState<number>(),
     [zoom, setZoom] = useState<Lang>(),
     [ready, setReady] = useState(false),
-    [offline, setOffline] = useState(false),
     [error, fail] = useState(false),
     [notice, msg] = useState(""),
     [manual, setManual] = useState(""),
@@ -44,6 +54,7 @@ function App() {
   const seq = useRef(0),
     field = useRef<HTMLInputElement>(null),
     ime = useRef(false),
+    opener = useRef<HTMLButtonElement>(null),
     dialog = useRef<HTMLDialogElement>(null);
   function reset() {
     seq.current++;
@@ -58,17 +69,13 @@ function App() {
     reset();
     setRaw(s);
   }
-  function check() {
-    setOffline(false);
-    const sw = navigator.serviceWorker?.controller;
-    if (!sw) return;
-    const c = new MessageChannel();
-    c.port1.onmessage = (e) => {
-      if (sw === navigator.serviceWorker.controller) setOffline(e.data);
-      c.port1.close();
-    };
-    sw.postMessage({ asset: import.meta.url }, [c.port2]);
-  }
+  const {
+    offline,
+    updated,
+    check,
+    state: shell,
+    retry,
+  } = useShell(import.meta.url);
   useEffect(() => {
     void restore();
     if (!navigator.storage?.persist) setPersist("浏览器不支持");
@@ -78,6 +85,7 @@ function App() {
         .then((ok) => setPersist(ok ? "已获准" : "未获准，浏览器可能清理数据"))
         .catch(() => setPersist("申请失败"));
     worker.onmessage = ({ data: d }) => {
+      if (d.batch) return;
       if (d.id && seq.current !== d.id) return;
       if (d.phase) {
         fail(false);
@@ -109,6 +117,7 @@ function App() {
         setStatus(d.note);
         setProblem("");
         fail(false);
+        reset();
         setState(d.state);
         setReady(true);
         check();
@@ -124,22 +133,12 @@ function App() {
       setProblem("查询服务未启动，请刷新");
     };
     worker.postMessage({});
-    navigator.serviceWorker?.addEventListener("controllerchange", check);
-    navigator.serviceWorker?.ready.then((reg) => {
-      if (!navigator.serviceWorker.controller)
-        reg.active?.postMessage({ claim: true });
-      check();
-    });
-    window.addEventListener("pageshow", check);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) check();
-    });
     window.addEventListener("keydown", (e) => {
       if (
         !ime.current &&
         (e.ctrlKey || e.metaKey) &&
         e.key === "k" &&
-        !dialog.current?.open
+        !document.querySelector("dialog[open]")
       ) {
         e.preventDefault();
         field.current?.focus();
@@ -152,12 +151,37 @@ function App() {
   }, [raw, input, ready, composing, ioc, state]);
   const hit = hits.find((h) => h.b.id === picked) ?? unique(hits),
     b = hit ? official(hit.b, strict) : undefined;
+  const pack = ready ? state.active : undefined;
+  const personal = usePersonal(
+    hit && b && !composing && !special ? { ...hit, b } : undefined,
+    raw,
+    picked !== undefined,
+    pack,
+  );
   useEffect(() => {
     msg("");
     setManual("");
-  }, [strict, out, tab]);
-  const relation = b ? compare(b) : undefined;
-  const shown = out.filter((l) => b?.[l]);
+  }, [strict, out, tab, target, region, fallback]);
+  const resolved = hit
+    ? output(hit.b, cross, strict, region, fallback)
+    : undefined;
+  const relation = resolved?.edge;
+  const names = resolved?.text ?? {};
+  const shown = out.filter((l) => names[l]);
+  useEffect(() => {
+    const d = dialog.current;
+    if (zoom && names[zoom] && resolved?.primary) {
+      if (!d?.open) d?.showModal();
+    } else if (d?.open) d.close();
+  }, [zoom, names, resolved]);
+  function back() {
+    pick(undefined);
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLButtonElement>(`[data-candidate="${picked}"]`)
+        ?.focus(),
+    );
+  }
   async function copy(text: string) {
     setManual("");
     try {
@@ -173,12 +197,44 @@ function App() {
       setZoom(shown[(shown.indexOf(zoom) + n + shown.length) % shown.length]);
   }
   return (
-    <div className={styles.app}>
+    <div
+      className={styles.app}
+      onKeyDown={(e) => {
+        if (
+          e.key !== "Escape" ||
+          e.defaultPrevented ||
+          e.nativeEvent.isComposing ||
+          ime.current ||
+          document.querySelector("dialog[open]")
+        )
+          return;
+        const el = e.target as HTMLElement;
+        const detail = el.closest<HTMLDetailsElement>("details[open]");
+        if (detail && !el.matches("select")) {
+          e.preventDefault();
+          detail.open = false;
+          detail.querySelector("summary")?.focus();
+        } else if (picked && !detail) back();
+      }}
+    >
       <header>
         <strong>
           <img src="/192.png" width="36" alt="" />
           BirdLate
         </strong>
+        <Notebook
+          personal={personal}
+          pack={pack}
+          clear={(value = "") => {
+            aim("same");
+            area("");
+            allow(false);
+            field.current!.value = value;
+            reset();
+            setRaw(value);
+            if (value) field.current!.focus();
+          }}
+        />
         <select
           aria-label="查询名录"
           value={ioc ? "ioc" : "av"}
@@ -187,10 +243,17 @@ function App() {
             save({ ioc: e.target.value === "ioc" });
           }}
         >
-          <option value="av">AviList v2026 · 11,172 种</option>
-          <option value="ioc">IOC 15.2 · 中日英 · 11,250 种</option>
+          <option value="av">AviList v2026</option>
+          <option value="ioc">IOC 15.2 · 中日英</option>
         </select>
+        <Batch worker={worker} gen={pack?.id} />
       </header>
+      {updated && (
+        <p role="status">
+          新版应用已缓存，请完成当前操作后刷新。
+          <button onClick={() => location.reload()}>刷新应用</button>
+        </p>
+      )}
       <main>
         <section>
           <h1>鸟名互译</h1>
@@ -225,10 +288,15 @@ function App() {
                     change("");
                   }
                 }
-                if (e.key === "ArrowDown")
+                if (
+                  e.key === "ArrowDown" &&
+                  document.querySelector("[data-candidate]")
+                ) {
+                  e.preventDefault();
                   document
                     .querySelector<HTMLButtonElement>("[data-candidate]")
                     ?.focus();
+                }
               }}
             />
             <button
@@ -241,11 +309,11 @@ function App() {
               清空
             </button>
           </div>
-          <h3>显示名称</h3>
-          <div className={styles.flex}>
+          <div className={styles.languages} role="group" aria-label="显示名称">
             {langs.map((l) => (
               <button
                 key={l}
+                lang={l === "la" ? "zh" : l}
                 disabled={out.length === 1 && out.includes(l)}
                 aria-pressed={out.includes(l)}
                 onClick={() =>
@@ -260,61 +328,117 @@ function App() {
               </button>
             ))}
           </div>
-          <Combinations />
-          {temporary && <p>偏好仅本次有效，无法读写设置。</p>}
-          <details>
-            <summary>
-              搜索范围 ·{" "}
-              {input.length === 4
-                ? "自动"
-                : input.map((l) => labels[l]).join("、")}
-            </summary>
-            {langs.map((l) => (
-              <label key={l}>
+          <div className={styles.settings}>
+            <Combinations />
+            {temporary && <p>偏好仅本次有效，无法读写设置。</p>}
+            <details>
+              <summary>
+                搜索范围 ·{" "}
+                {input.length === 4
+                  ? "自动"
+                  : input.map((l) => labels[l]).join("、")}
+              </summary>
+              <p>
+                输入名录由页顶“查询名录”选择。下列三项仅用于本页单条核对，批量按输入名录查询。
+              </p>
+              <label>
+                目标名录
+                <select
+                  aria-label="目标名录"
+                  value={target}
+                  onChange={(e) => aim(e.target.value)}
+                >
+                  <option value="same">跟随输入</option>
+                  <option value="av">AviList v2026</option>
+                  <option value="ioc">IOC 15.2</option>
+                </select>
+              </label>
+              <label>
+                中文地区
+                <select
+                  aria-label="中文地区"
+                  value={region}
+                  onChange={(e) => area(e.target.value)}
+                >
+                  <option value="">未分地区</option>
+                  {["中国大陆", "香港", "台湾"].map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
                 <input
                   type="checkbox"
-                  disabled={input.length === 1 && input.includes(l)}
-                  checked={input.includes(l)}
-                  onChange={() => {
-                    reset();
-                    save({
-                      input: input.includes(l)
-                        ? input.filter((x) => x !== l)
-                        : [...input, l],
-                    });
-                  }}
+                  checked={fallback}
+                  disabled={strict}
+                  onChange={(e) => allow(e.target.checked)}
                 />
-                {labels[l]}
+                允许 IOC 等范围补缺（仅日常）
               </label>
-            ))}
-            <button
-              onClick={() => {
-                reset();
-                save({ input: [...langs] });
-              }}
-            >
-              搜索所有语言
-            </button>
-            <label>
-              <input
-                type="checkbox"
-                checked={strict}
-                onChange={() => save({ strict: !strict })}
-              />
-              严格模式 · 只输出当前名录有据名称
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={tab}
-                onChange={() => save({ tab: !tab })}
-              />
-              整组用制表符分隔
-            </label>
-          </details>
+              <h3>输入语言</h3>
+              {langs.map((l) => (
+                <label key={l}>
+                  <input
+                    type="checkbox"
+                    disabled={input.length === 1 && input.includes(l)}
+                    checked={input.includes(l)}
+                    onChange={() => {
+                      reset();
+                      save({
+                        input: input.includes(l)
+                          ? input.filter((x) => x !== l)
+                          : [...input, l],
+                      });
+                    }}
+                  />
+                  {labels[l]}
+                </label>
+              ))}
+              <button
+                onClick={() => {
+                  reset();
+                  save({ input: [...langs] });
+                }}
+              >
+                搜索所有语言
+              </button>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={strict}
+                  onChange={() => save({ strict: !strict })}
+                />
+                严格模式 · 只输出当前名录有据名称
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={tab}
+                  onChange={() => save({ tab: !tab })}
+                />
+                整组用制表符分隔
+              </label>
+            </details>
+          </div>
+          {special && (
+            <p>
+              单条核对 · {ioc ? "IOC 15.2" : "AviList v2026"} →{" "}
+              {(cross ? !ioc : ioc) ? "IOC 15.2" : "AviList v2026"} {region} ·
+              暂不写入收藏与历史{" "}
+              <button
+                onClick={() => {
+                  aim("same");
+                  area("");
+                  allow(false);
+                }}
+              >
+                返回普通查询
+              </button>
+            </p>
+          )}
           {strict && (
             <p>
-              {ioc
+              {(cross ? !ioc : ioc)
                 ? "严格模式 · IOC 原表"
                 : "严格模式 · 中日示例及旧名仅供搜索"}
             </p>
@@ -327,10 +451,12 @@ function App() {
               </h3>
               {hits.map(({ b, via }) => (
                 <button
-                  data-candidate
+                  data-candidate={b.id}
                   key={b.id}
                   onKeyDown={(e) => {
                     const el = e.currentTarget;
+                    if (["ArrowUp", "ArrowDown", "Escape"].includes(e.key))
+                      e.preventDefault();
                     if (e.key === "ArrowDown")
                       (el.nextElementSibling as HTMLElement)?.focus();
                     if (e.key === "ArrowUp")
@@ -340,11 +466,17 @@ function App() {
                       )?.focus();
                     if (e.key === "Escape") field.current?.focus();
                   }}
-                  onClick={() => pick(b.id)}
+                  onClick={() => {
+                    pick(b.id);
+                    requestAnimationFrame(() =>
+                      document.getElementById("result")?.focus(),
+                    );
+                  }}
                 >
-                  {b[via]}
+                  <span lang={via === "old" ? "en" : via}>{b[via]}</span>
                   <small>
-                    种 · {b.la} · {b.family}
+                    种 · <i lang="la">{b.la}</i> · {b.family}
+                    <Range bird={b} />
                   </small>
                 </button>
               ))}
@@ -367,10 +499,17 @@ function App() {
             </>
           )}
         </section>
-        <article aria-live="polite">
+        <article
+          id="result"
+          aria-label="查询结果"
+          tabIndex={-1}
+          aria-live="polite"
+        >
           {error ? (
             <>
-              <p role="alert">本地数据不可用 · {problem}</p>
+              <p role="alert">
+                本地数据不可用 · {problem}。可在页底“数据包”导入本地文件。
+              </p>
               <button disabled={!!phase} onClick={() => manage("install")}>
                 联网重试
               </button>
@@ -380,19 +519,26 @@ function App() {
             </>
           ) : !ready ? (
             <p>
-              {phase} · {Math.floor((loaded / meta.size) * 100)}%<br />
+              {phase} · {Math.min(100, Math.floor((loaded / meta.size) * 100))}%
+              <br />
               <progress value={loaded} max={meta.size} />{" "}
               {(loaded / 1e6).toFixed(1)} / {(meta.size / 1e6).toFixed(1)} MB{" "}
               <button onClick={() => manage("cancel")}>取消</button>
             </p>
           ) : !b || !hit ? (
             <>
+              {!hits.length && rankHint(raw, input) && (
+                <p>
+                  当前名录包只收录种级记录，已保留原文。请核对原始名录，不自动归入某个种。
+                </p>
+              )}
+              {input.includes("en") && key(raw) === "house wren" && <House />}
               <h2>
                 {!raw.trim()
                   ? "试查一个鸟名"
                   : hits.length
                     ? "等待选择"
-                    : "当前名称包暂无匹配"}
+                    : rankHint(raw, input) || "当前名称包暂无匹配"}
               </h2>
               <p>
                 {ioc ? (
@@ -444,121 +590,107 @@ function App() {
             </>
           ) : (
             <>
-              {picked && (
-                <button onClick={() => pick(undefined)}>返回候选</button>
-              )}
-              <small>
-                种 · {b.family} ·
-                {hit.via === "old"
-                  ? "英文旧名命中 · 规格 B，年代待核"
-                  : hit.exact
-                    ? "精确命中"
-                    : "已选候选"}
-              </small>
-              {relation && relation.scope !== "unknown" && (
-                <aside>
-                  <strong>
-                    {relation.scope === "broader"
-                      ? "此种在 IOC 分为两个种"
-                      : "在 AviList 归入较广范围"}
-                  </strong>
-                  <p>范围不同，不能等同互译。以下名称仅属当前名录。</p>
-                  {relation.targets.map((t) => (
-                    <div key={t.id}>
-                      <i>{t.la}</i> · {t.id}
+              <div className={styles.match}>
+                {!special && (
+                  <button disabled={!personal.item} onClick={personal.toggle}>
+                    {personal.saved ? "已收藏 · 取消" : "收藏此鸟"}
+                  </button>
+                )}
+                {picked && <button onClick={back}>返回候选</button>}
+                <small>
+                  种 · {b.family} ·{" "}
+                  {hit.via === "old" ? "English" : labels[hit.via]} ·
+                  {hit.via === "old"
+                    ? "英文旧名命中 · Avibase 记录 eBird 2024–2026 亦使用此名"
+                    : hit.exact
+                      ? "精确命中"
+                      : "已选候选"}
+                </small>
+              </div>
+              {relation && <Scope edge={relation} cross={cross} source={b} />}
+              {resolved?.primary && (
+                <>
+                  {out.map((l) => (
+                    <div key={l} className={styles.row}>
+                      <div>
+                        <small>
+                          {labels[l]}
+                          {resolved?.origins[l]?.ioc && !resolved?.primary?.ioc
+                            ? " · IOC 15.2 等范围补名"
+                            : ""}
+                          {l === "zh" && resolved?.origins[l]?.ioc
+                            ? " · 未分地区" +
+                              ((resolved?.origins[l]?.zhNames?.length ?? 0) > 1
+                                ? " · 原表并列"
+                                : "")
+                            : ""}
+                        </small>
+                        <h2 lang={l} data-missing={!names[l] || undefined}>
+                          {names[l] ??
+                            (l === "zh" && region
+                              ? region + " · 暂无地区来源"
+                              : strict
+                                ? "原表缺名"
+                                : "尚无该语言名称")}
+                        </h2>
+                      </div>
+                      {names[l] && (
+                        <>
+                          <button
+                            aria-label={"复制" + labels[l]}
+                            onClick={() => copy(names[l]!)}
+                          >
+                            复制
+                          </button>
+                          <button
+                            aria-label={
+                              l === "la" ? "放大 学名" : "放大" + labels[l]
+                            }
+                            onClick={(e) => {
+                              opener.current = e.currentTarget;
+                              setZoom(l);
+                            }}
+                          >
+                            放大
+                          </button>
+                          <Evidence l={l} bird={resolved.origins[l]!} />
+                        </>
+                      )}
                     </div>
                   ))}
-                  <small>{relation.evidence}</small>
-                </aside>
-              )}
-              {out.map((l) => (
-                <div key={l} className={styles.row}>
-                  <div>
-                    <small>
-                      {labels[l]}
-                      {l === "zh" && ioc
-                        ? " · 未分地区" +
-                          ((b.zhNames?.length ?? 0) > 1 ? " · 原表并列" : "")
-                        : ""}
-                    </small>
-                    <h2 lang={l}>
-                      {b[l] ?? (strict ? "原表缺名" : "尚无该语言名称")}
-                    </h2>
-                  </div>
-                  {b[l] && (
-                    <>
-                      <button
-                        aria-label={"复制" + labels[l]}
-                        onClick={() => copy(b[l]!)}
-                      >
-                        复制
-                      </button>
-                      <button
-                        aria-label={"放大" + labels[l]}
-                        onClick={() => {
-                          setZoom(l);
-                          dialog.current?.showModal();
-                        }}
-                      >
-                        放大
-                      </button>
-                      <details>
-                        <summary>出处</summary>
-                        {ioc ? (
-                          <>
-                            IOU · IOC 15.2 · {b.ioc} ·{" "}
-                            {l === "la"
-                              ? "NameUsage.tsv"
-                              : "VernacularName.tsv / " +
-                                { zh: "zho", ja: "jpn", en: "eng" }[l]}{" "}
-                            ·{" "}
-                            <a href="https://doi.org/10.48580/d4g8">
-                              GBIF 归档
-                            </a>
-                          </>
-                        ) : l === "en" || l === "la" ? (
-                          <>
-                            AviList Core Team 2026 · 种 #{b.id} ·{" "}
-                            {l === "en"
-                              ? "ENGLISH NAME: AVILIST"
-                              : "SCIENTIFIC NAME"}{" "}
-                            ·{" "}
-                            <a href="https://doi.org/10.2173/avilist.v2026">
-                              原表
-                            </a>
-                          </>
-                        ) : (
-                          "BirdLate v2.0 场景 B · 私人示例，地区名录待核"
-                        )}
-                      </details>
-                    </>
+                  <details>
+                    <summary>跨名录核对</summary>
+                    {relation?.from} ·{" "}
+                    {relation?.scope === "unknown" ? (
+                      "暂无已核范围关系，不能据同名推定等价。"
+                    ) : relation?.equivalent ? (
+                      <a href={relation.url}>
+                        {relation.evidence} · 已核等范围
+                      </a>
+                    ) : (
+                      "范围有变化，见卡片上方。"
+                    )}
+                    切换名录会用原输入独立查找。
+                  </details>
+                  <button
+                    disabled={!shown.length}
+                    aria-pressed="true"
+                    onClick={() =>
+                      copy(shown.map((l) => names[l]).join(tab ? "\t" : "\n"))
+                    }
+                  >
+                    复制整组{shown.length < out.length ? "（跳过缺名）" : ""}
+                  </button>{" "}
+                  <span role="status">{notice}</span>
+                  {manual && (
+                    <textarea
+                      readOnly
+                      aria-label="手动复制名称"
+                      value={manual}
+                      onFocus={(e) => e.target.select()}
+                    />
                   )}
-                </div>
-              ))}
-              <details>
-                <summary>跨名录核对</summary>
-                {relation?.from} ·{" "}
-                {relation?.scope === "unknown"
-                  ? "暂无已核范围关系，不能据同名推定等价。"
-                  : "范围有变化，见卡片上方。"}
-                切换名录会用原输入独立查找。
-              </details>
-              <button
-                disabled={!shown.length}
-                aria-pressed="true"
-                onClick={() =>
-                  copy(shown.map((l) => b[l]).join(tab ? "\t" : "\n"))
-                }
-              >
-                复制整组{shown.length < out.length ? "（跳过缺名）" : ""}
-              </button>{" "}
-              {notice}
-              {manual && (
-                <textarea
-                  readOnly
-                  value={manual}
-                  onFocus={(e) => e.target.select()}
-                />
+                </>
               )}
             </>
           )}
@@ -568,23 +700,22 @@ function App() {
         <details>
           <summary>
             {ready && offline && !error ? "✓ 离线就绪" : "离线未就绪"} · 数据包
-            · {state.active?.version ?? meta.version} · AviList + IOC ·
-            中日英及学名
+            · {pack?.version ?? "尚未验证"}
           </summary>
           <p>
-            持久化存储 · {persist} · {meta.size} B ·
-            主屏幕入口请另行自检，断网关闭后重开试查。
+            持久化存储 · {persist} · 主屏幕入口请另行自检，断网关闭后重开试查。
           </p>
           <div className={styles.pack}>
             <p>
-              应用 0.5 · {offline ? "应用缓存已核对" : "应用缓存待核对"} ·{" "}
+              应用 0.12 · <span data-shell={shell}>应用缓存{shell}</span> ·{" "}
               {ready ? "本地查询通过" : "查询待验证"}
             </p>
+            {!offline && <button onClick={retry}>重试应用自检</button>}
             <p>
               AviList v2026 · 英文和学名 11,172 种，中日示例 1 种<br />
               IOC 15.2 · 英文和学名 11,250 种，中文 11,208 种，日文 10,704 种
             </p>
-            {state.active && (
+            {state.active && ready && (
               <p>
                 当前 {state.active.version} ·{" "}
                 {state.active.installed
@@ -594,12 +725,13 @@ function App() {
               </p>
             )}
             <p>
-              可下载 {meta.version} · {meta.chunks.length} 块 ·{" "}
+              内置下载 {meta.version} · {meta.chunks.length} 块 ·{" "}
               {(meta.size / 1e6).toFixed(2)} MB。索引重排，鸟名与 dual-1 相同。
             </p>
             {phase && ready && (
               <p role="status">
-                {phase} · {Math.floor((loaded / meta.size) * 100)}%{" "}
+                {phase} ·{" "}
+                {Math.min(100, Math.floor((loaded / meta.size) * 100))}%{" "}
                 <progress value={loaded} max={meta.size} />
                 {loaded < meta.size && (
                   <button onClick={() => manage("cancel")}>取消</button>
@@ -621,7 +753,9 @@ function App() {
               <button disabled={!!phase} onClick={() => manage("install")}>
                 {state.active?.version === meta.version
                   ? "重新下载"
-                  : "安装更新"}{" "}
+                  : state.active?.version === "dual-3"
+                    ? "恢复内置 dual-2"
+                    : "安装更新"}{" "}
                 · {(meta.size / 1e6).toFixed(2)} MB
               </button>
               {state.previous && (
@@ -631,6 +765,12 @@ function App() {
               )}
               <button onClick={() => location.reload()}>重新加载并自检</button>
             </div>
+            <Updates
+              worker={worker}
+              active={pack}
+              busy={!!phase}
+              favorites={personal.lib.favorites}
+            />
           </div>
           <p>
             IOU (2026) ·{" "}
@@ -652,23 +792,33 @@ function App() {
       </footer>
       <dialog
         ref={dialog}
-        onClose={() => setZoom(undefined)}
+        aria-label="大字交流"
+        onClose={() => {
+          setZoom(undefined);
+          opener.current?.focus({ preventScroll: true });
+        }}
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") move(1);
           if (e.key === "ArrowLeft") move(-1);
         }}
       >
-        {zoom && b && (
+        {zoom && resolved?.primary && names[zoom] && (
           <>
             <button onClick={() => dialog.current?.close()}>关闭</button>
-            <h1 lang={zoom} onClick={() => dialog.current?.close()}>
-              {b[zoom]}
+            <h1
+              aria-live="polite"
+              lang={zoom}
+              onClick={() => dialog.current?.close()}
+            >
+              {names[zoom]}
             </h1>
-            {zoom !== "la" && <i>{b.la}</i>}
-            <p>
-              <button onClick={() => move(-1)}>← 上一个</button>{" "}
-              <button onClick={() => move(1)}>下一个 →</button>
-            </p>
+            {zoom !== "la" && <i lang="la">{resolved.primary.la}</i>}
+            {shown.length > 1 && (
+              <p>
+                <button onClick={() => move(-1)}>← 上一个</button>{" "}
+                <button onClick={() => move(1)}>下一个 →</button>
+              </p>
+            )}
           </>
         )}
       </dialog>

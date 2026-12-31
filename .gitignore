@@ -7,3 +7,4 @@ private/
 *.xlsx
 apps/web/public/data/
 test-results/
+apps/web/catalog.json
