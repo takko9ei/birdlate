@@ -608,7 +608,12 @@ function App() {
               <br />
               <progress value={loaded} max={meta.size} />{" "}
               {(loaded / 1e6).toFixed(1)} / {(meta.size / 1e6).toFixed(1)} MB{" "}
-              <button onClick={() => manage("cancel")}>取消</button>
+              <button
+                disabled={phase === "正在准备"}
+                onClick={() => manage("cancel")}
+              >
+                取消
+              </button>
             </p>
           ) : !b || !hit ? (
             <>
@@ -841,7 +846,12 @@ function App() {
                   {Math.min(100, Math.floor((loaded / meta.size) * 100))}%{" "}
                   <progress value={loaded} max={meta.size} />
                   {loaded < meta.size && (
-                    <button onClick={() => manage("cancel")}>取消</button>
+                    <button
+                      disabled={phase === "正在准备"}
+                      onClick={() => manage("cancel")}
+                    >
+                      取消
+                    </button>
                   )}
                 </p>
               )}

@@ -104,7 +104,7 @@ export class Reader {
           ),
         );
   }
-  async verify(full: boolean) {
+  async verify(full: boolean, signal?: AbortSignal) {
     if (this.gen.id === "legacy") {
       if (
         this.gen.sha !== legacy.sha ||
@@ -127,7 +127,12 @@ export class Reader {
       this.manifest.chunks.some((c) => !keys.includes(storageKey(this.gen, c)))
     )
       throw Error("分块不完整");
-    if (full) for (const c of this.manifest.chunks) await this.load(c);
+    if (full) {
+      for (const c of this.manifest.chunks) {
+        signal?.throwIfAborted();
+        await this.load(c);
+      }
+    }
   }
 }
 // 0.4 used one object per row. Restore the builder's original ordering only on explicit verification.
@@ -203,7 +208,8 @@ export async function stage(
     if (reason) throw reason;
     postMessage({ phase: "验证本地分块" });
     const reader = new Reader(g);
-    await reader.verify(true);
+    await reader.verify(true, signal);
+    signal.throwIfAborted();
     await probe(reader);
     signal.throwIfAborted();
     return reader;
