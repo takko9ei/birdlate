@@ -57,6 +57,18 @@ test("published package upgrade, bad block, offline rollback", async ({
     await fresh.locator("footer summary").click();
     await fresh.getByRole("button", { name: /回退到 dual-4/ }).click();
     await ready(fresh, 4);
+    const box = fresh.getByRole("searchbox");
+    await box.clear();
+    const samples = fresh.locator("article button");
+    await expect(samples).toHaveCount(3);
+    for (const term of [
+      await box.getAttribute("placeholder"),
+      ...(await samples.allTextContents()),
+    ]) {
+      await box.fill(term!);
+      await expect(fresh.locator("article h2[lang=la]")).toBeVisible();
+      await box.clear();
+    }
     await fresh.getByRole("searchbox").fill("Plumbeous Redstart");
     await expect(fresh.locator("[data-candidate]").first()).toContainText(
       "漏词建议",
