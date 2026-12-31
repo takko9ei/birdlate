@@ -60,7 +60,10 @@ for (const width of [390, 1280])
       await p.getByText(/搜索范围/).click();
       await p.getByLabel(/严格模式/).check();
       await search.fill("Apus affinis");
-      await expect(p.locator("aside")).toContainText("在 AviList 归入较广范围");
+      const scope = p.locator("aside");
+      await expect(scope).toContainText("归入较广范围");
+      await expect(scope).toContainText("AviList v2026 · 归属物种");
+      await expect(scope).toContainText("严格模式下等价译名留空");
       await p.getByLabel("查询名录").selectOption("av");
       await expect(search).toHaveValue("Apus affinis");
       await expect(p.locator("aside")).toContainText("Apus nipalensis");

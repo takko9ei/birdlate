@@ -8,6 +8,11 @@ test("real session examples, palettes and field controls", async ({
     ? (process.env.BIRDLATE_TEST_URL ?? "http://127.0.0.1:4189/birdlate/")
     : "/";
   await p.goto(url);
+  const icon = await p.locator('link[rel="icon"]').getAttribute("href");
+  expect(icon).toBe(new URL("192.png", p.url()).pathname);
+  const response = await p.request.get(new URL(icon!, p.url()).href);
+  expect(response.ok()).toBeTruthy();
+  expect(response.headers()["content-type"]).toContain("image/png");
   await expect(p.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
   await context.setOffline(true);
   const input = p.getByRole("searchbox", { name: "搜索鸟名" }),
