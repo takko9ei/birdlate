@@ -1,3 +1,4 @@
+import { useShell } from "./shell";
 import { Updates } from "./updates";
 import { Batch } from "./batch";
 import { Notebook, usePersonal } from "./personal";
@@ -45,7 +46,6 @@ function App() {
     [picked, pick] = useState<number>(),
     [zoom, setZoom] = useState<Lang>(),
     [ready, setReady] = useState(false),
-    [offline, setOffline] = useState(false),
     [error, fail] = useState(false),
     [notice, msg] = useState(""),
     [manual, setManual] = useState(""),
@@ -67,23 +67,13 @@ function App() {
     reset();
     setRaw(s);
   }
-  const [updated, setUpdated] = useState(false);
-  const checkSeq = useRef(0);
-  function check() {
-    const n = ++checkSeq.current;
-    setOffline(false);
-    const sw = navigator.serviceWorker?.controller;
-    if (!sw) return;
-    const c = new MessageChannel();
-    c.port1.onmessage = (e) => {
-      if (n === checkSeq.current && sw === navigator.serviceWorker.controller) {
-        setOffline(e.data === true);
-        setUpdated(e.data === "changed");
-      }
-      c.port1.close();
-    };
-    sw.postMessage({ asset: import.meta.url, protocol: 2 }, [c.port2]);
-  }
+  const {
+    offline,
+    updated,
+    check,
+    state: shell,
+    retry,
+  } = useShell(import.meta.url);
   useEffect(() => {
     void restore();
     if (!navigator.storage?.persist) setPersist("浏览器不支持");
@@ -141,16 +131,6 @@ function App() {
       setProblem("查询服务未启动，请刷新");
     };
     worker.postMessage({});
-    navigator.serviceWorker?.addEventListener("controllerchange", check);
-    navigator.serviceWorker?.ready.then((reg) => {
-      if (!navigator.serviceWorker.controller)
-        reg.active?.postMessage({ claim: true });
-      check();
-    });
-    window.addEventListener("pageshow", check);
-    document.addEventListener("visibilitychange", () => {
-      if (!document.hidden) check();
-    });
     window.addEventListener("keydown", (e) => {
       if (
         !ime.current &&
@@ -665,9 +645,10 @@ function App() {
           </p>
           <div className={styles.pack}>
             <p>
-              应用 0.9 · {offline ? "应用缓存已核对" : "应用缓存待核对"} ·{" "}
+              应用 0.10 · <span data-shell={shell}>应用缓存{shell}</span> ·{" "}
               {ready ? "本地查询通过" : "查询待验证"}
             </p>
+            {!offline && <button onClick={retry}>重试应用自检</button>}
             <p>
               AviList v2026 · 英文和学名 11,172 种，中日示例 1 种<br />
               IOC 15.2 · 英文和学名 11,250 种，中文 11,208 种，日文 10,704 种
