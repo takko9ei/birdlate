@@ -1,0 +1,1106 @@
+T1	T2	en	la	P_same_en	old_la	P_same_la	old_en
+1	1003	Siberian Accentor	Prunella montanella	-	-	-	-
+2	1052	'Akeke'e	Loxops caeruleirostris	-	-	1763	Akekee
+3	1055	Hawaii 'Akepa	Loxops coccineus	-	-	1764	Akepa
+4	1054	Maui 'Akepa	Loxops ochraceus	-	-	-	-
+5	1053	O'ahu 'Akepa	Loxops wolstenholmei	-	-	-	-
+6	1044	Kauai 'Akialoa	Akialoa stejnegeri	-	-	-	-
+7	1046	Maui Nui 'Akialoa	Akialoa lanaiensis	-	-	-	-
+8	1045	O'ahu 'Akialoa	Akialoa ellisiana	-	-	-	-
+9	1043	'Akiapola'au	Hemignathus wilsoni	-	-	-	-
+10	1027	'Akikiki	Oreomystis bairdi	-	-	1758	Akikiki
+11	1034	'Akohekohe	Palmeria dolei	-	-	1766	Akohekohe
+12	1030	Maui 'Alauahio	Paroreomyza montana	-	-	1762	Maui Alauahio
+13	1028	O'ahu 'Alauahio	Paroreomyza maculata	-	-	1760	Oahu Alauahio
+14	443	Black-browed Albatross	Thalassarche melanophris	-	-	-	-
+15	447	Black-footed Albatross	Phoebastria nigripes	-	-	-	-
+16	441	Chatham Albatross	Thalassarche eremita	-	-	-	-
+17	446	Laysan Albatross	Phoebastria immutabilis	-	-	-	-
+18	444	Light-mantled Albatross	Phoebetria palpebrata	-	-	-	-
+19	442	Salvin's Albatross	Thalassarche salvini	-	-	-	-
+20	448	Short-tailed Albatross	Phoebastria albatrus	-	-	-	-
+21	445	Wandering Albatross	Diomedea exulans	-	-	-	-
+22	440	White-capped Albatross	Thalassarche cauta	-	-	821	Shy Albatross
+23	439	Yellow-nosed Albatross	Thalassarche chlororhynchos	-	-	-	-
+24	1048	Hawaii 'Amakihi	Chlorodrepanis virens	-	-	-	-
+25	1050	Kaua'i 'Amakihi	Chlorodrepanis stejnegeri	-	-	-	-
+26	1049	O'ahu 'Amakihi	Chlorodrepanis flava	-	-	-	-
+27	533	Anhinga	Anhinga anhinga	-	-	-	-
+28	115	Groove-billed Ani	Crotophaga sulcirostris	-	-	-	-
+29	114	Smooth-billed Ani	Crotophaga ani	-	-	-	-
+30	1047	'Anianiau	Magumma parva	-	-	1757	Anianiau
+31	1036	'Apapane	Himatione sanguinea	-	-	1767	Apapane
+32	354	Cassin's Auklet	Ptychoramphus aleuticus	-	-	-	-
+33	358	Crested Auklet	Aethia cristatella	-	-	-	-
+34	356	Least Auklet	Aethia pusilla	-	-	-	-
+35	355	Parakeet Auklet	Aethia psittacula	-	-	-	-
+36	359	Rhinoceros Auklet	Cerorhinca monocerata	-	-	-	-
+37	357	Whiskered Auklet	Aethia pygmaea	-	-	-	-
+38	233	American Avocet	Recurvirostra americana	-	-	-	-
+39	1261	Bananaquit	Coereba flaveola	-	-	-	-
+40	13	Taiga Bean-Goose	Anser fabalis	-	-	-	-
+41	14	Tundra Bean-Goose	Anser serrirostris	-	-	-	-
+42	730	Northern Beardless-Tyrannulet	Camptostoma imberbe	-	-	-	-
+43	726	Gray-collared Becard	Pachyramphus major	-	-	-	-
+44	727	Rose-throated Becard	Pachyramphus aglaiae	-	-	-	-
+45	547	American Bittern	Botaurus lentiginosus	-	-	-	-
+46	551	Black Bittern	Ixobrychus flavicollis	-	-	-	-
+47	549	Least Bittern	Ixobrychus exilis	-	-	-	-
+48	550	Schrenck's Bittern	Ixobrychus eurhythmus	-	-	-	-
+49	548	Yellow Bittern	Ixobrychus sinensis	-	-	-	-
+50	1174	Brewer's Blackbird	Euphagus cyanocephalus	-	-	-	-
+51	1166	Red-winged Blackbird	Agelaius phoeniceus	-	-	-	-
+52	1173	Rusty Blackbird	Euphagus carolinus	-	-	-	-
+53	1168	Tawny-shouldered Blackbird	Agelaius humeralis	-	-	-	-
+54	1167	Tricolored Blackbird	Agelaius tricolor	-	-	-	-
+55	1146	Yellow-headed Blackbird	Xanthocephalus xanthocephalus	-	-	-	-
+56	1169	Yellow-shouldered Blackbird	Agelaius xanthomus	-	-	-	-
+57	952	Eastern Bluebird	Sialia sialis	-	-	-	-
+58	954	Mountain Bluebird	Sialia currucoides	-	-	-	-
+59	953	Western Bluebird	Sialia mexicana	-	-	-	-
+60	991	Red-flanked Bluetail	Tarsiger cyanurus	-	-	-	-
+61	989	Bluethroat	Cyanecula svecica	1490	Luscinia svecica	-	-
+62	1148	Bobolink	Dolichonyx oryzivorus	-	-	-	-
+63	655	Northern Boobook	Ninox japonica	-	-	-	-
+64	530	Abbott's Booby	Papasula abbotti	-	-	-	-
+65	527	Blue-footed Booby	Sula nebouxii	-	-	-	-
+66	528	Brown Booby	Sula leucogaster	-	-	-	-
+67	525	Masked Booby	Sula dactylatra	-	-	-	-
+68	526	Nazca Booby	Sula granti	-	-	-	-
+69	529	Red-footed Booby	Sula sula	-	-	-	-
+70	1018	Brambling	Fringilla montifringilla	-	-	-	-
+71	16	Brant	Branta bernicla	-	-	-	-
+72	66	Bufflehead	Bucephala albeola	-	-	-	-
+73	1057	Eurasian Bullfinch	Pyrrhula pyrrhula	-	-	-	-
+74	1263	Puerto Rican Bullfinch	Melopyrrha portoricensis	1624	Loxigilla portoricensis	-	-
+75	1250	Blue Bunting	Cyanocompsa parellina	-	-	-	-
+76	1090	Gray Bunting	Emberiza variabilis	-	-	-	-
+77	1253	Indigo Bunting	Passerina cyanea	-	-	-	-
+78	1103	Lark Bunting	Calamospiza melanocorys	-	-	-	-
+79	1252	Lazuli Bunting	Passerina amoena	-	-	-	-
+80	1086	Little Bunting	Emberiza pusilla	-	-	-	-
+81	1082	McKay's Bunting	Plectrophenax hyperboreus	-	-	-	-
+82	1255	Painted Bunting	Passerina ciris	-	-	-	-
+83	1091	Pallas's Bunting	Emberiza pallasi	-	-	-	-
+84	1084	Pine Bunting	Emberiza leucocephalos	-	-	-	-
+85	1092	Reed Bunting	Emberiza schoeniclus	-	-	-	-
+86	1087	Rustic Bunting	Emberiza rustica	-	-	-	-
+87	1081	Snow Bunting	Plectrophenax nivalis	-	-	-	-
+88	1254	Varied Bunting	Passerina versicolor	-	-	-	-
+89	1089	Yellow-breasted Bunting	Emberiza aureola	-	-	-	-
+90	1085	Yellow-browed Bunting	Emberiza chrysophrys	-	-	-	-
+91	1088	Yellow-throated Bunting	Emberiza elegans	-	-	-	-
+92	883	Bushtit	Psaltriparus minimus	-	-	-	-
+93	610	Gray-faced Buzzard	Butastur indicus	-	-	-	-
+94	628	Long-legged Buzzard	Buteo rufinus	-	-	-	-
+95	47	Canvasback	Aythya valisineria	-	-	-	-
+96	712	Crested Caracara	Caracara plancus	969	Caracara cheriway	-	-
+97	1245	Northern Cardinal	Cardinalis cardinalis	-	-	-	-
+98	170	Green-throated Carib	Eulampis holosericeus	-	-	-	-
+99	169	Purple-throated Carib	Eulampis jugularis	-	-	-	-
+100	933	Black Catbird	Melanoptila glabrirostris	-	-	-	-
+101	934	Gray Catbird	Dumetella carolinensis	-	-	-	-
+102	1017	Common Chaffinch	Fringilla coelebs	-	-	-	-
+103	1144	Yellow-breasted Chat	Icteria virens	-	-	-	-
+104	835	Black-capped Chickadee	Poecile atricapillus	-	-	-	-
+105	839	Boreal Chickadee	Poecile hudsonicus	-	-	-	-
+106	834	Carolina Chickadee	Poecile carolinensis	-	-	-	-
+107	838	Chestnut-backed Chickadee	Poecile rufescens	-	-	-	-
+108	840	Gray-headed Chickadee	Poecile cinctus	-	-	-	-
+109	837	Mexican Chickadee	Poecile sclateri	-	-	-	-
+110	836	Mountain Chickadee	Poecile gambeli	-	-	-	-
+111	886	Common Chiffchaff	Phylloscopus collybita	-	-	-	-
+112	138	Chuck-will's-widow	Antrostomus carolinensis	1236	Caprimulgus carolinensis	-	-
+113	583	California Condor	Gymnogyps californianus	-	-	-	-
+114	213	American Coot	Fulica americana	-	-	-	-
+115	211	Eurasian Coot	Fulica atra	-	-	-	-
+116	212	Hawaiian Coot	Fulica alai	-	-	-	-
+117	536	Brandt's Cormorant	Urile penicillatus	894	Phalacrocorax penicillatus	-	-
+118	540	Double-crested Cormorant	Nannopterum auritum	896	Phalacrocorax auritus	-	-
+119	539	Great Cormorant	Phalacrocorax carbo	-	-	-	-
+120	535	Little Pied Cormorant	Microcarbo melanoleucos	900	Phalacrocorax melanoleucos	-	-
+121	541	Neotropic Cormorant	Nannopterum brasilianum	895	Phalacrocorax brasilianus	-	-
+122	538	Pelagic Cormorant	Urile pelagicus	899	Phalacrocorax pelagicus	-	-
+123	537	Red-faced Cormorant	Urile urile	898	Phalacrocorax urile	-	-
+124	1171	Bronzed Cowbird	Molothrus aeneus	-	-	-	-
+125	1172	Brown-headed Cowbird	Molothrus ater	-	-	-	-
+126	1170	Shiny Cowbird	Molothrus bonariensis	-	-	-	-
+127	207	Corn Crake	Crex crex	-	-	-	-
+128	200	Paint-billed Crake	Neocrex erythrops	-	-	-	-
+129	217	Spotless Crake	Porzana tabuensis	-	-	-	-
+130	219	Yellow-breasted Crake	Hapalocrex flaviventer	989	Porzana flaviventer	-	-
+131	226	Common Crane	Grus grus	-	-	-	-
+132	227	Hooded Crane	Grus monacha	-	-	-	-
+133	225	Sandhill Crane	Antigone canadensis	1001	Grus canadensis	-	-
+134	228	Whooping Crane	Grus americana	-	-	-	-
+135	913	Brown Creeper	Certhia americana	-	-	-	-
+136	1051	Hawaii Creeper	Loxops mana	1759	Oreomystis mana	-	-
+137	1069	Cassia Crossbill	Loxia sinesciuris	-	-	-	-
+138	1068	Red Crossbill	Loxia curvirostra	-	-	-	-
+139	1070	White-winged Crossbill	Loxia leucoptera	-	-	-	-
+140	824	American Crow	Corvus brachyrhynchos	-	-	-	-
+141	827	Fish Crow	Corvus ossifragus	-	-	-	-
+142	828	Hawaiian Crow	Corvus hawaiiensis	-	-	-	-
+143	823	Mariana Crow	Corvus kubaryi	-	-	-	-
+144	826	Tamaulipas Crow	Corvus imparatus	-	-	-	-
+145	825	White-necked Crow	Corvus leucognaphalus	-	-	-	-
+146	127	Black-billed Cuckoo	Coccyzus erythropthalmus	-	-	-	-
+147	123	Chestnut-winged Cuckoo	Clamator coromandus	-	-	-	-
+148	121	Common Cuckoo	Cuculus canorus	-	-	-	-
+149	124	Dark-billed Cuckoo	Coccyzus melacoryphus	-	-	-	-
+150	126	Mangrove Cuckoo	Coccyzus minor	-	-	-	-
+151	122	Oriental Cuckoo	Cuculus optatus	-	-	-	-
+152	125	Yellow-billed Cuckoo	Coccyzus americanus	-	-	-	-
+153	264	Bristle-thighed Curlew	Numenius tahitiensis	-	-	-	-
+154	267	Eskimo Curlew	Numenius borealis	-	-	-	-
+155	270	Eurasian Curlew	Numenius arquata	-	-	-	-
+156	269	Far Eastern Curlew	Numenius madagascariensis	-	-	-	-
+157	266	Little Curlew	Numenius minutus	-	-	-	-
+158	268	Long-billed Curlew	Numenius americanus	-	-	-	-
+159	1256	Dickcissel	Spiza americana	-	-	-	-
+160	950	American Dipper	Cinclus mexicanus	-	-	-	-
+161	246	Eurasian Dotterel	Charadrius morinellus	-	-	-	-
+162	98	Common Ground Dove	Columbina passerina	-	-	1185	Common Ground-Dove
+163	97	Inca Dove	Columbina inca	-	-	-	-
+164	106	Mourning Dove	Zenaida macroura	-	-	-	-
+165	99	Ruddy Ground Dove	Columbina talpacoti	-	-	1186	Ruddy Ground-Dove
+166	95	Shy Ground Dove	Alopecoenas stairi	-	-	-	-
+167	96	White-throated Ground Dove	Alopecoenas xanthonurus	-	-	-	-
+168	103	White-tipped Dove	Leptotila verreauxi	-	-	-	-
+169	104	White-winged Dove	Zenaida asiatica	-	-	-	-
+170	105	Zenaida Dove	Zenaida aurita	-	-	-	-
+171	341	Dovekie	Alle alle	-	-	-	-
+172	305	Long-billed Dowitcher	Limnodromus scolopaceus	-	-	-	-
+173	304	Short-billed Dowitcher	Limnodromus griseus	-	-	-	-
+174	41	American Black Duck	Anas rubripes	-	-	-	-
+175	38	Eastern Spot-billed Duck	Anas zonorhyncha	-	-	-	-
+176	33	Falcated Duck	Mareca falcata	763	Anas falcata	-	-
+177	59	Harlequin Duck	Histrionicus histrionicus	-	-	-	-
+178	37	Hawaiian Duck	Anas wyvilliana	-	-	-	-
+179	36	Laysan Duck	Anas laysanensis	-	-	-	-
+180	65	Long-tailed Duck	Clangula hyemalis	-	-	-	-
+181	73	Masked Duck	Nomonyx dominicus	-	-	-	-
+182	40	Mexican Duck	Anas diazi	-	-	-	-
+183	42	Mottled Duck	Anas fulvigula	-	-	-	-
+184	25	Muscovy Duck	Cairina moschata	-	-	-	-
+185	43	Pacific Black Duck	Anas superciliosa	-	-	-	-
+186	51	Ring-necked Duck	Aythya collaris	-	-	-	-
+187	74	Ruddy Duck	Oxyura jamaicensis	-	-	-	-
+188	52	Tufted Duck	Aythya fuligula	-	-	-	-
+189	26	Wood Duck	Aix sponsa	-	-	-	-
+190	292	Dunlin	Calidris alpina	-	-	-	-
+191	606	Bald Eagle	Haliaeetus leucocephalus	-	-	-	-
+192	596	Golden Eagle	Aquila chrysaetos	-	-	-	-
+193	607	White-tailed Eagle	Haliaeetus albicilla	-	-	-	-
+194	565	Cattle Egret	Bubulcus ibis	-	-	-	-
+195	557	Chinese Egret	Egretta eulophotes	-	-	-	-
+196	555	Great Egret	Ardea alba	-	-	-	-
+197	556	Intermediate Egret	Ardea intermedia	912	Mesophoyx intermedia	-	-
+198	558	Little Egret	Egretta garzetta	-	-	-	-
+199	564	Reddish Egret	Egretta rufescens	-	-	-	-
+200	561	Snowy Egret	Egretta thula	-	-	-	-
+201	58	Common Eider	Somateria mollissima	-	-	-	-
+202	57	King Eider	Somateria spectabilis	-	-	-	-
+203	56	Spectacled Eider	Somateria fischeri	-	-	-	-
+204	55	Steller's Eider	Polysticta stelleri	-	-	-	-
+205	732	Caribbean Elaenia	Elaenia martinica	-	-	-	-
+206	731	Greenish Elaenia	Myiopagis viridicata	-	-	-	-
+207	734	Small-billed Elaenia	Elaenia parvirostris	-	-	-	-
+208	733	White-crested Elaenia	Elaenia albiceps	-	-	1321	White-crested Eleania
+209	187	Puerto Rican Emerald	Riccordia maugaeus	1262	Chlorostilbon maugaeus	-	-
+210	1020	Antillean Euphonia	Chlorophonia musica	1724	Euphonia musica	-	-
+211	716	Amur Falcon	Falco amurensis	-	-	-	-
+212	719	Aplomado Falcon	Falco femoralis	-	-	-	-
+213	721	Peregrine Falcon	Falco peregrinus	-	-	-	-
+214	722	Prairie Falcon	Falco mexicanus	-	-	-	-
+215	715	Red-footed Falcon	Falco vespertinus	-	-	-	-
+216	972	Fieldfare	Turdus pilaris	-	-	-	-
+217	1064	Cassin's Finch	Haemorhous cassinii	1731	Carpodacus cassinii	-	-
+218	1062	House Finch	Haemorhous mexicanus	1732	Carpodacus mexicanus	-	-
+219	1032	Laysan Finch	Telespiza cantans	-	-	-	-
+220	1033	Nihoa Finch	Telespiza ultima	-	-	-	-
+221	1063	Purple Finch	Haemorhous purpureus	1730	Carpodacus purpureus	-	-
+222	77	American Flamingo	Phoenicopterus ruber	-	-	-	-
+223	704	Gilded Flicker	Colaptes chrysoides	-	-	-	-
+224	703	Northern Flicker	Colaptes auratus	-	-	-	-
+225	769	Acadian Flycatcher	Empidonax virescens	-	-	-	-
+226	770	Alder Flycatcher	Empidonax alnorum	-	-	-	-
+227	737	Ash-throated Flycatcher	Myiarchus cinerascens	-	-	-	-
+228	983	Asian Brown Flycatcher	Muscicapa dauurica	-	-	-	-
+229	740	Brown-crested Flycatcher	Myiarchus tyrannulus	-	-	-	-
+230	779	Buff-breasted Flycatcher	Empidonax fulvifrons	-	-	-	-
+231	778	Cordilleran Flycatcher	Empidonax occidentalis	-	-	-	-
+232	748	Crowned Slaty Flycatcher	Empidonomus aurantioatrocristatus	-	-	-	-
+233	985	Dark-sided Flycatcher	Muscicapa sibirica	-	-	-	-
+234	775	Dusky Flycatcher	Empidonax oberholseri	-	-	-	-
+235	736	Dusky-capped Flycatcher	Myiarchus tuberculifer	-	-	-	-
+236	758	Fork-tailed Flycatcher	Tyrannus savana	-	-	-	-
+237	774	Gray Flycatcher	Empidonax wrightii	-	-	-	-
+238	982	Gray-streaked Flycatcher	Muscicapa griseisticta	-	-	-	-
+239	739	Great Crested Flycatcher	Myiarchus crinitus	-	-	-	-
+240	773	Hammond's Flycatcher	Empidonax hammondii	-	-	-	-
+241	741	La Sagra's Flycatcher	Myiarchus sagrae	-	-	-	-
+242	772	Least Flycatcher	Empidonax minimus	-	-	-	-
+243	993	Mugimaki Flycatcher	Ficedula mugimaki	-	-	-	-
+244	992	Narcissus Flycatcher	Ficedula narcissina	-	-	-	-
+245	738	Nutting's Flycatcher	Myiarchus nuttingi	-	-	-	-
+246	761	Olive-sided Flycatcher	Contopus cooperi	-	-	-	-
+247	777	Pacific-slope Flycatcher	Empidonax difficilis	-	-	-	-
+248	776	Pine Flycatcher	Empidonax affinis	-	-	-	-
+249	746	Piratic Flycatcher	Legatus leucophaius	1355	Legatus leucophalus	-	-
+250	742	Puerto Rican Flycatcher	Myiarchus antillarum	-	-	-	-
+251	757	Scissor-tailed Flycatcher	Tyrannus forficatus	-	-	-	-
+252	744	Social Flycatcher	Myiozetetes similis	-	-	-	-
+253	984	Spotted Flycatcher	Muscicapa striata	-	-	-	-
+254	745	Sulphur-bellied Flycatcher	Myiodynastes luteiventris	-	-	-	-
+255	994	Taiga Flycatcher	Ficedula albicilla	-	-	-	-
+256	760	Tufted Flycatcher	Mitrephanes phaeocercus	-	-	-	-
+257	747	Variegated Flycatcher	Empidonomus varius	-	-	-	-
+258	783	Vermilion Flycatcher	Pyrocephalus rubinus	-	-	-	-
+259	771	Willow Flycatcher	Empidonax traillii	-	-	-	-
+260	768	Yellow-bellied Flycatcher	Empidonax flaviventris	-	-	-	-
+261	710	Collared Forest-Falcon	Micrastur semitorquatus	-	-	-	-
+262	523	Great Frigatebird	Fregata minor	-	-	-	-
+263	521	Lesser Frigatebird	Fregata ariel	-	-	-	-
+264	522	Magnificent Frigatebird	Fregata magnificens	-	-	-	-
+265	108	Crimson-crowned Fruit-Dove	Ptilinopus porphyraceus	-	-	-	-
+266	107	Many-colored Fruit-Dove	Ptilinopus perousii	-	-	-	-
+267	109	Mariana Fruit-Dove	Ptilinopus roseicapilla	-	-	-	-
+268	472	Northern Fulmar	Fulmarus glacialis	-	-	-	-
+269	32	Gadwall	Mareca strepera	762	Anas strepera	-	-
+270	215	Azure Gallinule	Porphyrio flavirostris	-	-	-	-
+271	209	Common Gallinule	Gallinula galeata	-	-	-	-
+272	214	Purple Gallinule	Porphyrio martinicus	993	Porphyrio martinica	-	-
+273	531	Northern Gannet	Morus bassanus	-	-	-	-
+274	28	Garganey	Spatula querquedula	778	Anas querquedula	-	-
+275	471	Northern Giant-Petrel	Macronectes halli	-	-	-	-
+276	918	Black-capped Gnatcatcher	Polioptila nigriceps	-	-	-	-
+277	916	Black-tailed Gnatcatcher	Polioptila melanura	-	-	-	-
+278	915	Blue-Gray Gnatcatcher	Polioptila caerulea	-	-	1460	Blue-gray Gnatcatcher
+279	917	California Gnatcatcher	Polioptila californica	-	-	-	-
+280	272	Bar-tailed Godwit	Limosa lapponica	-	-	-	-
+281	273	Black-tailed Godwit	Limosa limosa	-	-	-	-
+282	274	Hudsonian Godwit	Limosa haemastica	-	-	-	-
+283	275	Marbled Godwit	Limosa fedoa	-	-	-	-
+284	68	Barrow's Goldeneye	Bucephala islandica	-	-	-	-
+285	67	Common Goldeneye	Bucephala clangula	-	-	-	-
+286	244	American Golden-Plover	Pluvialis dominica	-	-	-	-
+287	243	European Golden-Plover	Pluvialis apricaria	-	-	-	-
+288	245	Pacific Golden-Plover	Pluvialis fulva	-	-	-	-
+289	1075	American Goldfinch	Spinus tristis	-	-	-	-
+290	1074	Lawrence's Goldfinch	Spinus lawrencei	-	-	-	-
+291	1073	Lesser Goldfinch	Spinus psaltria	-	-	-	-
+292	17	Barnacle Goose	Branta leucopsis	-	-	-	-
+293	18	Cackling Goose	Branta hutchinsii	-	-	-	-
+294	19	Canada Goose	Branta canadensis	-	-	-	-
+295	8	Emperor Goose	Anser canagicus	750	Chen canagica	-	-
+296	11	Greater White-fronted Goose	Anser albifrons	-	-	-	-
+297	20	Hawaiian Goose	Branta sandvicensis	-	-	-	-
+298	12	Lesser White-fronted Goose	Anser erythropus	-	-	-	-
+299	15	Pink-footed Goose	Anser brachyrhynchus	-	-	-	-
+300	10	Ross's Goose	Anser rossii	752	Chen rossii	-	-
+301	9	Snow Goose	Anser caerulescens	751	Chen caerulescens	-	-
+302	604	Northern Goshawk	Accipiter gentilis	-	-	-	-
+303	1176	Boat-tailed Grackle	Quiscalus major	-	-	-	-
+304	1175	Common Grackle	Quiscalus quiscula	-	-	-	-
+305	1178	Greater Antillean Grackle	Quiscalus niger	-	-	-	-
+306	1177	Great-tailed Grackle	Quiscalus mexicanus	-	-	-	-
+307	1264	Black-faced Grassquit	Melanospiza bicolor	1623	Tiaris bicolor	-	-
+308	1262	Yellow-faced Grassquit	Tiaris olivaceus	-	-	-	-
+309	86	Clark's Grebe	Aechmophorus clarkii	-	-	-	-
+310	84	Eared Grebe	Podiceps nigricollis	-	-	-	-
+311	82	Horned Grebe	Podiceps auritus	-	-	-	-
+312	80	Least Grebe	Tachybaptus dominicus	-	-	-	-
+313	81	Pied-billed Grebe	Podilymbus podiceps	-	-	-	-
+314	83	Red-necked Grebe	Podiceps grisegena	-	-	-	-
+315	85	Western Grebe	Aechmophorus occidentalis	-	-	-	-
+316	1065	Oriental Greenfinch	Chloris sinica	-	-	-	-
+317	325	Common Greenshank	Tringa nebularia	-	-	-	-
+318	326	Nordmann's Greenshank	Tringa guttifer	-	-	-	-
+319	1249	Black-headed Grosbeak	Pheucticus melanocephalus	-	-	-	-
+320	1251	Blue Grosbeak	Passerina caerulea	-	-	-	-
+321	1244	Crimson-collared Grosbeak	Rhodothraupis celaeno	-	-	-	-
+322	1022	Evening Grosbeak	Coccothraustes vespertinus	-	-	-	-
+323	1056	Pine Grosbeak	Pinicola enucleator	-	-	-	-
+324	1248	Rose-breasted Grosbeak	Pheucticus ludovicianus	-	-	-	-
+325	1247	Yellow Grosbeak	Pheucticus chrysopeplus	-	-	-	-
+326	345	Black Guillemot	Cepphus grylle	-	-	-	-
+327	346	Pigeon Guillemot	Cepphus columba	-	-	-	-
+328	378	Belcher's Gull	Larus belcheri	-	-	-	-
+329	372	Black-headed Gull	Chroicocephalus ridibundus	-	-	-	-
+330	379	Black-tailed Gull	Larus crassirostris	-	-	-	-
+331	370	Bonaparte's Gull	Chroicocephalus philadelphia	-	-	-	-
+332	386	California Gull	Larus californicus	-	-	-	-
+333	381	Common Gull	Larus canus	-	-	1108	Mew Gull
+334	376	Franklin's Gull	Leucophaeus pipixcan	-	-	-	-
+335	393	Glaucous Gull	Larus hyperboreus	-	-	-	-
+336	392	Glaucous-winged Gull	Larus glaucescens	-	-	-	-
+337	371	Gray-hooded Gull	Chroicocephalus cirrocephalus	-	-	-	-
+338	394	Great Black-backed Gull	Larus marinus	-	-	-	-
+339	380	Heermann's Gull	Larus heermanni	-	-	-	-
+340	387	Herring Gull	Larus argentatus	-	-	-	-
+341	389	Iceland Gull	Larus glaucoides	-	-	-	-
+342	368	Ivory Gull	Pagophila eburnea	-	-	-	-
+343	395	Kelp Gull	Larus dominicanus	-	-	-	-
+344	375	Laughing Gull	Leucophaeus atricilla	-	-	-	-
+345	390	Lesser Black-backed Gull	Larus fuscus	-	-	-	-
+346	373	Little Gull	Hydrocoloeus minutus	-	-	-	-
+347	377	Pallas's Gull	Ichthyaetus ichthyaetus	-	-	-	-
+348	383	Ring-billed Gull	Larus delawarensis	-	-	-	-
+349	374	Ross's Gull	Rhodostethia rosea	-	-	-	-
+350	369	Sabine's Gull	Xema sabini	-	-	-	-
+351	382	Short-billed Gull	Larus brachyrhynchus	-	-	-	-
+352	391	Slaty-backed Gull	Larus schistisagus	-	-	-	-
+353	365	Swallow-tailed Gull	Creagrus furcatus	-	-	-	-
+354	384	Western Gull	Larus occidentalis	-	-	-	-
+355	385	Yellow-footed Gull	Larus livens	-	-	-	-
+356	388	Yellow-legged Gull	Larus michahellis	-	-	-	-
+357	720	Gyrfalcon	Falco rusticolus	-	-	-	-
+358	598	Northern Harrier	Circus hudsonius	946	Circus cyaneus	-	-
+359	1023	Hawfinch	Coccothraustes coccothraustes	-	-	-	-
+360	620	Broad-winged Hawk	Buteo platypterus	-	-	-	-
+361	613	Common Black Hawk	Buteogallus anthracinus	-	-	953	Common Black-Hawk
+362	603	Cooper's Hawk	Accipiter cooperii	-	-	-	-
+363	611	Crane Hawk	Geranospiza caerulescens	-	-	-	-
+364	627	Ferruginous Hawk	Buteo regalis	-	-	-	-
+365	618	Gray Hawk	Buteo plagiatus	958	Buteo nitidus	-	-
+366	614	Great Black Hawk	Buteogallus urubitinga	-	-	-	-
+367	616	Harris's Hawk	Parabuteo unicinctus	-	-	-	-
+368	621	Hawaiian Hawk	Buteo solitarius	-	-	-	-
+369	619	Red-shouldered Hawk	Buteo lineatus	-	-	-	-
+370	625	Red-tailed Hawk	Buteo jamaicensis	-	-	-	-
+371	615	Roadside Hawk	Rupornis magnirostris	955	Buteo magnirostris	-	-
+372	626	Rough-legged Hawk	Buteo lagopus	-	-	-	-
+373	602	Sharp-shinned Hawk	Accipiter striatus	-	-	-	-
+374	622	Short-tailed Hawk	Buteo brachyurus	-	-	-	-
+375	623	Swainson's Hawk	Buteo swainsoni	-	-	-	-
+376	617	White-tailed Hawk	Geranoaetus albicaudatus	961	Buteo albicaudatus	-	-
+377	624	Zone-tailed Hawk	Buteo albonotatus	-	-	-	-
+378	120	Hodgson's Hawk-Cuckoo	Hierococcyx nisicolor	1197	Cuculus fugax	-	-
+379	554	Gray Heron	Ardea cinerea	-	-	-	-
+380	553	Great Blue Heron	Ardea herodias	-	-	-	-
+381	567	Green Heron	Butorides virescens	-	-	-	-
+382	562	Little Blue Heron	Egretta caerulea	-	-	-	-
+383	563	Tricolored Heron	Egretta tricolor	-	-	-	-
+384	718	Eurasian Hobby	Falco subbuteo	-	-	-	-
+385	1035	Laysan Honeycreeper	Himatione fraithii	-	-	-	-
+386	1259	Red-legged Honeycreeper	Cyanerpes cyaneus	-	-	-	-
+387	663	Eurasian Hoopoe	Upupa epops	-	-	-	-
+388	879	Common House-Martin	Delichon urbicum	-	-	-	-
+389	184	Allen's Hummingbird	Selasphorus sasin	-	-	-	-
+390	180	Anna's Hummingbird	Calypte anna	-	-	-	-
+391	191	Antillean Crested Hummingbird	Orthorhyncus cristatus	-	-	-	-
+392	193	Berylline Hummingbird	Saucerottia beryllina	1266	Amazilia beryllina	-	-
+393	177	Black-chinned Hummingbird	Archilochus alexandri	-	-	-	-
+394	188	Broad-billed Hummingbird	Cynanthus latirostris	-	-	-	-
+395	185	Broad-tailed Hummingbird	Selasphorus platycercus	-	-	-	-
+396	195	Buff-bellied Hummingbird	Amazilia yucatanensis	-	-	-	-
+397	186	Bumblebee Hummingbird	Selasphorus heloisa	1280	Atthis heloisa	-	-
+398	182	Calliope Hummingbird	Selasphorus calliope	1279	Stellula calliope	-	-
+399	194	Cinnamon Hummingbird	Amazilia rutila	-	-	-	-
+400	181	Costa's Hummingbird	Calypte costae	-	-	-	-
+401	175	Lucifer Hummingbird	Calothorax lucifer	-	-	-	-
+402	171	Rivoli's Hummingbird	Eugenes fulgens	-	-	1271	Magnificent Hummingbird
+403	176	Ruby-throated Hummingbird	Archilochus colubris	-	-	-	-
+404	183	Rufous Hummingbird	Selasphorus rufus	-	-	-	-
+405	178	Vervain Hummingbird	Mellisuga minima	-	-	-	-
+406	192	Violet-crowned Hummingbird	Ramosomyia violiceps	1269	Amazilia violiceps	-	-
+407	189	White-eared Hummingbird	Basilinna leucotis	1264	Hylocharis leucotis	-	-
+408	190	Xantus's Hummingbird	Basilinna xantusii	1265	Hylocharis xantusii	-	-
+409	577	Glossy Ibis	Plegadis falcinellus	-	-	-	-
+410	576	Scarlet Ibis	Eudocimus ruber	-	-	-	-
+411	575	White Ibis	Eudocimus albus	-	-	-	-
+412	578	White-faced Ibis	Plegadis chihi	-	-	-	-
+413	1037	'I'iwi	Drepanis coccinea	-	-	-	-
+414	110	Pacific Imperial-Pigeon	Ducula pacifica	-	-	-	-
+415	517	Jabiru	Jabiru mycteria	-	-	-	-
+416	260	Northern Jacana	Jacana spinosa	-	-	-	-
+417	822	Eurasian Jackdaw	Corvus monedula	-	-	-	-
+418	339	Long-tailed Jaeger	Stercorarius longicaudus	-	-	-	-
+419	338	Parasitic Jaeger	Stercorarius parasiticus	-	-	-	-
+420	337	Pomarine Jaeger	Stercorarius pomarinus	-	-	-	-
+421	813	Blue Jay	Cyanocitta cristata	-	-	-	-
+422	809	Brown Jay	Psilorhinus morio	-	-	-	-
+423	808	Canada Jay	Perisoreus canadensis	-	-	1390	Gray Jay
+424	810	Green Jay	Cyanocorax yncas	-	-	-	-
+425	818	Mexican Jay	Aphelocoma wollweberi	1399	Aphelocoma ultramarina	-	-
+426	811	Pinyon Jay	Gymnorhinus cyanocephalus	-	-	-	-
+427	812	Steller's Jay	Cyanocitta stelleri	-	-	-	-
+428	1112	Dark-eyed Junco	Junco hyemalis	-	-	-	-
+429	1113	Yellow-eyed Junco	Junco phaeonotus	-	-	-	-
+430	1029	Kākāwahie	Paroreomyza flammea	-	-	1761	Kakawahie
+431	957	Kāma'o	Myadestes myadestinus	-	-	1499	Kamao
+432	714	American Kestrel	Falco sparverius	-	-	-	-
+433	713	Eurasian Kestrel	Falco tinnunculus	-	-	-	-
+434	247	Killdeer	Charadrius vociferus	-	-	-	-
+435	751	Cassin's Kingbird	Tyrannus vociferans	-	-	-	-
+436	750	Couch's Kingbird	Tyrannus couchii	-	-	-	-
+437	754	Eastern Kingbird	Tyrannus tyrannus	-	-	-	-
+438	755	Gray Kingbird	Tyrannus dominicensis	-	-	-	-
+439	756	Loggerhead Kingbird	Tyrannus caudifasciatus	-	-	-	-
+440	752	Thick-billed Kingbird	Tyrannus crassirostris	-	-	-	-
+441	749	Tropical Kingbird	Tyrannus melancholicus	-	-	-	-
+442	753	Western Kingbird	Tyrannus verticalis	-	-	-	-
+443	675	Amazon Kingfisher	Chloroceryle amazona	-	-	-	-
+444	674	Belted Kingfisher	Megaceryle alcyon	-	-	-	-
+445	667	Common Kingfisher	Alcedo atthis	-	-	-	-
+446	676	Green Kingfisher	Chloroceryle americana	-	-	-	-
+447	670	Guam Kingfisher	Todiramphus cinnamominus	-	-	-	-
+448	671	Mariana Kingfisher	Todiramphus albicilla	-	-	-	-
+449	669	Pacific Kingfisher	Todiramphus sacer	-	-	-	-
+450	673	Ringed Kingfisher	Megaceryle torquata	-	-	-	-
+451	898	Golden-crowned Kinglet	Regulus satrapa	-	-	-	-
+452	897	Ruby-crowned Kinglet	Corthylio calendula	1466	Regulus calendula	-	-
+453	743	Great Kiskadee	Pitangus sulphuratus	-	-	-	-
+454	605	Black Kite	Milvus migrans	-	-	-	-
+455	597	Double-toothed Kite	Harpagus bidentatus	-	-	-	-
+456	593	Hook-billed Kite	Chondrohierax uncinatus	-	-	-	-
+457	609	Mississippi Kite	Ictinia mississippiensis	-	-	-	-
+458	612	Snail Kite	Rostrhamus sociabilis	-	-	-	-
+459	594	Swallow-tailed Kite	Elanoides forficatus	-	-	-	-
+460	591	White-tailed Kite	Elanus leucurus	-	-	-	-
+461	366	Black-legged Kittiwake	Rissa tridactyla	-	-	-	-
+462	367	Red-legged Kittiwake	Rissa brevirostris	-	-	-	-
+463	279	Great Knot	Calidris tenuirostris	-	-	-	-
+464	280	Red Knot	Calidris canutus	-	-	-	-
+465	119	Long-tailed Koel	Urodynamis taitensis	-	-	-	-
+466	240	Northern Lapwing	Vanellus vanellus	-	-	-	-
+467	848	Horned Lark	Eremophila alpestris	-	-	-	-
+468	222	Limpkin	Aramus guarauna	-	-	-	-
+469	128	Puerto Rican Lizard-Cuckoo	Coccyzus vieilloti	-	-	-	-
+470	1078	Chestnut-collared Longspur	Calcarius ornatus	-	-	-	-
+471	1077	Lapland Longspur	Calcarius lapponicus	-	-	-	-
+472	1079	Smith's Longspur	Calcarius pictus	-	-	-	-
+473	1080	Thick-billed Longspur	Rhynchophanes mccownii	-	-	1556	McCown's Longspur
+474	433	Arctic Loon	Gavia arctica	-	-	-	-
+475	435	Common Loon	Gavia immer	-	-	-	-
+476	434	Pacific Loon	Gavia pacifica	-	-	-	-
+477	432	Red-throated Loon	Gavia stellata	-	-	-	-
+478	436	Yellow-billed Loon	Gavia adamsii	-	-	-	-
+479	820	Black-billed Magpie	Pica hudsonia	-	-	-	-
+480	821	Yellow-billed Magpie	Pica nuttalli	-	-	-	-
+481	39	Mallard	Anas platyrhynchos	-	-	-	-
+482	167	Puerto Rican Mango	Anthracothorax aurulentus	-	-	-	-
+483	168	Green Mango	Anthracothorax viridis	-	-	-	-
+484	166	Green-breasted Mango	Anthracothorax prevostii	-	-	-	-
+485	599	Eastern Marsh-Harrier	Circus spilonotus	-	-	-	-
+486	872	Brown-chested Martin	Progne tapera	-	-	-	-
+487	877	Caribbean Martin	Progne dominicensis	-	-	-	-
+488	876	Cuban Martin	Progne cryptoleuca	-	-	-	-
+489	875	Gray-breasted Martin	Progne chalybea	-	-	-	-
+490	873	Purple Martin	Progne subis	-	-	-	-
+491	874	Southern Martin	Progne elegans	-	-	-	-
+492	1150	Chihuahuan Meadowlark	Sturnella lilianae	-	-	-	-
+493	1151	Eastern Meadowlark	Sturnella magna	-	-	-	-
+494	1152	Western Meadowlark	Sturnella neglecta	-	-	-	-
+495	71	Common Merganser	Mergus merganser	-	-	-	-
+496	70	Hooded Merganser	Lophodytes cucullatus	-	-	-	-
+497	72	Red-breasted Merganser	Mergus serrator	-	-	-	-
+498	717	Merlin	Falco columbarius	-	-	-	-
+499	855	Millerbird	Acrocephalus familiaris	-	-	-	-
+500	944	Bahama Mockingbird	Mimus gundlachii	-	-	-	-
+501	932	Blue Mockingbird	Melanotis caerulescens	-	-	-	-
+502	945	Northern Mockingbird	Mimus polyglottos	-	-	-	-
+503	210	Eurasian Moorhen	Gallinula chloropus	-	-	995	Common Moorhen
+504	173	Amethyst-throated Mountain-gem	Lampornis amethystinus	-	-	-	-
+505	174	Blue-throated Mountain-gem	Lampornis clemenciae	-	-	1270	Blue-throated Hummingbird
+506	342	Common Murre	Uria aalge	-	-	-	-
+507	343	Thick-billed Murre	Uria lomvia	-	-	-	-
+508	353	Ancient Murrelet	Synthliboramphus antiquus	-	-	-	-
+509	352	Craveri's Murrelet	Synthliboramphus craveri	-	-	-	-
+510	351	Guadalupe Murrelet	Synthliboramphus hypoleucus	-	-	1163	Xantus's Murrelet
+511	349	Kittlitz's Murrelet	Brachyramphus brevirostris	-	-	-	-
+512	347	Long-billed Murrelet	Brachyramphus perdix	-	-	-	-
+513	348	Marbled Murrelet	Brachyramphus marmoratus	-	-	-	-
+514	350	Scripps's Murrelet	Synthliboramphus scrippsi	-	-	-	-
+515	154	White-throated Needletail	Hirundapus caudacutus	-	-	-	-
+516	134	Antillean Nighthawk	Chordeiles gundlachii	-	-	-	-
+517	133	Common Nighthawk	Chordeiles minor	-	-	-	-
+518	132	Lesser Nighthawk	Chordeiles acutipennis	-	-	-	-
+519	568	Black-crowned Night-Heron	Nycticorax nycticorax	-	-	-	-
+520	571	Japanese Night-Heron	Gorsachius goisagi	-	-	-	-
+521	572	Malayan Night-Heron	Gorsachius melanolophus	-	-	-	-
+522	569	Nankeen Night-Heron	Nycticorax caledonicus	-	-	-	-
+523	570	Yellow-crowned Night-Heron	Nyctanassa violacea	-	-	-	-
+524	962	Black-headed Nightingale-Thrush	Catharus mexicanus	-	-	-	-
+525	961	Orange-billed Nightingale-Thrush	Catharus aurantiirostris	-	-	-	-
+526	139	Buff-collared Nightjar	Antrostomus ridgwayi	1237	Caprimulgus ridgwayi	-	-
+527	144	Gray Nightjar	Caprimulgus jotaka	1241	Caprimulgus indicus	-	-
+528	142	Puerto Rican Nightjar	Antrostomus noctitherus	1240	Caprimulgus noctitherus	-	-
+529	143	White-tailed Nightjar	Hydropsalis cayennensis	-	-	-	-
+530	398	Black Noddy	Anous minutus	-	-	-	-
+531	399	Blue-gray Noddy	Anous ceruleus	1125	Procelsterna cerulea	-	-
+532	397	Brown Noddy	Anous stolidus	-	-	-	-
+533	1040	Kauai Nukupu'u	Hemignathus hanapepe	-	-	-	-
+534	1042	Maui Nukupu'u	Hemignathus affinis	-	-	-	-
+535	1041	O'ahu Nukupu'u	Hemignathus lucidus	-	-	1755	Nukupuu
+536	819	Clark's Nutcracker	Nucifraga columbiana	-	-	-	-
+537	910	Brown-headed Nuthatch	Sitta pusilla	-	-	-	-
+538	909	Pygmy Nuthatch	Sitta pygmaea	-	-	-	-
+539	907	Red-breasted Nuthatch	Sitta canadensis	-	-	-	-
+540	908	White-breasted Nuthatch	Sitta carolinensis	-	-	-	-
+541	958	Oloma'o	Myadestes lanaiensis	-	-	1500	Olomao
+542	959	'Ōma'o	Myadestes obscurus	-	-	1501	Omao
+543	1160	Altamira Oriole	Icterus gularis	-	-	-	-
+544	1161	Audubon's Oriole	Icterus graduacauda	-	-	-	-
+545	1162	Baltimore Oriole	Icterus galbula	-	-	-	-
+546	1163	Black-backed Oriole	Icterus abeillei	-	-	-	-
+547	1155	Black-vented Oriole	Icterus wagleri	-	-	-	-
+548	1159	Bullock's Oriole	Icterus bullockii	-	-	-	-
+549	1157	Hooded Oriole	Icterus cucullatus	-	-	-	-
+550	1156	Orchard Oriole	Icterus spurius	-	-	-	-
+551	1154	Puerto Rican Oriole	Icterus portoricensis	-	-	-	-
+552	1164	Scott's Oriole	Icterus parisorum	-	-	-	-
+553	1158	Streak-backed Oriole	Icterus pustulatus	-	-	-	-
+554	588	Osprey	Pandion haliaetus	-	-	-	-
+555	1038	'Ō'ū	Psittirostra psittacea	-	-	1748	Ou
+556	1180	Ovenbird	Seiurus aurocapilla	-	-	-	-
+557	631	Barn Owl	Tyto alba	-	-	-	-
+558	647	Barred Owl	Strix varia	-	-	-	-
+559	653	Boreal Owl	Aegolius funereus	-	-	-	-
+560	645	Burrowing Owl	Athene cunicularia	-	-	-	-
+561	644	Elf Owl	Micrathene whitneyi	-	-	-	-
+562	634	Flammulated Owl	Psiloscops flammeolus	1208	Otus flammeolus	-	-
+563	649	Great Gray Owl	Strix nebulosa	-	-	-	-
+564	639	Great Horned Owl	Bubo virginianus	-	-	-	-
+565	650	Long-eared Owl	Asio otus	-	-	-	-
+566	648	Mottled Owl	Strix virgata	1221	Ciccaba virgata	-	-
+567	641	Northern Hawk Owl	Surnia ulula	-	-	-	-
+568	654	Northern Saw-whet Owl	Aegolius acadicus	-	-	-	-
+569	635	Puerto Rican Owl	Gymnasio nudipes	-	-	-	-
+570	652	Short-eared Owl	Asio flammeus	-	-	-	-
+571	640	Snowy Owl	Bubo scandiacus	-	-	-	-
+572	646	Spotted Owl	Strix occidentalis	-	-	-	-
+573	651	Stygian Owl	Asio stygius	-	-	-	-
+574	236	American Oystercatcher	Haematopus palliatus	-	-	-	-
+575	237	Black Oystercatcher	Haematopus bachmani	-	-	-	-
+576	235	Eurasian Oystercatcher	Haematopus ostralegus	-	-	-	-
+577	1031	Palila	Loxioides bailleui	-	-	-	-
+578	162	Antillean Palm-Swift	Tachornis phoenicobia	-	-	-	-
+579	1039	Maui Parrotbill	Pseudonestor xanthophrys	-	-	-	-
+580	1209	Northern Parula	Setophaga americana	1569	Parula americana	-	-
+581	1210	Tropical Parula	Setophaga pitiayumi	1570	Parula pitiayumi	-	-
+582	136	Common Pauraque	Nyctidromus albicollis	-	-	-	-
+583	544	American White Pelican	Pelecanus erythrorhynchos	-	-	-	-
+584	545	Brown Pelican	Pelecanus occidentalis	-	-	-	-
+585	480	Bermuda Petrel	Pterodroma cahow	-	-	-	-
+586	481	Black-capped Petrel	Pterodroma hasitata	-	-	-	-
+587	486	Black-winged Petrel	Pterodroma nigripennis	-	-	-	-
+588	485	Bonin Petrel	Pterodroma hypoleuca	-	-	-	-
+589	494	Bulwer's Petrel	Bulweria bulwerii	-	-	-	-
+590	489	Cook's Petrel	Pterodroma cookii	-	-	-	-
+591	487	Fea's Petrel	Pterodroma feae	-	-	-	-
+592	490	Gould's Petrel	Pterodroma leucoptera	-	-	-	-
+593	473	Gray-faced Petrel	Pterodroma gouldi	-	-	-	-
+594	483	Hawaiian Petrel	Pterodroma sandwichensis	-	-	-	-
+595	477	Herald Petrel	Pterodroma heraldica	831	Pterodroma arminjoniana	-	-
+596	495	Jouanin's Petrel	Bulweria fallax	-	-	-	-
+597	482	Juan Fernandez Petrel	Pterodroma externa	-	-	-	-
+598	475	Kermadec Petrel	Pterodroma neglecta	-	-	-	-
+599	479	Mottled Petrel	Pterodroma inexpectata	-	-	-	-
+600	478	Murphy's Petrel	Pterodroma ultima	-	-	-	-
+601	497	Parkinson's Petrel	Procellaria parkinsoni	-	-	-	-
+602	492	Phoenix Petrel	Pterodroma alba	-	-	-	-
+603	474	Providence Petrel	Pterodroma solandri	-	-	-	-
+604	491	Stejneger's Petrel	Pterodroma longirostris	-	-	-	-
+605	493	Tahiti Petrel	Pseudobulweria rostrata	845	Pterodroma rostrata	-	-
+606	476	Trindade Petrel	Pterodroma arminjoniana	-	-	831	Herald Petrel
+607	496	White-chinned Petrel	Procellaria aequinoctialis	-	-	-	-
+608	484	White-necked Petrel	Pterodroma cervicalis	-	-	-	-
+609	488	Zino's Petrel	Pterodroma madeira	-	-	-	-
+610	765	Cuban Pewee	Contopus caribaeus	-	-	-	-
+611	762	Greater Pewee	Contopus pertinax	-	-	-	-
+612	766	Hispaniolan Pewee	Contopus hispaniolensis	-	-	-	-
+613	767	Lesser Antillean Pewee	Contopus latirostris	-	-	-	-
+614	904	Phainopepla	Phainopepla nitens	-	-	-	-
+615	333	Red Phalarope	Phalaropus fulicarius	-	-	-	-
+616	332	Red-necked Phalarope	Phalaropus lobatus	-	-	-	-
+617	331	Wilson's Phalarope	Phalaropus tricolor	-	-	-	-
+618	780	Black Phoebe	Sayornis nigricans	-	-	-	-
+619	781	Eastern Phoebe	Sayornis phoebe	-	-	-	-
+620	782	Say's Phoebe	Sayornis saya	-	-	-	-
+621	93	Band-tailed Pigeon	Patagioenas fasciata	-	-	-	-
+622	92	Plain Pigeon	Patagioenas inornata	-	-	-	-
+623	91	Red-billed Pigeon	Patagioenas flavirostris	-	-	-	-
+624	89	Scaly-naped Pigeon	Patagioenas squamosa	-	-	-	-
+625	90	White-crowned Pigeon	Patagioenas leucocephala	-	-	-	-
+626	45	Northern Pintail	Anas acuta	-	-	-	-
+627	44	White-cheeked Pintail	Anas bahamensis	-	-	-	-
+628	1013	American Pipit	Anthus rubescens	-	-	-	-
+629	1010	Olive-backed Pipit	Anthus hodgsoni	-	-	-	-
+630	1011	Pechora Pipit	Anthus gustavi	-	-	-	-
+631	1012	Red-throated Pipit	Anthus cervinus	-	-	-	-
+632	1014	Sprague's Pipit	Anthus spragueii	-	-	-	-
+633	1009	Tree Pipit	Anthus trivialis	-	-	-	-
+634	242	Black-bellied Plover	Pluvialis squatarola	-	-	-	-
+635	255	Collared Plover	Charadrius collaris	-	-	-	-
+636	248	Common Ringed Plover	Charadrius hiaticula	-	-	-	-
+637	256	Kentish Plover	Charadrius alexandrinus	-	-	1012	Snowy Plover
+638	251	Little Ringed Plover	Charadrius dubius	-	-	-	-
+639	257	Mountain Plover	Charadrius montanus	-	-	-	-
+640	250	Piping Plover	Charadrius melodus	-	-	-	-
+641	249	Semipalmated Plover	Charadrius semipalmatus	-	-	-	-
+642	258	Snowy Plover	Charadrius nivosus	1012	Charadrius alexandrinus	-	-
+643	254	Wilson's Plover	Charadrius wilsonia	-	-	-	-
+644	50	Baer's Pochard	Aythya baeri	-	-	-	-
+645	49	Common Pochard	Aythya ferina	-	-	-	-
+646	566	Chinese Pond-Heron	Ardeola bacchus	-	-	-	-
+647	137	Common Poorwill	Phalaenoptilus nuttallii	-	-	-	-
+648	1026	Po'ouli	Melamprosops phaeosoma	-	-	1768	Poo-uli
+649	960	Puaiohi	Myadestes palmeri	-	-	-	-
+650	360	Atlantic Puffin	Fratercula arctica	-	-	-	-
+651	361	Horned Puffin	Fratercula corniculata	-	-	-	-
+652	362	Tufted Puffin	Fratercula cirrhata	-	-	-	-
+653	643	Ferruginous Pygmy-Owl	Glaucidium brasilianum	-	-	-	-
+654	642	Northern Pygmy-Owl	Glaucidium gnoma	-	-	-	-
+655	1246	Pyrrhuloxia	Cardinalis sinuatus	-	-	-	-
+656	102	Bridled Quail-Dove	Geotrygon mystacea	-	-	-	-
+657	101	Key West Quail-Dove	Geotrygon chrysia	-	-	-	-
+658	100	Ruddy Quail-Dove	Geotrygon montana	-	-	-	-
+659	660	Eared Quetzal	Euptilotis neoxenus	-	-	1285	Eared Quetzel
+660	220	Black Rail	Laterallus jamaicensis	-	-	-	-
+661	198	Buff-banded Rail	Gallirallus philippensis	-	-	-	-
+662	205	Clapper Rail	Rallus crepitans	984	Rallus longirostris	-	-
+663	199	Guam Rail	Gallirallus owstoni	-	-	-	-
+664	204	King Rail	Rallus elegans	-	-	-	-
+665	203	Ridgway's Rail	Rallus obsoletus	-	-	-	-
+666	201	Spotted Rail	Pardirallus maculatus	-	-	-	-
+667	206	Virginia Rail	Rallus limicola	-	-	-	-
+668	218	Yellow Rail	Coturnicops noveboracensis	-	-	-	-
+669	829	Chihuahuan Raven	Corvus cryptoleucus	-	-	-	-
+670	830	Common Raven	Corvus corax	-	-	-	-
+671	344	Razorbill	Alca torda	-	-	-	-
+672	48	Redhead	Aythya americana	-	-	-	-
+673	1066	Common Redpoll	Acanthis flammea	-	-	-	-
+674	1067	Hoary Redpoll	Acanthis hornemanni	-	-	-	-
+675	328	Common Redshank	Tringa totanus	-	-	-	-
+676	324	Spotted Redshank	Tringa erythropus	-	-	-	-
+677	1205	American Redstart	Setophaga ruticilla	-	-	-	-
+678	995	Common Redstart	Phoenicurus phoenicurus	-	-	-	-
+679	1236	Painted Redstart	Myioborus pictus	-	-	-	-
+680	1237	Slate-throated Redstart	Myioborus miniatus	-	-	-	-
+681	973	Redwing	Turdus iliacus	-	-	-	-
+682	559	Pacific Reef-Heron	Egretta sacra	-	-	915	Pacific Reef-Egret
+683	560	Western Reef-Heron	Egretta gularis	-	-	-	-
+684	117	Greater Roadrunner	Geococcyx californianus	-	-	-	-
+685	977	American Robin	Turdus migratorius	-	-	-	-
+686	986	European Robin	Erithacus rubecula	-	-	-	-
+687	976	Rufous-backed Robin	Turdus rufopalliatus	-	-	-	-
+688	988	Rufous-tailed Robin	Larvivora sibilans	1488	Luscinia sibilans	-	-
+689	987	Siberian Blue Robin	Larvivora cyane	1491	Luscinia cyane	-	-
+690	999	Blue Rock-Thrush	Monticola solitarius	-	-	-	-
+691	1024	Common Rosefinch	Carpodacus erythrinus	-	-	-	-
+692	1025	Pallas's Rosefinch	Carpodacus roseus	-	-	-	-
+693	1058	Asian Rosy-Finch	Leucosticte arctoa	-	-	-	-
+694	1060	Black Rosy-Finch	Leucosticte atrata	-	-	-	-
+695	1061	Brown-capped Rosy-Finch	Leucosticte australis	-	-	-	-
+696	1059	Gray-crowned Rosy-Finch	Leucosticte tephrocotis	-	-	-	-
+697	990	Siberian Rubythroat	Calliope calliope	1489	Luscinia calliope	-	-
+698	282	Ruff	Calidris pugnax	1080	Philomachus pugnax	-	-
+699	291	Sanderling	Calidris alba	-	-	-	-
+700	295	Baird's Sandpiper	Calidris bairdii	-	-	-	-
+701	283	Broad-billed Sandpiper	Calidris falcinellus	1078	Limicola falcinellus	-	-
+702	299	Buff-breasted Sandpiper	Calidris subruficollis	1079	Tryngites subruficollis	-	-
+703	316	Common Sandpiper	Actitis hypoleucos	-	-	-	-
+704	286	Curlew Sandpiper	Calidris ferruginea	-	-	-	-
+705	318	Green Sandpiper	Tringa ochropus	-	-	-	-
+706	297	Least Sandpiper	Calidris minutilla	-	-	-	-
+707	330	Marsh Sandpiper	Tringa stagnatilis	-	-	-	-
+708	300	Pectoral Sandpiper	Calidris melanotos	-	-	-	-
+709	294	Purple Sandpiper	Calidris maritima	-	-	-	-
+710	293	Rock Sandpiper	Calidris ptilocnemis	-	-	-	-
+711	301	Semipalmated Sandpiper	Calidris pusilla	-	-	-	-
+712	284	Sharp-tailed Sandpiper	Calidris acuminata	-	-	-	-
+713	319	Solitary Sandpiper	Tringa solitaria	-	-	-	-
+714	289	Spoon-billed Sandpiper	Calidris pygmea	1077	Eurynorhynchus pygmeus	-	-
+715	317	Spotted Sandpiper	Actitis macularius	-	-	-	-
+716	285	Stilt Sandpiper	Calidris himantopus	-	-	-	-
+717	315	Terek Sandpiper	Xenus cinereus	-	-	-	-
+718	263	Upland Sandpiper	Bartramia longicauda	-	-	-	-
+719	302	Western Sandpiper	Calidris mauri	-	-	-	-
+720	298	White-rumped Sandpiper	Calidris fuscicollis	-	-	-	-
+721	329	Wood Sandpiper	Tringa glareola	-	-	-	-
+722	253	Greater Sand-Plover	Charadrius leschenaultii	-	-	-	-
+723	252	Lesser Sand-Plover	Charadrius mongolus	-	-	-	-
+724	692	Red-breasted Sapsucker	Sphyrapicus ruber	-	-	-	-
+725	691	Red-naped Sapsucker	Sphyrapicus nuchalis	-	-	-	-
+726	689	Williamson's Sapsucker	Sphyrapicus thyroideus	-	-	-	-
+727	690	Yellow-bellied Sapsucker	Sphyrapicus varius	-	-	-	-
+728	53	Greater Scaup	Aythya marila	-	-	-	-
+729	54	Lesser Scaup	Aythya affinis	-	-	-	-
+730	633	Oriental Scops-Owl	Otus sunia	-	-	-	-
+731	64	Black Scoter	Melanitta americana	-	-	-	-
+732	63	Common Scoter	Melanitta nigra	-	-	-	-
+733	62	Stejneger's Scoter	Melanitta stejneger	-	-	-	-
+734	60	Surf Scoter	Melanitta perspicillata	-	-	-	-
+735	61	White-winged Scoter	Melanitta deglandi	795	Melanitta fusca	-	-
+736	638	Eastern Screech-Owl	Megascops asio	-	-	-	-
+737	637	Western Screech-Owl	Megascops kennicottii	-	-	-	-
+738	636	Whiskered Screech-Owl	Megascops trichopsis	-	-	-	-
+739	816	California Scrub-Jay	Aphelocoma californica	-	-	1398	Western Scrub-Jay
+740	814	Florida Scrub-Jay	Aphelocoma coerulescens	-	-	-	-
+741	815	Island Scrub-Jay	Aphelocoma insularis	-	-	-	-
+742	817	Woodhouse's Scrub-Jay	Aphelocoma woodhouseii	-	-	-	-
+743	608	Steller's Sea-Eagle	Haliaeetus pelagicus	-	-	-	-
+744	1266	Morelet's Seedeater	Sporophila morelleti	-	-	-	-
+745	513	Audubon's Shearwater	Puffinus lherminieri	-	-	-	-
+746	514	Barolo Shearwater	Puffinus baroli	-	-	-	-
+747	512	Black-vented Shearwater	Puffinus opisthomelas	-	-	-	-
+748	511	Bryan's Shearwater	Puffinus bryani	-	-	-	-
+749	502	Buller's Shearwater	Ardenna bulleri	856	Puffinus bulleri	-	-
+750	500	Cape Verde Shearwater	Calonectris edwardsii	-	-	-	-
+751	508	Christmas Shearwater	Puffinus nativitatis	-	-	-	-
+752	499	Cory's Shearwater	Calonectris diomedea	-	-	-	-
+753	507	Flesh-footed Shearwater	Ardenna carneipes	853	Puffinus carneipes	-	-
+754	505	Great Shearwater	Ardenna gravis	854	Puffinus gravis	-	-
+755	509	Manx Shearwater	Puffinus puffinus	-	-	-	-
+756	510	Newell's Shearwater	Puffinus newelli	-	-	-	-
+757	506	Pink-footed Shearwater	Ardenna creatopus	852	Puffinus creatopus	-	-
+758	503	Short-tailed Shearwater	Ardenna tenuirostris	858	Puffinus tenuirostris	-	-
+759	504	Sooty Shearwater	Ardenna grisea	857	Puffinus griseus	-	-
+760	498	Streaked Shearwater	Calonectris leucomelas	-	-	-	-
+761	501	Wedge-tailed Shearwater	Ardenna pacifica	855	Puffinus pacificus	-	-
+762	31	Northern Shoveler	Spatula clypeata	775	Anas clypeata	-	-
+763	804	Brown Shrike	Lanius cristatus	-	-	-	-
+764	805	Loggerhead Shrike	Lanius ludovicianus	-	-	-	-
+765	806	Northern Shrike	Lanius borealis	1372	Lanius excubitor	-	-
+767	1071	Eurasian Siskin	Spinus spinus	-	-	-	-
+768	1072	Pine Siskin	Spinus pinus	-	-	-	-
+769	424	Black Skimmer	Rynchops niger	-	-	-	-
+770	335	Great Skua	Stercorarius skua	-	-	-	-
+771	336	South Polar Skua	Stercorarius maccormicki	-	-	-	-
+772	847	Eurasian Skylark	Alauda arvensis	-	-	1412	Sky Lark
+773	69	Smew	Mergellus albellus	-	-	-	-
+774	312	Common Snipe	Gallinago gallinago	-	-	-	-
+775	306	Jack Snipe	Lymnocryptes minimus	-	-	-	-
+776	310	Pin-tailed Snipe	Gallinago stenura	-	-	-	-
+777	309	Solitary Snipe	Gallinago solitaria	-	-	-	-
+778	311	Swinhoe's Snipe	Gallinago megala	-	-	-	-
+779	313	Wilson's Snipe	Gallinago delicata	-	-	-	-
+780	956	Brown-backed Solitaire	Myadestes occidentalis	-	-	-	-
+781	955	Townsend's Solitaire	Myadestes townsendi	-	-	-	-
+782	208	Sora	Porzana carolina	-	-	-	-
+783	1111	American Tree Sparrow	Spizelloides arborea	1637	Spizella arborea	-	-
+784	1097	Bachman's Sparrow	Peucaea aestivalis	-	-	-	-
+785	1125	Baird's Sparrow	Centronyx bairdii	1652	Ammodramus bairdii	-	-
+786	1119	Bell's Sparrow	Artemisiospiza belli	-	-	-	-
+787	1106	Black-chinned Sparrow	Spizella atrogularis	-	-	-	-
+788	1101	Black-throated Sparrow	Amphispiza bilineata	-	-	-	-
+789	1095	Botteri's Sparrow	Peucaea botterii	-	-	-	-
+790	1108	Brewer's Sparrow	Spizella breweri	-	-	-	-
+791	1096	Cassin's Sparrow	Peucaea cassinii	-	-	-	-
+792	1104	Chipping Sparrow	Spizella passerina	-	-	-	-
+793	1105	Clay-colored Sparrow	Spizella pallida	-	-	-	-
+794	1107	Field Sparrow	Spizella pusilla	-	-	-	-
+795	1100	Five-striped Sparrow	Amphispizopsis quinquestriata	1646	Amphispiza quinquestriata	-	-
+796	1110	Fox Sparrow	Passerella iliaca	-	-	-	-
+797	1115	Golden-crowned Sparrow	Zonotrichia atricapilla	-	-	-	-
+798	1098	Grasshopper Sparrow	Ammodramus savannarum	-	-	-	-
+799	1116	Harris's Sparrow	Zonotrichia querula	-	-	-	-
+800	1126	Henslow's Sparrow	Centronyx henslowii	1653	Ammodramus henslowii	-	-
+801	1102	Lark Sparrow	Chondestes grammacus	-	-	-	-
+802	1121	LeConte's Sparrow	Ammospiza leconteii	-	-	-	-
+803	1129	Lincoln's Sparrow	Melospiza lincolnii	-	-	-	-
+804	1123	Nelson's Sparrow	Ammospiza nelsoni	1655	Ammodramus nelsoni	-	-
+805	1099	Olive Sparrow	Arremonops rufivirgatus	-	-	-	-
+806	1134	Rufous-crowned Sparrow	Aimophila ruficeps	-	-	-	-
+807	1094	Rufous-winged Sparrow	Peucaea carpalis	-	-	-	-
+808	1118	Sagebrush Sparrow	Artemisiospiza nevadensis	-	-	-	-
+809	1124	Saltmarsh Sparrow	Ammospiza caudacuta	1656	Ammodramus caudacutus	-	-
+810	1127	Savannah Sparrow	Passerculus sandwichensis	-	-	-	-
+811	1122	Seaside Sparrow	Ammospiza maritima	-	-	-	-
+812	1128	Song Sparrow	Melospiza melodia	-	-	-	-
+813	1130	Swamp Sparrow	Melospiza georgiana	-	-	-	-
+814	1120	Vesper Sparrow	Pooecetes gramineus	-	-	-	-
+815	1114	White-crowned Sparrow	Zonotrichia leucophrys	-	-	-	-
+816	1117	White-throated Sparrow	Zonotrichia albicollis	-	-	-	-
+817	1109	Worthen's Sparrow	Spizella wortheni	-	-	-	-
+818	600	Chinese Sparrowhawk	Accipiter soloensis	-	-	947	Gray Frog-Hawk
+819	601	Japanese Sparrowhawk	Accipiter gularis	-	-	-	-
+820	1142	Puerto Rican Spindalis	Spindalis portoricensis	-	-	-	-
+821	1141	Western Spindalis	Spindalis zena	-	-	-	-
+822	580	Roseate Spoonbill	Platalea ajaja	-	-	-	-
+823	947	Chestnut-cheeked Starling	Agropsar philippensis	1535	Sturnus philippensis	-	-
+824	948	White-cheeked Starling	Spodiopsar cineraceus	1536	Sturnus cineraceus	-	-
+825	172	Plain-capped Starthroat	Heliomaster constantii	-	-	-	-
+826	232	Black-necked Stilt	Himantopus mexicanus	-	-	-	-
+827	231	Black-winged Stilt	Himantopus himantopus	-	-	-	-
+828	296	Little Stint	Calidris minuta	-	-	-	-
+829	288	Long-toed Stint	Calidris subminuta	-	-	-	-
+830	290	Red-necked Stint	Calidris ruficollis	-	-	-	-
+831	287	Temminck's Stint	Calidris temminckii	-	-	-	-
+832	996	Asian Stonechat	Saxicola maurus	-	-	-	-
+833	518	Wood Stork	Mycteria americana	-	-	-	-
+834	463	Ashy Storm-Petrel	Hydrobates homochroa	874	Oceanodroma homochroa	-	-
+835	464	Band-rumped Storm-Petrel	Hydrobates castro	875	Oceanodroma castro	-	-
+836	466	Black Storm-Petrel	Hydrobates melania	878	Oceanodroma melania	-	-
+837	454	Black-bellied Storm-Petrel	Fregetta tropica	-	-	-	-
+838	457	European Storm-Petrel	Hydrobates pelagicus	-	-	-	-
+839	458	Fork-tailed Storm-Petrel	Hydrobates furcatus	870	Oceanodroma furcata	-	-
+840	461	Leach's Storm-Petrel	Hydrobates leucorhous	873	Oceanodroma leucorhoa	-	-
+841	469	Least Storm-Petrel	Hydrobates microsoma	880	Oceanodroma microsoma	-	-
+842	467	Matsudaira's Storm-Petrel	Hydrobates matsudairae	877	Oceanodroma matsudairae	-	-
+843	455	Polynesian Storm-Petrel	Nesofregetta fuliginosa	-	-	-	-
+844	459	Ringed Storm-Petrel	Hydrobates hornbyi	871	Oceanodroma hornbyi	-	-
+845	460	Swinhoe's Storm-Petrel	Hydrobates monorhis	872	Oceanodroma monorhis	-	-
+846	462	Townsend's Storm-Petrel	Hydrobates socorroensis	-	-	-	-
+847	468	Tristram's Storm-Petrel	Hydrobates tristrami	879	Oceanodroma tristrami	-	-
+848	465	Wedge-rumped Storm-Petrel	Hydrobates tethys	876	Oceanodroma tethys	-	-
+849	453	White-bellied Storm-Petrel	Fregetta grallaria	-	-	-	-
+850	452	White-faced Storm-Petrel	Pelagodroma marina	-	-	-	-
+851	451	Wilson's Storm-Petrel	Oceanites oceanicus	-	-	-	-
+852	281	Surfbird	Calidris virgata	1057	Aphriza virgata	-	-
+853	867	Bahama Swallow	Tachycineta cyaneoviridis	-	-	-	-
+854	865	Bank Swallow	Riparia riparia	-	-	-	-
+855	878	Barn Swallow	Hirundo rustica	-	-	-	-
+856	870	Blue-and-white Swallow	Pygochelidon cyanoleuca	-	-	-	-
+857	881	Cave Swallow	Petrochelidon fulva	-	-	-	-
+858	880	Cliff Swallow	Petrochelidon pyrrhonota	-	-	-	-
+859	869	Mangrove Swallow	Tachycineta albilinea	-	-	-	-
+860	871	Northern Rough-winged Swallow	Stelgidopteryx serripennis	-	-	-	-
+861	866	Tree Swallow	Tachycineta bicolor	-	-	-	-
+862	868	Violet-green Swallow	Tachycineta thalassina	-	-	-	-
+863	216	Purple Swamphen	Porphyrio porphyrio	-	-	-	-
+864	21	Trumpeter Swan	Cygnus buccinator	-	-	-	-
+865	22	Tundra Swan	Cygnus columbianus	-	-	-	-
+866	23	Whooper Swan	Cygnus cygnus	-	-	-	-
+867	160	Alpine Swift	Apus melba	-	-	-	-
+868	148	Black Swift	Cypseloides niger	-	-	-	-
+869	151	Chimney Swift	Chaetura pelagica	-	-	-	-
+870	158	Common Swift	Apus apus	-	-	-	-
+871	159	Fork-tailed Swift	Apus pacificus	-	-	-	-
+872	153	Short-tailed Swift	Chaetura brachyura	-	-	-	-
+873	152	Vaux's Swift	Chaetura vauxi	-	-	-	-
+874	149	White-collared Swift	Streptoprocne zonaris	-	-	-	-
+875	161	White-throated Swift	Aeronautes saxatalis	-	-	-	-
+876	156	Mariana Swiftlet	Aerodramus bartschi	-	-	-	-
+877	155	White-rumped Swiftlet	Aerodramus spodiopygius	-	-	-	-
+878	1243	Flame-colored Tanager	Piranga bidentata	-	-	-	-
+879	1239	Hepatic Tanager	Piranga flava	-	-	-	-
+880	1139	Puerto Rican Tanager	Nesospingus speculiferus	-	-	-	-
+881	1241	Scarlet Tanager	Piranga olivacea	-	-	-	-
+882	1240	Summer Tanager	Piranga rubra	-	-	-	-
+883	1242	Western Tanager	Piranga ludoviciana	-	-	-	-
+884	320	Gray-tailed Tattler	Tringa brevipes	-	-	-	-
+885	321	Wandering Tattler	Tringa incana	-	-	-	-
+886	27	Baikal Teal	Sibirionetta formosa	779	Anas formosa	-	-
+887	29	Blue-winged Teal	Spatula discors	773	Anas discors	-	-
+888	30	Cinnamon Teal	Spatula cyanoptera	774	Anas cyanoptera	-	-
+889	46	Green-winged Teal	Anas crecca	-	-	-	-
+890	404	Aleutian Tern	Onychoprion aleuticus	-	-	-	-
+891	417	Arctic Tern	Sterna paradisaea	-	-	-	-
+892	411	Black Tern	Chlidonias niger	-	-	-	-
+893	415	Black-naped Tern	Sterna sumatrana	-	-	-	-
+894	403	Bridled Tern	Onychoprion anaethetus	-	-	-	-
+895	409	Caspian Tern	Hydroprogne caspia	-	-	-	-
+896	416	Common Tern	Sterna hirundo	-	-	-	-
+897	422	Elegant Tern	Thalasseus elegans	-	-	-	-
+898	418	Forster's Tern	Sterna forsteri	-	-	-	-
+899	402	Gray-backed Tern	Onychoprion lunatus	-	-	-	-
+900	420	Great Crested Tern	Thalasseus bergii	-	-	-	-
+901	408	Gull-billed Tern	Gelochelidon nilotica	-	-	-	-
+902	410	Inca Tern	Larosterna inca	-	-	-	-
+903	407	Large-billed Tern	Phaetusa simplex	-	-	-	-
+904	406	Least Tern	Sternula antillarum	-	-	-	-
+905	405	Little Tern	Sternula albifrons	-	-	-	-
+906	414	Roseate Tern	Sterna dougallii	-	-	-	-
+907	419	Royal Tern	Thalasseus maximus	-	-	-	-
+908	421	Sandwich Tern	Thalasseus sandvicensis	-	-	-	-
+909	401	Sooty Tern	Onychoprion fuscatus	-	-	-	-
+910	413	Whiskered Tern	Chlidonias hybrida	1138	Chlidonias hybridus	-	-
+911	400	White Tern	Gygis alba	-	-	-	-
+912	412	White-winged Tern	Chlidonias leucopterus	-	-	-	-
+913	939	Bendire's Thrasher	Toxostoma bendirei	-	-	-	-
+914	937	Brown Thrasher	Toxostoma rufum	-	-	-	-
+915	940	California Thrasher	Toxostoma redivivum	-	-	-	-
+916	942	Crissal Thrasher	Toxostoma crissale	-	-	-	-
+917	936	Curve-billed Thrasher	Toxostoma curvirostre	-	-	-	-
+918	941	LeConte's Thrasher	Toxostoma lecontei	-	-	1532	Le Conte's Thrasher
+919	938	Long-billed Thrasher	Toxostoma longirostre	-	-	-	-
+920	935	Pearly-eyed Thrasher	Margarops fuscatus	-	-	-	-
+921	943	Sage Thrasher	Oreoscoptes montanus	-	-	-	-
+922	980	Aztec Thrush	Ridgwayia pinicola	-	-	-	-
+923	965	Bicknell's Thrush	Catharus bicknelli	-	-	-	-
+924	974	Clay-colored Thrush	Turdus grayi	-	-	-	-
+925	970	Dusky Thrush	Turdus eunomus	1512	Turdus naumanni	-	-
+926	969	Eyebrowed Thrush	Turdus obscurus	-	-	-	-
+927	964	Gray-cheeked Thrush	Catharus minimus	-	-	-	-
+928	967	Hermit Thrush	Catharus guttatus	-	-	-	-
+929	971	Naumann's Thrush	Turdus naumanni	-	-	1512	Dusky Thrush
+930	978	Red-legged Thrush	Turdus plumbeus	-	-	-	-
+931	966	Swainson's Thrush	Catharus ustulatus	-	-	-	-
+932	979	Varied Thrush	Ixoreus naevius	-	-	-	-
+933	975	White-throated Thrush	Turdus assimilis	-	-	-	-
+934	968	Wood Thrush	Hylocichla mustelina	-	-	-	-
+935	552	Bare-throated Tiger-Heron	Tigrisoma mexicanum	-	-	-	-
+936	845	Black-crested Titmouse	Baeolophus atricristatus	-	-	-	-
+937	841	Bridled Titmouse	Baeolophus wollweberi	-	-	-	-
+938	843	Juniper Titmouse	Baeolophus ridgwayi	-	-	-	-
+939	842	Oak Titmouse	Baeolophus inornatus	-	-	-	-
+940	844	Tufted Titmouse	Baeolophus bicolor	-	-	-	-
+941	725	Masked Tityra	Tityra semifasciata	-	-	-	-
+942	1132	Abert's Towhee	Melozone aberti	-	-	-	-
+943	1133	California Towhee	Melozone crissalis	-	-	-	-
+944	1131	Canyon Towhee	Melozone fusca	-	-	-	-
+945	1137	Eastern Towhee	Pipilo erythrophthalmus	-	-	-	-
+946	1135	Green-tailed Towhee	Pipilo chlorurus	-	-	-	-
+947	1136	Spotted Towhee	Pipilo maculatus	-	-	-	-
+948	659	Elegant Trogon	Trogon elegans	-	-	-	-
+949	428	Red-billed Tropicbird	Phaethon aethereus	-	-	-	-
+950	429	Red-tailed Tropicbird	Phaethon rubricauda	-	-	-	-
+951	427	White-tailed Tropicbird	Phaethon lepturus	-	-	-	-
+952	278	Black Turnstone	Arenaria melanocephala	-	-	-	-
+953	277	Ruddy Turnstone	Arenaria interpres	-	-	-	-
+954	94	Oriental Turtle-Dove	Streptopelia orientalis	-	-	-	-
+955	963	Veery	Catharus fuscescens	-	-	-	-
+956	832	Verdin	Auriparus flaviceps	-	-	-	-
+957	165	Mexican Violetear	Colibri thalassinus	-	-	1255	Green Violetear
+958	790	Bell's Vireo	Vireo bellii	-	-	-	-
+959	785	Black-capped Vireo	Vireo atricapilla	-	-	-	-
+960	801	Black-whiskered Vireo	Vireo altiloquus	-	-	-	-
+961	795	Blue-headed Vireo	Vireo solitarius	-	-	-	-
+962	794	Cassin's Vireo	Vireo cassinii	-	-	-	-
+963	788	Cuban Vireo	Vireo gundlachii	-	-	-	-
+964	791	Gray Vireo	Vireo vicinior	-	-	-	-
+965	792	Hutton's Vireo	Vireo huttoni	-	-	-	-
+966	797	Philadelphia Vireo	Vireo philadelphicus	-	-	-	-
+967	796	Plumbeous Vireo	Vireo plumbeus	-	-	-	-
+968	789	Puerto Rican Vireo	Vireo latimeri	-	-	-	-
+969	799	Red-eyed Vireo	Vireo olivaceus	-	-	-	-
+970	787	Thick-billed Vireo	Vireo crassirostris	-	-	-	-
+971	798	Warbling Vireo	Vireo gilvus	-	-	-	-
+972	786	White-eyed Vireo	Vireo griseus	-	-	-	-
+973	800	Yellow-green Vireo	Vireo flavoviridis	-	-	-	-
+974	793	Yellow-throated Vireo	Vireo flavifrons	-	-	-	-
+975	802	Yucatan Vireo	Vireo magister	-	-	-	-
+976	584	Black Vulture	Coragyps atratus	-	-	-	-
+977	585	Turkey Vulture	Cathartes aura	-	-	-	-
+978	1006	Citrine Wagtail	Motacilla citreola	-	-	-	-
+979	1005	Eastern Yellow Wagtail	Motacilla tschutschensis	-	-	-	-
+980	1007	Gray Wagtail	Motacilla cinerea	-	-	-	-
+981	1008	White Wagtail	Motacilla alba	-	-	-	-
+982	1223	Adelaide's Warbler	Setophaga adelaidae	1585	Dendroica adelaidae	-	-
+983	853	Aguiguan Reed Warbler	Acrocephalus nijoi	-	-	-	-
+984	891	Arctic Warbler	Phylloscopus borealis	-	-	-	-
+985	1184	Bachman's Warbler	Vermivora bachmanii	-	-	-	-
+986	1212	Bay-breasted Warbler	Setophaga castanea	1590	Dendroica castanea	-	-
+987	1187	Black-and-white Warbler	Mniotilta varia	-	-	-	-
+988	1213	Blackburnian Warbler	Setophaga fusca	1582	Dendroica fusca	-	-
+989	1216	Blackpoll Warbler	Setophaga striata	1591	Dendroica striata	-	-
+990	1217	Black-throated Blue Warbler	Setophaga caerulescens	1575	Dendroica caerulescens	-	-
+991	1225	Black-throated Gray Warbler	Setophaga nigrescens	1577	Dendroica nigrescens	-	-
+992	1229	Black-throated Green Warbler	Setophaga virens	1579	Dendroica virens	-	-
+993	1186	Blue-winged Warbler	Vermivora cyanoptera	-	-	-	-
+994	857	Blyth's Reed Warbler	Acrocephalus dumetorum	-	-	-	-
+995	1233	Canada Warbler	Cardellina canadensis	1610	Wilsonia canadensis	-	-
+996	1207	Cape May Warbler	Setophaga tigrina	1574	Dendroica tigrina	-	-
+997	1208	Cerulean Warbler	Setophaga cerulea	1592	Dendroica cerulea	-	-
+998	1215	Chestnut-sided Warbler	Setophaga pensylvanica	1572	Dendroica pensylvanica	-	-
+999	1193	Colima Warbler	Leiothlypis crissalis	1566	Oreothlypis crissalis	-	-
+1000	1197	Connecticut Warbler	Oporornis agilis	-	-	-	-
+1001	1190	Crescent-chested Warbler	Oreothlypis superciliosa	-	-	-	-
+1002	888	Dusky Warbler	Phylloscopus fuscatus	-	-	-	-
+1003	1203	Elfin-woods Warbler	Setophaga angelae	1593	Dendroica angelae	-	-
+1004	1230	Fan-tailed Warbler	Basileuterus lachrymosus	1614	Euthlypis lachrymosa	-	-
+1005	1228	Golden-cheeked Warbler	Setophaga chrysoparia	1578	Dendroica chrysoparia	-	-
+1006	1232	Golden-crowned Warbler	Basileuterus culicivorus	-	-	-	-
+1007	1185	Golden-winged Warbler	Vermivora chrysoptera	-	-	-	-
+1008	1224	Grace's Warbler	Setophaga graciae	1584	Dendroica graciae	-	-
+1009	1227	Hermit Warbler	Setophaga occidentalis	1581	Dendroica occidentalis	-	-
+1010	1204	Hooded Warbler	Setophaga citrina	1608	Wilsonia citrina	-	-
+1011	892	Kamchatka Leaf Warbler	Phylloscopus examinandus	-	-	-	-
+1012	1201	Kentucky Warbler	Geothlypis formosa	1602	Oporornis formosus	-	-
+1013	1206	Kirtland's Warbler	Setophaga kirtlandii	1587	Dendroica kirtlandii	-	-
+1014	861	Lanceolated Warbler	Locustella lanceolata	-	-	-	-
+1015	1194	Lucy's Warbler	Leiothlypis luciae	1567	Oreothlypis luciae	-	-
+1016	1199	MacGillivray's Warbler	Geothlypis tolmiei	1605	Oporornis tolmiei	-	-
+1017	1211	Magnolia Warbler	Setophaga magnolia	1573	Dendroica magnolia	-	-
+1018	860	Middendorff's Grasshopper Warbler	Helopsaltes ochotensis	-	-	-	-
+1019	1200	Mourning Warbler	Geothlypis philadelphia	1604	Oporornis philadelphia	-	-
+1020	1195	Nashville Warbler	Leiothlypis ruficapilla	1564	Oreothlypis ruficapilla	-	-
+1021	851	Nightingale Reed Warbler	Acrocephalus luscinius	-	-	-	-
+1022	1001	Olive Warbler	Peucedramus taeniatus	-	-	-	-
+1023	1192	Orange-crowned Warbler	Leiothlypis celata	1563	Oreothlypis celata	-	-
+1024	854	Pagan Reed Warbler	Acrocephalus yamashinae	-	-	-	-
+1025	859	Pallas's Grasshopper Warbler	Helopsaltes certhiola	-	-	-	-
+1026	889	Pallas's Leaf Warbler	Phylloscopus proregulus	-	-	1470	Pallas's Leaf-Warbler
+1027	1218	Palm Warbler	Setophaga palmarum	1589	Dendroica palmarum	-	-
+1028	1219	Pine Warbler	Setophaga pinus	1586	Dendroica pinus	-	-
+1029	1222	Prairie Warbler	Setophaga discolor	1588	Dendroica discolor	-	-
+1030	1188	Prothonotary Warbler	Protonotaria citrea	-	-	-	-
+1031	1235	Red-faced Warbler	Cardellina rubrifrons	-	-	-	-
+1032	862	River Warbler	Locustella fluviatilis	-	-	-	-
+1033	1231	Rufous-capped Warbler	Basileuterus rufifrons	-	-	-	-
+1034	852	Saipan Reed Warbler	Acrocephalus hiwae	-	-	-	-
+1035	856	Sedge Warbler	Acrocephalus schoenobaenus	-	-	-	-
+1036	1189	Swainson's Warbler	Limnothlypis swainsonii	-	-	-	-
+1037	1191	Tennessee Warbler	Leiothlypis peregrina	1562	Oreothlypis peregrina	-	-
+1038	850	Thick-billed Warbler	Arundinax aedon	-	-	-	-
+1039	1226	Townsend's Warbler	Setophaga townsendi	1580	Dendroica townsendi	-	-
+1040	1196	Virginia's Warbler	Leiothlypis virginiae	1565	Oreothlypis virginiae	-	-
+1041	885	Willow Warbler	Phylloscopus trochilus	-	-	-	-
+1042	1234	Wilson's Warbler	Cardellina pusilla	1609	Wilsonia pusilla	-	-
+1043	887	Wood Warbler	Phylloscopus sibilatrix	-	-	-	-
+1044	1181	Worm-eating Warbler	Helmitheros vermivorum	-	-	-	-
+1045	1214	Yellow Warbler	Setophaga petechia	1571	Dendroica petechia	-	-
+1046	890	Yellow-browed Warbler	Phylloscopus inornatus	-	-	-	-
+1047	1220	Yellow-rumped Warbler	Setophaga coronata	1576	Dendroica coronata	-	-
+1048	1221	Yellow-throated Warbler	Setophaga dominica	1583	Dendroica dominica	-	-
+1049	1182	Louisiana Waterthrush	Parkesia motacilla	-	-	-	-
+1050	1183	Northern Waterthrush	Parkesia noveboracensis	-	-	-	-
+1051	900	Bohemian Waxwing	Bombycilla garrulus	-	-	-	-
+1052	901	Cedar Waxwing	Bombycilla cedrorum	-	-	-	-
+1053	997	Northern Wheatear	Oenanthe oenanthe	-	-	-	-
+1054	998	Pied Wheatear	Oenanthe pleschanka	-	-	-	-
+1055	265	Whimbrel	Numenius phaeopus	-	-	-	-
+1056	140	Eastern Whip-poor-will	Antrostomus vociferus	1238	Caprimulgus vociferus	-	-
+1057	141	Mexican Whip-poor-will	Antrostomus arizonae	1239	Caprimulgus arizonae	-	-
+1058	4	Black-bellied Whistling-Duck	Dendrocygna autumnalis	-	-	-	-
+1059	6	Fulvous Whistling-Duck	Dendrocygna bicolor	-	-	-	-
+1060	5	West Indian Whistling-Duck	Dendrocygna arborea	-	-	-	-
+1061	894	Lesser Whitethroat	Sylvia curruca	-	-	-	-
+1062	35	American Wigeon	Mareca americana	765	Anas americana	-	-
+1063	34	Eurasian Wigeon	Mareca penelope	764	Anas penelope	-	-
+1064	323	Willet	Tringa semipalmata	-	-	-	-
+1065	308	American Woodcock	Scolopax minor	-	-	-	-
+1066	307	Eurasian Woodcock	Scolopax rusticola	-	-	-	-
+1067	685	Acorn Woodpecker	Melanerpes formicivorus	-	-	-	-
+1068	693	American Three-toed Woodpecker	Picoides dorsalis	-	-	-	-
+1069	702	Arizona Woodpecker	Dryobates arizonae	1309	Picoides arizonae	-	-
+1070	694	Black-backed Woodpecker	Picoides arcticus	-	-	-	-
+1071	696	Downy Woodpecker	Dryobates pubescens	1307	Picoides pubescens	-	-
+1072	686	Gila Woodpecker	Melanerpes uropygialis	-	-	-	-
+1073	687	Golden-fronted Woodpecker	Melanerpes aurifrons	-	-	-	-
+1074	695	Great Spotted Woodpecker	Dendrocopos major	-	-	-	-
+1075	700	Hairy Woodpecker	Dryobates villosus	1308	Picoides villosus	-	-
+1076	706	Ivory-billed Woodpecker	Campephilus principalis	-	-	-	-
+1077	698	Ladder-backed Woodpecker	Dryobates scalaris	1305	Picoides scalaris	-	-
+1078	682	Lewis's Woodpecker	Melanerpes lewis	-	-	-	-
+1079	697	Nuttall's Woodpecker	Dryobates nuttallii	1306	Picoides nuttallii	-	-
+1080	705	Pileated Woodpecker	Dryocopus pileatus	-	-	-	-
+1081	683	Puerto Rican Woodpecker	Melanerpes portoricensis	-	-	-	-
+1082	688	Red-bellied Woodpecker	Melanerpes carolinus	-	-	-	-
+1083	699	Red-cockaded Woodpecker	Dryobates borealis	1310	Picoides borealis	-	-
+1084	684	Red-headed Woodpecker	Melanerpes erythrocephalus	-	-	-	-
+1085	701	White-headed Woodpecker	Dryobates albolarvatus	1311	Picoides albolarvatus	-	-
+1086	764	Eastern Wood-Pewee	Contopus virens	-	-	-	-
+1087	763	Western Wood-Pewee	Contopus sordidulus	-	-	-	-
+1088	202	Rufous-necked Wood-Rail	Aramides axillaris	-	-	-	-
+1089	179	Bahama Woodstar	Nesophlox evelynae	1273	Calliphlox evelynae	-	-
+1090	924	Bewick's Wren	Thryomanes bewickii	-	-	-	-
+1091	923	Cactus Wren	Campylorhynchus brunneicapillus	-	-	-	-
+1092	921	Canyon Wren	Catherpes mexicanus	-	-	-	-
+1093	925	Carolina Wren	Thryothorus ludovicianus	-	-	-	-
+1094	926	House Wren	Troglodytes aedon	-	-	-	-
+1095	930	Marsh Wren	Cistothorus palustris	-	-	-	-
+1096	927	Pacific Wren	Troglodytes pacificus	-	-	-	-
+1097	920	Rock Wren	Salpinctes obsoletus	-	-	-	-
+1098	929	Sedge Wren	Cistothorus stellaris	1458	Cistothorus platensis	-	-
+1099	922	Sinaloa Wren	Thryophilus sinaloa	-	-	-	-
+1100	928	Winter Wren	Troglodytes hiemalis	-	-	-	-
+1101	895	Wrentit	Chamaea fasciata	-	-	-	-
+1102	680	Eurasian Wryneck	Jynx torquilla	-	-	-	-
+1103	327	Greater Yellowlegs	Tringa melanoleuca	-	-	-	-
+1104	322	Lesser Yellowlegs	Tringa flavipes	-	-	-	-
+1105	1202	Common Yellowthroat	Geothlypis trichas	-	-	-	-
+1106	1198	Gray-crowned Yellowthroat	Geothlypis poliocephala	-	-	-	-

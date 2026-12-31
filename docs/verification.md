@@ -1,3 +1,12 @@
+# BirdLate 0.10 · 离线恢复与独立名称核验
+
+基于 #7 03803c6。见 [外部证据、差异与复现步骤](AUDIT10.md)。2026-12-30 至 31 UTC，云端 Linux 双 CPU 配额。npm run build 通过，静态文件 51,848,308 B，Workbox 11 项 634.22 KiB。dual-2 与 dual-3 数据不变。应用壳不负责写入包或个人记录。
+
+- npm test 15 项、.venv/bin/python -m pytest tests -q 10 项通过。锁定原始 XML 后 python tools/data/cfr.py /tmp --check 通过。
+- 按 README 设置 0.4 的 LEGACY_DIST 和 0.6 的 PERSONAL_DIST。生产预览 npm run e2e -- --project chromium --project webkit --workers 2 跑已有套件及壳回归 44/44。新增 tests/cfr.spec.ts 另以同构建两引擎单 worker 跑 4/4。总计 48/48，含断网重开、缺缓存、消息丢失、重试、跨标签、安装中断、坏包回退、升级及收藏。部分套件同时运行。未验证 Firefox、真机或 CI。
+- 40 次混合精确查询 P95，Chromium 76.6 ms、WebKit 546 ms。1,000 行检索 561 / 2,105 ms，含并发单查及界面 853 / 3,065 ms。WebKit 超目标，不能推断手机性能。下一步在隔离负载复测，优先补有独立证据的真实风险案例。
+- 最终 npm run e2e -- tests/global.spec.ts -g "corrupt block" --project webkit --workers 2 --repeat-each 6 全部通过，含恢复后断网刷新。未增加原 60 秒断言上限。中间版本 1/6 超时，原因与证据边界见 AUDIT10.md。
+
 # BirdLate 0.9 · 范围证据
 
 基于 #6 d54237f。单条高级核对操作见 README，五组关系、来源和独立样例见 SCOPE.md。复核时运行 .venv/bin/python tools/data/review.py /tmp，原件字段与外部页面核对通过。提交只含核准提取物、事实与定位信息。独立核验按四条英文名与学名、一个外部拆分断言计 5 条，风险 1 条，不计合成、同源或派生的相关断言。离正式目标还差 495 条，其中至少再补 99 条风险场景。
