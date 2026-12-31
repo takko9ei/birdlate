@@ -6,7 +6,10 @@ const files = self.__WB_MANIFEST as { url: string }[];
 // Workbox activate must never prune a still-open tab's previous generation.
 const entry = files.find((f) => /assets\/index-.*\.js$/.test(f.url));
 if (!entry) throw Error("Missing app entry");
-setCacheNameDetails({ prefix: "birdlate-shell", suffix: entry.url });
+setCacheNameDetails({
+  prefix: "birdlate-shell",
+  suffix: new URL(entry.url, self.registration.scope).href,
+});
 precacheAndRoute(files);
 self.addEventListener("install", (e) => e.waitUntil(self.skipWaiting()));
 // In-flight legacy pages can still request their hashed worker after claim.
@@ -15,7 +18,10 @@ self.addEventListener("fetch", (e) => {
   if (
     e.request.method !== "GET" ||
     u.origin !== self.location.origin ||
-    !/^\/assets\/[\w-]+\.(css|js)$/.test(u.pathname) ||
+    !u.href.startsWith(self.registration.scope) ||
+    !/^assets\/[\w-]+\.(css|js)$/.test(
+      u.href.slice(self.registration.scope.length),
+    ) ||
     files.some(
       (f) => new URL(f.url, self.location.href).pathname === u.pathname,
     )

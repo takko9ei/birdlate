@@ -1,3 +1,9 @@
+## 0.12 Pages 构建的补名与引用
+
+以此段及 [分发说明](../apps/web/public/DATA-NOTICE.txt) 为准。下方各历史版本的私人示例限制描述旧构建。Pages 与当前根路径构建从摘要锁定的 IOC 15.2 提取物读出 Phoenicurus_fuliginosus 的 jpn 和第一条 zho 原文，不推定地区或官方首选名。按 [审校台账](SCOPE.md) 对应 AviList 27919。仅日常显示补名，严格模式留空。Plumbeous Redstart 保留为单条检索别名，出处见 [Avibase 历史名称](https://avibase.bsc-eoc.org/species.jsp?avibaseid=1850B440B1436E49)。未分发其页面或名称表。原始数据授权不延伸到项目代码。
+
+两套构建保持原有分块内容与索引摘要，更新了数据署名和包头白名单。旧版已安装内容仍可读。旧便携文件的头摘要不同，若导入被拒绝，请从当前构建取得相应版本文件。
+
 > 0.9 更新见 [SCOPE.md](SCOPE.md)。以下来源台账保留 0.4 时的核查状态。
 
 # BirdLate 0.4 数据台账 · 2026-12-30

@@ -1,0 +1,17 @@
+BirdLate · checklist data credits
+AviList Core Team. 2026. AviList: The Global Avian Checklist, v2026.
+© 2026 AviList Core Team. https://doi.org/10.2173/avilist.v2026
+https://www.avilist.org/checklist/v2026/
+International Ornithologists Union (IOU) (2026). IOC World Bird List.
+Checklist dataset, version 15.2. https://doi.org/10.48580/d4g8 via GBIF.
+Both retrieved 2026-12-30. Both datasets licensed under CC BY 4.0:
+https://creativecommons.org/licenses/by/4.0/
+Changes: selected species, linked names and family fields, extracted selected
+distributions, converted to JSON, indexed and packaged. Parallel IOC Chinese
+names are displayed together without inferring a preferred region.
+BirdLate's reviewed crosswalk supplies one IOC Chinese name and the Japanese
+name for AviList 27919 from IOC Phoenicurus_fuliginosus. These supplements
+are not AviList fields. Plumbeous Redstart is a single historical search alias.
+Concept and historical name reference:
+https://avibase.bsc-eoc.org/species.jsp?avibaseid=1850B440B1436E49
+These data licenses do not license BirdLate application code.

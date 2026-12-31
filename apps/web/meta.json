@@ -14,7 +14,7 @@
     "zh": 11208,
     "both": 10704
   },
-  "license": "AviList Core Team 2026 CC BY 4.0 https://doi.org/10.2173/avilist.v2026 + IOU IOC via GBIF CC BY 4.0 https://doi.org/10.48580/d4g8 + private scenario B",
+  "license": "AviList Core Team 2026 CC BY 4.0 https://doi.org/10.2173/avilist.v2026 + IOU IOC via GBIF CC BY 4.0 https://doi.org/10.48580/d4g8 \u00b7 https://creativecommons.org/licenses/by/4.0/ \u00b7 species subset, indexed. AV 27919 zh/ja via IOC Phoenicurus_fuliginosus. Plumbeous Redstart: single search alias, Avibase 1850B440B1436E49",
   "coverage": {
     "en": 11172,
     "la": 11172,

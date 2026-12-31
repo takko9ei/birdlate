@@ -177,7 +177,7 @@ export async function stage(
       const c = pending.shift()!;
       const response = parts
         ? parts.get(c.sha)!
-        : await fetch("/data/" + c.path, {
+        : await fetch(import.meta.env.BASE_URL + "data/" + c.path, {
             cache: "no-store",
             redirect: "error",
             signal,
