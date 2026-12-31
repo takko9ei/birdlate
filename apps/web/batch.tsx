@@ -1,3 +1,4 @@
+import { Scope } from "./evidence";
 import { useState, useRef, useEffect } from "react";
 import { labels, type Hits } from "../../packages/core";
 import { split, result, tsv, type Line } from "../../packages/core/batch";
@@ -190,7 +191,7 @@ export function Batch({
             </thead>
             <tbody>
               {visible.slice(0, limit).map((line) => {
-                const { names, state, issue } = result(
+                const { names, state, issue, reference } = result(
                   line,
                   out,
                   strict,
@@ -213,6 +214,16 @@ export function Batch({
                     ))}
                     <td data-label="状态">
                       {state}
+                      {reference && (
+                        <details>
+                          <summary>查看原名与范围</summary>
+                          <Scope
+                            {...reference}
+                            cross={!!reference.source.ioc !== opts.targetIOC}
+                            strict={strict}
+                          />
+                        </details>
+                      )}
                       {line.query !== line.raw && <div>改查 {line.query}</div>}
                     </td>
                     <td>

@@ -15,6 +15,7 @@ test("reviewed groups are reversible with no implicit equality", () => {
             broader: "narrower",
             narrower: "broader",
             equal: "equal",
+            overlap: "overlap",
             unknown: "unknown",
           }[edge.scope],
         );
@@ -62,4 +63,30 @@ test("unreviewed lookalikes, source changes, region and strict fallback", () => 
     expect(output(b, true, false, region, true).text.zh).toBeUndefined();
   expect(output(b, false, true, "", true).text.ja).toBeUndefined();
   expect(output(b, false, false, "", false).text.ja).toBeUndefined();
+});
+
+import partition from "./scopes16.json";
+test("partition links reverse by pair and never authorize cross-list fields", () => {
+  const reverse = {
+    broader: "narrower",
+    narrower: "broader",
+    unknown: "unknown",
+    overlap: "overlap",
+  };
+  let edges = 0;
+  for (const { bird } of partition) {
+    const e = compare(bird);
+    expect(e.equivalent).toBe(false);
+    for (const t of e.targets) {
+      edges++;
+      const back = compare(t.bird).targets.find((x) => x.id === concept(bird));
+      expect(back?.relation).toBe(reverse[t.relation!]);
+    }
+    for (const strict of [false, true]) {
+      const r = output(bird, true, strict, "", true);
+      expect(r.primary).toBeUndefined();
+      expect(r.text).toEqual({});
+    }
+  }
+  expect(edges).toBe(682);
 });

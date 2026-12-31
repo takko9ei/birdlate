@@ -56,6 +56,9 @@ export function result(
             ((opts ? !!h.b.ioc !== opts.targetIOC : h.foreign)
               ? " · 等范围"
               : "") +
+            (!resolved?.edge.equivalent && resolved?.edge.targets.length
+              ? " · 本名录原名，跨表范围不同或待核"
+              : "") +
             (out.some((l) => resolved?.origins[l]?.ioc && !bird.ioc)
               ? " · IOC 补名"
               : "") +
@@ -65,6 +68,8 @@ export function result(
               : "");
   return {
     names,
+    reference:
+      !bird && h && resolved ? { source: h.b, edge: resolved.edge } : undefined,
     state: state + (bird && names.includes("") ? " · 缺名" : ""),
     issue: !bird || names.includes(""),
   };

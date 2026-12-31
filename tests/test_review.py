@@ -51,3 +51,15 @@ def test_reciprocal_species_bridge():
         validate(edges+edges[:1])
     with pytest.raises(ValueError,match='split/lump'):
         validate(edges+[[6004,102337,'00000000']])
+
+def test_scope_ledger_and_witnesses():
+    from tools.data.scopes import validate, classify, OUT
+    nodes=json.loads(OUT.read_bytes())
+    validate(nodes)
+    # Missing units never count as witnesses of a difference.
+    assert classify({'a','b'},{'b','c'},{'a','b'},{'b','c'})=='unknown'
+    assert classify({'a','b'},{'b','c'},set('abc'),set('abc'))=='overlap'
+    assert classify({'a'},{'a'},set('a'),set('a'))=='unknown'
+    nodes[0]['links'].append({'id':0})
+    with pytest.raises(ValueError,match='invalid links'):
+        validate(nodes)

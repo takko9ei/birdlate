@@ -653,7 +653,15 @@ function App() {
                   {labels[hit.via]} · {hit.exact ? "精确命中" : "已选候选"}
                 </small>
               </div>
-              {relation && <Scope edge={relation} cross={cross} source={b} />}
+              {relation && (
+                <Scope
+                  direct={!!resolved?.primary && !cross}
+                  strict={strict}
+                  edge={relation}
+                  cross={cross}
+                  source={b}
+                />
+              )}
               {resolved?.primary && (
                 <>
                   {out.map((l) => (
@@ -756,7 +764,7 @@ function App() {
           </p>
           <div className={styles.pack}>
             <p>
-              应用 0.15 · <span data-shell={shell}>应用缓存{shell}</span> ·{" "}
+              应用 0.16 · <span data-shell={shell}>应用缓存{shell}</span> ·{" "}
               {ready ? "本地查询通过" : "查询待验证"}
             </p>
             {!offline && <button onClick={retry}>重试应用自检</button>}

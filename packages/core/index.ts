@@ -84,14 +84,34 @@ export function official(b: Bird, strict: boolean): Bird {
 import ledger from "./reviewed.json";
 export const concept = (b: Bird) =>
   b.ioc ? "ioc15.2:" + b.ioc : "av2026:" + b.id;
+import partitions from "./scopes16.json";
+type Link = "broader" | "narrower" | "unknown" | "overlap";
+type Partition = {
+  bird: Bird;
+  code: string;
+  units: string[];
+  row: number;
+  covered: boolean;
+  links: { id: number; scope: string; shared: string[] }[];
+};
+const scopes = new Map<number, Partition>(
+  partitions.map((n) => [n.bird.id, n]),
+);
 export type ScopeResult = {
-  scope: "equal" | "broader" | "narrower" | "unknown";
+  scope: "equal" | Link;
   from: string;
-  targets: { id: string; la: string; bird: Bird }[];
+  targets: {
+    id: string;
+    la: string;
+    bird: Bird;
+    relation?: Link;
+    proof?: string;
+  }[];
   evidence: string | null;
   url?: string;
   complete: boolean;
   equivalent: boolean;
+  decision?: boolean;
 };
 export function compare(b: Bird): ScopeResult {
   const from = concept(b);
@@ -108,6 +128,42 @@ export function compare(b: Bird): ScopeResult {
         "Avibase " +
         b.proof +
         " · IOC 15.1 / AviList v2026 · Denis Lepage 2025 CC BY-NC 4.0",
+      url: "https://avibase.bsc-eoc.org/avibase_data_bibliographic_2025_v1.jsp",
+    };
+  }
+  const n = scopes.get(b.id);
+  if (n && concept(n.bird) === from && n.bird.la === b.la) {
+    const targets = n.links.map((link) => {
+      const t = scopes.get(link.id)!;
+      const r = t.bird;
+      const bird = r.zhNames ? { ...r, zh: r.zhNames.join(" ／ ") } : r;
+      return {
+        id: concept(bird),
+        la: r.la,
+        bird,
+        relation: link.scope as Link,
+        proof: `目标 #${t.row} · ${t.code} · 共有 ${link.shared.length} / 目标 ${t.units.length} · ${link.shared.join("、")}`,
+      };
+    });
+    const decision = ledger.groups.find(
+      (g) => !g.equal && (b.ioc ? g.ioc : g.av).some((r) => r.id === b.id),
+    );
+    const scope: Link =
+      !n.covered ||
+      !targets.length ||
+      targets.some((t) => t.relation === "unknown")
+        ? "unknown"
+        : targets.some((t) => t.relation === "overlap")
+          ? "overlap"
+          : targets[0].relation;
+    return {
+      from,
+      targets,
+      scope,
+      equivalent: false,
+      decision: !!decision,
+      complete: n.covered,
+      evidence: `${decision ? decision.evidence.replace("IOC 15.2", "GBIF IOC 15.1") + " · " : ""}输入 #${n.row} · ${n.code} · ${n.units.length} 个单元 · Avibase IOC 15.1 × AviList v2026`,
       url: "https://avibase.bsc-eoc.org/avibase_data_bibliographic_2025_v1.jsp",
     };
   }
@@ -161,7 +217,9 @@ export function output(
     ? edge.equivalent
       ? edge.targets[0].bird
       : undefined
-    : !edge.equivalent && edge.targets.some((t) => key(t.la) === key(source.la))
+    : // A derived reference must not invalidate a direct name in the selected
+      // checklist. Keep the pre-existing collision guard for reviewed events.
+      edge.decision && edge.targets.some((t) => key(t.la) === key(source.la))
       ? undefined
       : source;
   const primary = target && official(target, strict);

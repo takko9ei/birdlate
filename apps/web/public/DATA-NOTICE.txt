@@ -23,3 +23,6 @@ CC BY-NC 4.0 https://creativecommons.org/licenses/by-nc/4.0/
 Noncommercial use only. Extracted species concept IDs from IOC 15.1,
 intersected with AviList v2026 Extended, attached reciprocal peer records.
 Underlying GBIF and AviList fields retain their separate CC BY 4.0 licenses.
+0.16 scope references use the same noncommercial Avibase license above.
+Derived species membership and shared units from IOC 15.1 and AviList
+v2026 Extended. Non-equivalent links are not translations.
