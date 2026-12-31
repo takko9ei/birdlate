@@ -41,6 +41,7 @@ export const entry = z
     conceptId: text,
     release: z.enum(["IOC 15.2", "AviList v2026"]),
     packageVersion: z.string().regex(/^dual-[1-9][0-9]{0,5}$/),
+    sparse: z.literal(true).optional(),
     packageSha: z.string().regex(/^[a-f0-9]{64}$/),
     settings: config,
     when: z.number().int().positive().max(8640000000000000),
@@ -65,7 +66,7 @@ export type Entry = z.infer<typeof entry>;
 export type Options = z.infer<typeof options>;
 export const identity = (e: Entry) => e.release + "#" + e.conceptId;
 export const recentKey = (e: Entry) =>
-  JSON.stringify([identity(e), e.raw, e.packageSha]);
+  JSON.stringify([identity(e), e.raw, e.packageSha, !!e.sparse]);
 export const newest = (a: Entry, b: Entry) => b.when - a.when;
 function entries(limit: number, id: (e: Entry) => string) {
   return z

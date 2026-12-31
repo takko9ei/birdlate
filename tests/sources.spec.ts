@@ -78,7 +78,6 @@ test("audited families, unknown scope, omission and strict mode", async ({
     await p.getByLabel("查询名录").selectOption(list);
     for (const [zh, ja, en] of [
       ["绿头鸭", "マガモ", "Mallard"],
-      ["白鹭", "コサギ", "Little Egret"],
       ["普通翠鸟", "カワセミ", "Common Kingfisher"],
       ["麻雀", "スズメ", "Eurasian Tree Sparrow"],
     ]) {
@@ -91,6 +90,9 @@ test("audited families, unknown scope, omission and strict mode", async ({
     }
   }
   await p.getByLabel("查询名录").selectOption("av");
+  await input.fill("コサギ");
+  await expect(card).toContainText("目标范围待核");
+  await expect(card.locator("h2")).toHaveCount(0);
   await input.fill("アオサギ");
   await expect(card).toContainText("目标范围待核");
   await expect(card.locator("h2")).toHaveCount(0);

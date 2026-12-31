@@ -11,3 +11,7 @@ distributions, converted to JSON, indexed and packaged. Parallel IOC Chinese
 names are displayed together without inferring a preferred region.
 Only positively reviewed equivalent concepts can use IOC supplements. See individual evidence in the app.
 These data licenses do not license BirdLate application code.
+AviList v2026 Extended (CC BY 4.0, same credit above): species row number,
+Cornell code and Avibase ID for species with a Clements English entry.
+Converted to an ID-only lookup. No eBird matrix names are distributed.
+The GBIF deposit labelled 15.2 differs from IOC's 15.2 Master list.

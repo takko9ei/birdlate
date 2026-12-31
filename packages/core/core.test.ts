@@ -48,3 +48,17 @@ test("directional 2:1 scope, no scientific string inference", () => {
   }
   expect(compare({ ...av, id: 9 }).scope).toBe("unknown");
 });
+import { output } from ".";
+test("private additions respect strict and regional boundaries", () => {
+  const source = {
+    id: 1,
+    en: "Example",
+    la: "Example test",
+    family: "example",
+    local: { code: "fixture", concept: "synthetic", zh: "测试", ja: "テスト" },
+  };
+  expect(output(source, false, false, "", true).text.zh).toBe("测试");
+  expect(output(source, false, true, "", true).text.ja).toBeUndefined();
+  expect(output(source, false, false, "香港", true).text.zh).toBeUndefined();
+  expect(output(source, true, false, "", true).text).toEqual({});
+});

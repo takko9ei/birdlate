@@ -1,6 +1,6 @@
-# BirdLate 0.13 · 多语种鸟名互译
+# BirdLate 0.14 · 多语种鸟名互译
 
-见 [名称来源、覆盖与本地导入](docs/NAMES13.md)。直接试查 マガモ、白鹭 或 Common Kingfisher。跨表仅在已核等范围时给出目标译名。
+见 [浏览器本机中日名称导入、IOC 版次核查及验收](docs/NAMES14.md)。在实际使用的浏览器或主屏幕入口，打开“本机中日名称”，下载并选择有权使用的原版 Cornell 矩阵，确认导入。桌面和手机均不需要 Python。未导入时只有五组公开等范围补名。
 
 GitHub Pages 项目路径使用 `npm run build:pages`，根路径使用 `npm run build`。详见 [发布与验证](docs/PAGES.md)。
 

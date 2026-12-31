@@ -69,3 +69,16 @@ test("strict backup rejects inconsistent identity and damage", async () => {
   ])
     expect(entry.safeParse({ ...e, ...bad }).success).toBe(false);
 });
+test("local name snapshots round-trip without an embedded matrix", async () => {
+  const saved: Entry = {
+    ...e,
+    sparse: true,
+    names: { ...e.names, ja: "テスト" },
+  };
+  const backup = { ...data, library: { ...empty, favorites: [saved] } };
+  expect(await decode(await encode(backup))).toEqual(backup);
+  expect(remember([e], saved)).toHaveLength(2);
+  expect(entry.safeParse({ ...saved, rows: [saved.names] }).success).toBe(
+    false,
+  );
+});

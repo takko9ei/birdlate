@@ -115,7 +115,7 @@ test("AviList shares cross-source evidence gates with single search", async ({
   const rows = p.locator("tbody tr");
   for (const [i, str] of [
     "Mallard",
-    "コサギ",
+    "来源范围待核",
     "普通翠鸟",
     "来源范围待核",
     "无精确匹配",

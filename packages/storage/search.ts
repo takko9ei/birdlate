@@ -1,3 +1,4 @@
+import { parse, replace, loadLayer, type Layer } from "./sparse";
 import { approved, type Transfer } from "./portable";
 import meta from "../../apps/web/meta.json";
 import {
@@ -28,15 +29,29 @@ function bucket(token: string) {
   for (const c of token) n = (n * 31 + c.codePointAt(0)!) % 4096;
   return "ioc:" + n;
 }
-function engine(db: Reader) {
+function engine(db: Reader, layer?: Layer) {
   async function read(token: string, ioc: boolean) {
     const k = ioc ? bucket(token) : token;
     const row = await db.gram(k, ioc);
-    return ioc ? row?.entries?.[token] : row;
+    if (ioc) return row?.entries?.[token];
+    const extra = layer?.grams.get(token);
+    if (!extra) return row;
+    if (!row) return extra;
+    if (extra.words) {
+      const words: Record<string, number[]> = { ...row.words };
+      for (const [k, v] of Object.entries(extra.words))
+        words[k] = [...(words[k] ?? []), ...v];
+      return { key: token, words } as typeof row;
+    }
+    return { ...row, ids: [...(row.ids ?? []), ...(extra.ids ?? [])] };
   }
   // Old AV snapshots could store unverified supplements inline. Always project
   // the approved fields before matching, even after a legacy rollback.
-  const project = (b: Bird) => (b.ioc ? b : official(b, false));
+  const project = (b: Bird) => {
+    if (b.ioc) return b;
+    const local = layer?.byId.get(b.id);
+    return official(local ? { ...b, local } : b, false);
+  };
   async function verify(ids: number[], raw: string, input: Lang[]) {
     return match(
       (await db.birds(ids)).filter((x): x is Bird => !!x).map(project),
@@ -224,7 +239,7 @@ function engine(db: Reader) {
     }
     return results;
   }
-  return { gen: db.gen, query, batch };
+  return { gen: db.gen, query, batch, db, layer };
 }
 async function probe(reader: Reader) {
   const { query } = engine(reader);
@@ -282,8 +297,15 @@ async function publish(
     );
     prior?.();
   }
-  active = engine(reader);
-  postMessage({ ready: true, state, note });
+  let layer: Layer,
+    layerError = false;
+  try {
+    layer = await loadLayer();
+  } catch {
+    layerError = true;
+  }
+  active = engine(reader, layer);
+  postMessage({ ready: true, state, note, sparse: !!layer, layerError });
   if (changed) channel?.postMessage(reader.gen.id);
 }
 async function manage(action: string, request?: Transfer) {
@@ -402,10 +424,57 @@ async function manage(action: string, request?: Transfer) {
     postMessage({ problem: reason, usable: !!active });
   } finally {
     controller = undefined;
+    if (reloadLayer) {
+      reloadLayer = false;
+      void manage("boot");
+    }
   }
 }
 let job = 0;
+let importing = false;
+let reloadLayer = false;
+const localChanges =
+  typeof BroadcastChannel === "function"
+    ? new BroadcastChannel("birdlate-sparse-v1")
+    : undefined;
+if (localChanges)
+  localChanges.onmessage = () => {
+    if (!controller) void manage("boot");
+    else reloadLayer = true;
+  };
 self.onmessage = async ({ data }) => {
+  if (data.layer) {
+    if (importing) return;
+    importing = true;
+    try {
+      const rows = data.file ? await parse(data.file) : undefined;
+      await replace(rows);
+      localChanges?.postMessage("refresh");
+      if (controller) {
+        reloadLayer = true;
+        postMessage({ layerStatus: "本机名称已变更，正在等待数据包检查完成" });
+        return;
+      }
+      await manage("boot");
+      if (!!active?.layer !== !!rows) {
+        postMessage({
+          layerStatus: "变更已保存，当前入口未确认，请重新打开检查",
+        });
+        return;
+      }
+      postMessage({ layerStatus: rows ? "本地名称已导入" : "本地名称已移除" });
+    } catch (e) {
+      postMessage({
+        layerStatus:
+          e instanceof Error && e.message.startsWith("请选择")
+            ? e.message
+            : "操作失败，请检查文件版本、浏览器支持和存储空间",
+      });
+    } finally {
+      importing = false;
+    }
+    return;
+  }
   const { id, raw, input, cursor, ioc, action } = data;
   if (data.batch) {
     const batch = data.batch;

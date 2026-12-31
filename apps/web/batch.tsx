@@ -7,11 +7,13 @@ let sequence = 0;
 export function Batch({
   worker,
   gen,
+  sparse,
   opts,
 }: {
   opts: { targetIOC: boolean; region: string; fallback: boolean };
   worker: Worker;
   gen?: string;
+  sparse: boolean;
 }) {
   const { out, input, ioc, strict } = usePrefs().options;
   const [text, write] = useState(""),
@@ -38,7 +40,7 @@ export function Batch({
     more(40);
     filter(false);
   }
-  const scope = JSON.stringify([gen, input, ioc, strict, out, opts]);
+  const scope = JSON.stringify([gen, sparse, input, ioc, strict, out, opts]);
   useEffect(() => {
     clear();
     const receive = (e: MessageEvent) => handler.current(e);
@@ -92,7 +94,7 @@ export function Batch({
     <details className={s.batch}>
       <summary>批量查名</summary>
       <p>
-        {opts.targetIOC ? "IOC 15.2" : "AviList v2026"} ·{" "}
+        {opts.targetIOC ? "GBIF IOC" : "AviList v2026"} ·{" "}
         {strict ? "严格" : "日常"} · 搜索{" "}
         {input.map((l) => labels[l]).join("、")} →{" "}
         {out.map((l) => labels[l]).join("、")}

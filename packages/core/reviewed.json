@@ -209,34 +209,6 @@
     {
       "av": [
         {
-          "id": 5334,
-          "family": "Ardeidae",
-          "la": "Egretta garzetta",
-          "en": "Little Egret"
-        }
-      ],
-      "ioc": [
-        {
-          "id": 107040,
-          "ioc": "Egretta_garzetta",
-          "la": "Egretta garzetta",
-          "family": "Ardeidae",
-          "en": "Little Egret",
-          "zhNames": [
-            "白鹭",
-            "小白鷺"
-          ],
-          "ja": "コサギ"
-        }
-      ],
-      "evidence": "Avibase F2858F9F v1 · AVILIST2026 / IOC15_02",
-      "url": "https://avibase.bsc-eoc.org/species.jsp?avibaseid=F2858F9F",
-      "equal": true,
-      "complete": true
-    },
-    {
-      "av": [
-        {
           "id": 9248,
           "family": "Alcedinidae",
           "la": "Alcedo atthis",

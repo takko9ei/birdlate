@@ -1,3 +1,5 @@
+> 0.14 版次复核、许可边界和构建步骤见 [名称报告](NAMES14.md)。GBIF 标注的 15.2 与官方 Master 种级序列不一致。
+
 ## 0.13 名称与来源
 
 当前以 [名称报告](NAMES13.md)、[审校台账](SCOPE.md) 及 [署名](../apps/web/public/DATA-NOTICE.txt) 为准。数据许可不覆盖程序。

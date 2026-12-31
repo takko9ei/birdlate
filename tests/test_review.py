@@ -5,7 +5,7 @@ from tools.data import review
 
 def test_replay():
     assert json.loads(review.OUTPUT.read_bytes()) == review.build()
-    assert len(review.build()['groups']) == 9
+    assert len(review.build()['groups']) == 8
 
 def test_duplicate_is_blocked(monkeypatch):
     monkeypatch.setattr(review,'EQUAL',review.EQUAL+review.EQUAL)

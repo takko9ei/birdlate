@@ -9,7 +9,7 @@ export function Range({ bird }: { bird: Bird }) {
   const area = ledger.ranges[bird.ioc as keyof typeof ledger.ranges];
   return area ? (
     <small style={{ display: "block" }}>
-      IOC 15.2 · Distribution.tsv · {area}
+      GBIF IOC · Distribution.tsv · {area}
     </small>
   ) : null;
 }
@@ -19,8 +19,10 @@ export function Evidence({ bird, l }: { bird: Bird; l: Lang }) {
       <summary>出处</summary>
       {bird.ioc ? (
         <>
-          <a href="https://doi.org/10.48580/d4g8">IOU · IOC 15.2</a> ·{" "}
-          {bird.ioc} ·{" "}
+          <a href="https://doi.org/10.48580/d4g8">
+            IOU · GBIF 标注 IOC 15.2（与主表有差异）
+          </a>{" "}
+          · {bird.ioc} ·{" "}
           {l === "la"
             ? "NameUsage.tsv / accepted species"
             : "VernacularName.tsv / " +

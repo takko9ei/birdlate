@@ -19,7 +19,6 @@ DECISIONS = [
 EQUAL = [(27919,'Phoenicurus_fuliginosus','1850B440B1436E49','wr9',1),
          (27897,'Tarsiger_cyanurus','E54B8DEE06ACE380','bt9',1),
          (545,'Anas_platyrhynchos','85625D75','85625D75',1),
-         (5334,'Egretta_garzetta','F2858F9F','F2858F9F',1),
          (9248,'Alcedo_atthis','9505E03D','9505E03D',1),
          (29783,'Passer_montanus','C22FBF8D','C22FBF8D',2)]
 WRENS = ['Troglodytes_'+s for s in 'aedon musculus beani martinicensis mesoleucus musicus grenadensis'.split()]
