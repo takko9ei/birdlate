@@ -99,7 +99,7 @@ test("audited families, unknown scope, omission and strict mode", async ({
   }
   await p.getByLabel("查询名录").selectOption("av");
   await input.fill("コサギ");
-  await expect(card).toContainText("目标范围待核");
+  await expect(card).toContainText("归入较广范围");
   await expect(card.locator("h2")).toHaveCount(0);
   await input.fill("大山雀");
   await expect(p.locator("[data-candidate]")).toHaveCount(2);

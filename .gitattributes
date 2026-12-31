@@ -3,3 +3,4 @@ tools/data/avilist.json text eol=lf
 tools/data/ioc.json text eol=lf
 /.agents/skills/impeccable/** -text
 tools/data/concepts-nc.json text eol=lf
+packages/core/scopes16.json text eol=lf

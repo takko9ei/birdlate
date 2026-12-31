@@ -1,10 +1,10 @@
 {
   "name": "birdlate",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "description": "",
   "main": "index.js",
   "scripts": {
-    "build": "python tools/data/build.py && python tools/data/portable.py && python tools/data/review.py --check && tsc && vite build",
+    "build": "python tools/data/build.py && python tools/data/portable.py && python tools/data/review.py --check && python tools/data/scopes.py --check && tsc && vite build",
     "preview": "vite preview",
     "test": "vitest run packages",
     "e2e": "playwright test",
