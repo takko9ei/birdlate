@@ -27,7 +27,7 @@ async function bounded(
   signal: AbortSignal,
   progress?: (n: number) => void,
 ) {
-  const response = await fetch("/data/" + path, {
+  const response = await fetch(import.meta.env.BASE_URL + "data/" + path, {
     signal,
     redirect: "error",
     mode: "same-origin",

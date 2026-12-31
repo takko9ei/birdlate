@@ -1,4 +1,6 @@
-# BirdLate 0.12 · 私人预览
+# BirdLate 0.12 · 多语种鸟名互译
+
+GitHub Pages 项目路径使用 `npm run build:pages`，根路径使用 `npm run build`。详见 [发布与验证](docs/PAGES.md)。
 
 参阅 [0.12 P0 验收表、界面与实测限制](docs/ACCEPTANCE12.md)。页顶选择名录，输入后自动查名。方向键选择候选，回车确认，Esc 逐级返回。大字模式支持左右方向键切换，点名称或关闭返回。
 
@@ -45,7 +47,7 @@ python tools/data/extract.py private/input.xlsx
 git diff -- tools/data/avilist.json
 ```
 
-原表 45 目、250 科、2379 属、11172 种、19852 亚种。封包仅含种，英文首选及学名各 11172，缺 0。中文大陆、日文各 1 个私人示例，待核 1，空缺各 11171。四项展示交集 1/11172，四项独立审校交集 0，无备用名。规格场景 B 的中日名称和旧名仅用于验证，不承诺年代或地区权威性，不公开分发此构建。未导入 eBird、日本及中文地区矩阵、Avibase，须另核文件、授权与映射。合成重名只存在于 core.test.ts。House Wren 仅会出现部分字符串候选，无历史对应关系。
+原表 45 目、250 科、2379 属、11172 种、19852 亚种。封包仅含种，英文首选及学名各 11172，缺 0。红尾水鸲的中文、日文来自 IOC 15.2 已核等范围补名，各 1 条，未标地区。严格模式只输出所选名录原有字段。旧英文名只用于检索，详见 [来源台账](docs/SOURCES.md)。
 
 ## 结构和后续
 
@@ -62,7 +64,7 @@ LEGACY_DIST="$base/apps/web/dist" npm run e2e -- --project chromium --project we
 
 若没有 LEGACY_DIST，Playwright 明确跳过两个引擎的旧版升级用例。测试只在独立上下文写入合成损坏数据，本地 HTTP 测试服务器仅监听 127.0.0.1。
 
-更完整的跨表证据尚未交付。私有仓库 takko9ei/birdlate，未公开部署。用 git clone birdlate.bundle restored 可恢复提交。详见 docs/SOURCES.md 和 docs/verification.md。
+更完整的跨表证据尚未交付。用 git clone birdlate.bundle restored 可恢复提交。详见 docs/SOURCES.md 和 docs/verification.md。
 
 ## 0.6 个人记录
 
@@ -88,7 +90,7 @@ TSV 无表头，始终复制全部行，依次为原文、各输出语言、状�
 
 “检查数据更新”只读同源清单。自动检查默认关闭，在页底切换，偏好包含在个人备份里。开启后本机包启动完成且浏览器报告在线时会检查，发现不同版本后展开数据包查看。只有确认才下载安装。关闭不影响首装、手动联网操作和浏览器对应用壳的更新。此版只批准 dual-2 与 dual-3，未提供线上服务。dual-3 对同一批记录重分块，无新物种或语言。可回退上一副本，收藏快照不自动迁移。
 
-从源码重新生成两版文件可运行 python tools/data/build.py 再运行 python tools/data/portable.py。npm run build 包含这两步及客户端构建。生成的 apps/web/catalog.json 仅供客户端构建，apps/web/public/data 下的文件会复制进 dist/data。清单可以在同源独立更换，格式、信任范围和限制详见 docs/PACKS.md。包包含原有私人示例，仅供本项目自用。
+从源码重新生成两版文件可运行 python tools/data/build.py 再运行 python tools/data/portable.py。npm run build 包含这两步及客户端构建。生成的 apps/web/catalog.json 仅供客户端构建，apps/web/public/data 下的文件会复制进 dist/data。清单可以在同源独立更换，格式、信任范围和限制详见 docs/PACKS.md。来源及改动见 apps/web/public/DATA-NOTICE.txt。
 
 ## 0.9 单条名录核对
 

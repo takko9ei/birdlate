@@ -117,7 +117,9 @@ export function useShell(asset: string) {
     check();
     if (navigator.serviceWorker && !navigator.serviceWorker.controller)
       void navigator.serviceWorker
-        .register("/sw.js", { scope: "/" })
+        .register(import.meta.env.BASE_URL + "sw.js", {
+          scope: import.meta.env.BASE_URL,
+        })
         .then(check, () => {
           if (!navigator.serviceWorker.controller) {
             cancel.current();

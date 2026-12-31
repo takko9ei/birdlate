@@ -219,7 +219,7 @@ function App() {
     >
       <header>
         <strong>
-          <img src="/192.png" width="36" alt="" />
+          <img src={import.meta.env.BASE_URL + "192.png"} width="36" alt="" />
           BirdLate
         </strong>
         <Notebook
@@ -440,7 +440,7 @@ function App() {
             <p>
               {(cross ? !ioc : ioc)
                 ? "严格模式 · IOC 原表"
-                : "严格模式 · 中日示例及旧名仅供搜索"}
+                : "严格模式 · IOC 补名及旧名仅供搜索"}
             </p>
           )}
           {!b && hits.length > 0 && (
@@ -545,7 +545,7 @@ function App() {
                   "IOC 15.2 · 日文 10,704 种，中文 11,208 种，未标地区。"
                 ) : (
                   <>
-                    英文和学名各 11,172 种。中日名仅红尾水鸲示例。
+                    英文和学名各 11,172 种。中日补名仅红尾水鸲（IOC）。
                     <button
                       onClick={() => {
                         reset();
@@ -615,6 +615,13 @@ function App() {
                       <div>
                         <small>
                           {labels[l]}
+                          {!strict &&
+                            !b.ioc &&
+                            b.id === 27919 &&
+                            !cross &&
+                            (l === "zh" || l === "ja") &&
+                            (l === "ja" || !region) &&
+                            " · IOC 等范围补名"}
                           {resolved?.origins[l]?.ioc && !resolved?.primary?.ioc
                             ? " · IOC 15.2 等范围补名"
                             : ""}
@@ -712,7 +719,7 @@ function App() {
             </p>
             {!offline && <button onClick={retry}>重试应用自检</button>}
             <p>
-              AviList v2026 · 英文和学名 11,172 种，中日示例 1 种<br />
+              AviList v2026 · 英文和学名 11,172 种，IOC 中日补名 1 种<br />
               IOC 15.2 · 英文和学名 11,250 种，中文 11,208 种，日文 10,704 种
             </p>
             {state.active && ready && (
@@ -777,7 +784,9 @@ function App() {
             <a href="https://doi.org/10.48580/d4g8">
               IOC World Bird List 15.2 via GBIF
             </a>{" "}
-            · CC BY 4.0 · 提取种级名称并索引，中文并列项用 ／ 分隔。
+            ·{" "}
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>{" "}
+            · 提取种级名称并索引，中文并列项用 ／ 分隔。
             <br />
             AviList Core Team. 2026.{" "}
             <a href="https://www.avilist.org/checklist/v2026/">
@@ -786,7 +795,12 @@ function App() {
             ·{" "}
             <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>{" "}
             · © 2026 AviList Core Team。提取全部种级行，转换为 JSON
-            并建立检索索引。AviList 页的中日名和旧名另取自需求示例。
+            并建立检索索引。AviList 页红尾水鸲的中日补名来自 IOC 15.2。Plumbeous
+            Redstart 仅作检索别名，
+            <a href="https://avibase.bsc-eoc.org/species.jsp?avibaseid=1850B440B1436E49">
+              历史记录
+            </a>
+            。
           </p>
         </details>
       </footer>

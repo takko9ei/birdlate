@@ -36,7 +36,13 @@ export function Evidence({ bird, l }: { bird: Bird; l: Lang }) {
           {l === "en" ? "ENGLISH NAME: AVILIST" : "SCIENTIFIC NAME"}
         </>
       ) : (
-        "BirdLate v2.0 场景 B · 私人示例，地区名录待核"
+        <>
+          {" "}
+          <a href="https://doi.org/10.48580/d4g8">IOU · IOC 15.2</a> ·
+          Phoenicurus_fuliginosus · VernacularName.tsv /{" "}
+          {l === "zh" ? "zho · 节选并列原名之一，未标地区" : "jpn"} ·
+          已核等范围补名
+        </>
       )}
     </details>
   );
