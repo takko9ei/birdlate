@@ -1,3 +1,11 @@
+# BirdLate 0.11 · 风险样例与 WebKit 隔离测量
+
+2026-12-31 UTC，基线 #8 c5e9a05。见 [风险证据、复现与原始性能记录](AUDIT11.md)。原有两套名录、包与范围映射不变。三名法和杂交提示仅用于人工核对。
+
+- npm run build 通过，静态构建 51,848,807 B，Workbox 11 项 634.71 KiB。npm test 16/16，.venv/bin/python -m pytest tests -q 10/10。cfr.py 与 risk.py 对锁定 XML 原件重放 --check 均通过。
+- 按 README 指定 0.4 与 0.6 静态构建，npm run e2e -- --project chromium --project webkit --workers 2 共 50/50，包含风险台账、真实离线升级、回退、双标签、丢包与用户记录。并发套件内 Chromium / WebKit 40 次精确查询 P95 为 191.9 / 157 ms，1,000 行 Worker 检索 469 / 1,574 ms，含并发单查及界面为 702 / 2,100 ms。部分时间与单元测试重叠。
+- WebKit 隔离负载 1,000 次输入至结果帧 P95 为 47 ms。完整进程冷启动至确认离线就绪 P95 为 2,332 ms，超目标。未采用无明显收益的并行自检。尚缺 Firefox、真机、内存峰值、CI 及独立专家复核。后续优先进一步分解进程启动与存储自检，补充独立地区缺名与拆并事件。
+
 # BirdLate 0.10 · 离线恢复与独立名称核验
 
 基于 #7 03803c6。见 [外部证据、差异与复现步骤](AUDIT10.md)。2026-12-30 至 31 UTC，云端 Linux 双 CPU 配额。npm run build 通过，静态文件 51,848,308 B，Workbox 11 项 634.22 KiB。dual-2 与 dual-3 数据不变。应用壳不负责写入包或个人记录。
