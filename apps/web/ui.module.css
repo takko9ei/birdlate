@@ -370,3 +370,33 @@
     min-width: 5em;
   }
 }
+.updates {
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding: 10px 0;
+  overflow-wrap: anywhere;
+}
+.updates label {
+  max-width: 100%;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.updates input[type="file"] {
+  width: 100%;
+  min-height: 44px;
+}
+.updates input::file-selector-button {
+  min-height: 44px;
+}
+.preview {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 12px;
+}
+.affected {
+  max-height: 160px;
+  overflow: auto;
+  margin-bottom: 10px;
+}

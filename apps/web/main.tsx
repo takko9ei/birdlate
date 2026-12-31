@@ -1,3 +1,4 @@
+import { Updates } from "./updates";
 import { Batch } from "./batch";
 import { Notebook, usePersonal } from "./personal";
 import { useState, useRef, useEffect } from "react";
@@ -404,7 +405,9 @@ function App() {
         <article aria-live="polite">
           {error ? (
             <>
-              <p role="alert">本地数据不可用 · {problem}</p>
+              <p role="alert">
+                本地数据不可用 · {problem}。可在页底“数据包”导入本地文件。
+              </p>
               <button disabled={!!phase} onClick={() => manage("install")}>
                 联网重试
               </button>
@@ -414,7 +417,8 @@ function App() {
             </>
           ) : !ready ? (
             <p>
-              {phase} · {Math.floor((loaded / meta.size) * 100)}%<br />
+              {phase} · {Math.min(100, Math.floor((loaded / meta.size) * 100))}%
+              <br />
               <progress value={loaded} max={meta.size} />{" "}
               {(loaded / 1e6).toFixed(1)} / {(meta.size / 1e6).toFixed(1)} MB{" "}
               <button onClick={() => manage("cancel")}>取消</button>
@@ -605,23 +609,21 @@ function App() {
         <details>
           <summary>
             {ready && offline && !error ? "✓ 离线就绪" : "离线未就绪"} · 数据包
-            · {state.active?.version ?? meta.version} · AviList + IOC ·
-            中日英及学名
+            · {pack?.version ?? "尚未验证"} · AviList + IOC · 中日英及学名
           </summary>
           <p>
-            持久化存储 · {persist} · {meta.size} B ·
-            主屏幕入口请另行自检，断网关闭后重开试查。
+            持久化存储 · {persist} · 主屏幕入口请另行自检，断网关闭后重开试查。
           </p>
           <div className={styles.pack}>
             <p>
-              应用 0.7 · {offline ? "应用缓存已核对" : "应用缓存待核对"} ·{" "}
+              应用 0.8 · {offline ? "应用缓存已核对" : "应用缓存待核对"} ·{" "}
               {ready ? "本地查询通过" : "查询待验证"}
             </p>
             <p>
               AviList v2026 · 英文和学名 11,172 种，中日示例 1 种<br />
               IOC 15.2 · 英文和学名 11,250 种，中文 11,208 种，日文 10,704 种
             </p>
-            {state.active && (
+            {state.active && ready && (
               <p>
                 当前 {state.active.version} ·{" "}
                 {state.active.installed
@@ -631,12 +633,13 @@ function App() {
               </p>
             )}
             <p>
-              可下载 {meta.version} · {meta.chunks.length} 块 ·{" "}
+              内置下载 {meta.version} · {meta.chunks.length} 块 ·{" "}
               {(meta.size / 1e6).toFixed(2)} MB。索引重排，鸟名与 dual-1 相同。
             </p>
             {phase && ready && (
               <p role="status">
-                {phase} · {Math.floor((loaded / meta.size) * 100)}%{" "}
+                {phase} ·{" "}
+                {Math.min(100, Math.floor((loaded / meta.size) * 100))}%{" "}
                 <progress value={loaded} max={meta.size} />
                 {loaded < meta.size && (
                   <button onClick={() => manage("cancel")}>取消</button>
@@ -658,7 +661,9 @@ function App() {
               <button disabled={!!phase} onClick={() => manage("install")}>
                 {state.active?.version === meta.version
                   ? "重新下载"
-                  : "安装更新"}{" "}
+                  : state.active?.version === "dual-3"
+                    ? "恢复内置 dual-2"
+                    : "安装更新"}{" "}
                 · {(meta.size / 1e6).toFixed(2)} MB
               </button>
               {state.previous && (
@@ -668,6 +673,12 @@ function App() {
               )}
               <button onClick={() => location.reload()}>重新加载并自检</button>
             </div>
+            <Updates
+              worker={worker}
+              active={pack}
+              busy={!!phase}
+              favorites={personal.lib.favorites}
+            />
           </div>
           <p>
             IOU (2026) ·{" "}

@@ -1,3 +1,4 @@
+import { approved, type Transfer } from "./portable";
 import meta from "../../apps/web/meta.json";
 import {
   Reader,
@@ -185,7 +186,7 @@ let controller: AbortController | undefined;
 let release: (() => void) | undefined;
 const channel =
   typeof BroadcastChannel === "function"
-    ? new BroadcastChannel("BirdLate-pack-v4")
+    ? new BroadcastChannel("BirdLate-pack-v4-catalog")
     : undefined;
 channel?.addEventListener("message", () => {
   if (active && !controller) void manage("boot");
@@ -215,7 +216,7 @@ async function publish(
   postMessage({ ready: true, state, note });
   if (changed) channel?.postMessage(reader.gen.id);
 }
-async function manage(action: string) {
+async function manage(action: string, request?: Transfer) {
   if (controller) return;
   const ctrl = (controller = new AbortController());
   postMessage({
@@ -233,6 +234,18 @@ async function manage(action: string) {
       const before = await slots();
       ctrl.signal.throwIfAborted();
       const { active: current, previous } = before;
+      if (request && current?.id !== request.expected) {
+        if (current)
+          return publish(
+            before,
+            await open(current),
+            previous,
+            "其他页面已切换，请重新预览",
+          );
+        active = undefined;
+        throw Error("本地数据已移除，请重新预览");
+      }
+
       if (requested && current && requested !== current.id) {
         return publish(
           before,
@@ -283,14 +296,23 @@ async function manage(action: string) {
         } catch {}
       }
       if (action === "verify") throw Error("没有可用的本地包");
+      if (action === "boot" && navigator.onLine === false)
+        throw Error("本机缺少数据包，请联网重试或从页底导入本地包");
       await collect(before);
       const estimate = await navigator.storage
         ?.estimate?.()
         .catch(() => undefined);
-      if (estimate?.quota && estimate.quota - (estimate.usage ?? 0) < meta.size)
+      if (
+        estimate?.quota !== undefined &&
+        estimate.quota - (estimate.usage ?? 0) <
+          (request ? approved(request.header).bytes : meta.size)
+      )
         throw Error("空间不足，请预留至少 17.1 MB");
-      postMessage({ phase: "正在下载", loaded: 0 });
-      const staged = await stage(ctrl, probe);
+      postMessage({
+        phase: request?.file ? "读取本地包" : "正在下载",
+        loaded: 0,
+      });
+      const staged = await stage(ctrl, probe, request);
       await publish(
         before,
         staged,
@@ -340,7 +362,7 @@ self.onmessage = async ({ data }) => {
     return;
   }
   if (!id) {
-    await manage(action ?? "boot");
+    await manage(action ?? "boot", data.transfer);
     return;
   }
   const pinned = active;

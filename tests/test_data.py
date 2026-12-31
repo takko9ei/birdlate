@@ -79,3 +79,36 @@ def test_dual_2_routes_and_identity():
         assert keys[0]==chunk['first'] and keys[-1]==chunk['last']
         for k in keys:
             assert (k>=100000 if isinstance(k,int) else k.startswith("ioc:"))==chunk["ioc"]
+
+def test_portable_reproducible_and_equivalent():
+    from tools.data.portable import pack
+    base=Path('apps/web')
+    if not (base/'public/data/latest.json').exists():
+        build()
+    pack()
+    files=[base/'public/data'/f'dual-{n}.birdlate' for n in [2,3]]
+    hashes=[digest(f.read_bytes()) for f in files]
+    pack()
+    assert hashes==[digest(f.read_bytes()) for f in files]
+    original=None
+    for f,item in zip(files,json.loads((base/'catalog.json').read_bytes())):
+        data=f.read_bytes()
+        assert data[:4]==b'BLP1' and len(data)==item['bytes']<24*1024**2
+        pos=8+int.from_bytes(data[4:8],'big')
+        assert digest(data[8:pos])==item['header']
+        head=json.loads(data[8:pos])
+        assert head=={k:v for k,v in item.items() if k not in ['header','bytes']}
+        assert head['dependencies']==[] and head['compression']=='none'
+        rows=[]
+        for c in head['package']['chunks']:
+            part=data[pos:pos+c['size']]
+            assert digest(part)==c['sha']
+            group=json.loads(part)
+            assert len(group)==c['count']
+            rows.extend(group)
+            pos+=len(part)
+        assert len(data)==pos and len(rows)==22422+5552
+        if original is not None:
+            assert original==rows
+        original=rows
+    assert json.loads((base/'public/data/latest.json').read_bytes())==head

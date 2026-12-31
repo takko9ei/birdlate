@@ -50,7 +50,7 @@ export function usePersonal(
     });
     return () => sub.unsubscribe();
   }, []);
-  const { custom, ...settings } = options;
+  const { custom, checkUpdates, ...settings } = options;
   const item: Entry | undefined =
     hit && pack && !!hit.b.ioc === settings.ioc
       ? {
