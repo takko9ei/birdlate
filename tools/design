@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export IMPECCABLE_HOME="$PWD/.impeccable/local" IMPECCABLE_NO_UPDATE_CHECK=1 IMPECCABLE_OFFLINE=1 DO_NOT_TRACK=1
+export HOME="$IMPECCABLE_HOME"
+export XDG_CONFIG_HOME="$HOME/config" XDG_CACHE_HOME="$HOME/cache"
+bin="$IMPECCABLE_HOME/bin/0.1.57/impeccable"
+test -x "$bin" || { echo 'Run python3 tools/design_setup.py --engine first' >&2; exit 1; }
+exec .agents/skills/impeccable/scripts/impeccable "$@"
