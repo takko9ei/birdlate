@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
-const file = "apps/web/dist/data/dual-5.birdlate";
+const file = "apps/web/dist/data/dual-7.birdlate";
 const panel = (p: Page) => p.locator("footer summary");
 const ready = (p: Page, n: number) =>
   expect(panel(p)).toContainText(new RegExp("✓ 离线就绪.*dual-" + n), {
@@ -20,7 +20,7 @@ test("offline local import validates trust, quota, payload, snapshot and rollbac
     });
   });
   await p.goto("/");
-  await ready(p, 4);
+  await ready(p, 6);
   await p.getByRole("searchbox").fill("红尾水鸲");
   await p.getByText("收藏此鸟").click();
   await expect(p.getByText("已收藏 · 取消")).toBeVisible();
@@ -52,10 +52,10 @@ test("offline local import validates trust, quota, payload, snapshot and rollbac
   await expect(install).toBeDisabled();
   await expect(p.getByText(/空间不足/)).toBeVisible();
   await p.evaluate(() => Reflect.deleteProperty(navigator.storage, "estimate"));
-  await invalid(buf.length - 1, /本地文件 · dual-4 → dual-5/);
+  await invalid(buf.length - 1, /本地文件 · dual-6 → dual-7/);
   await install.click();
   await expect(p.getByText(/分块校验失败/)).toBeVisible({ timeout: 30000 });
-  await ready(p, 4);
+  await ready(p, 6);
   await choose.setInputFiles(file);
   await expect(p.getByText(/安装后待复核收藏/)).toContainText("1 条");
   await install.scrollIntoViewIfNeeded();
@@ -64,15 +64,15 @@ test("offline local import validates trust, quota, payload, snapshot and rollbac
     await p.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(width);
   await install.click();
-  await ready(p, 5);
+  await ready(p, 7);
   await p.reload();
-  await ready(p, 5);
+  await ready(p, 7);
   await p.getByText("收藏与历史").click();
   await expect(p.getByRole("dialog")).toContainText("待复核");
   await p.getByLabel("关闭个人记录").click();
   await panel(p).click();
-  await p.getByText(/回退到 dual-4/).click();
-  await ready(p, 4);
+  await p.getByText(/回退到 dual-6/).click();
+  await ready(p, 6);
   await p.getByText("收藏与历史").click();
   await expect(p.getByRole("dialog")).toContainText("保存时快照");
 });
@@ -84,7 +84,7 @@ test("opt-in only, bounded same-origin discovery and explicit install", async ({
   const urls: string[] = [];
   context.on("request", (r) => urls.push(r.url()));
   await p.goto("/");
-  await ready(p, 4);
+  await ready(p, 6);
   await panel(p).click();
   const auto = p.getByLabel(/启动时自动检查/);
   await expect(auto).not.toBeChecked();
@@ -104,20 +104,20 @@ test("opt-in only, bounded same-origin discovery and explicit install", async ({
   expect(urls.some((u) => u.endsWith(".birdlate"))).toBe(false);
   await auto.uncheck();
   await p.reload();
-  await ready(p, 4);
+  await ready(p, 6);
   await panel(p).click();
   await expect(auto).not.toBeChecked();
   expect(urls.filter((u) => u.endsWith("/latest.json"))).toHaveLength(1);
   await p.getByText("检查数据更新").click();
   await confirm.click();
-  await ready(p, 5);
+  await ready(p, 7);
   expect(urls.filter((u) => u.endsWith(".birdlate"))).toHaveLength(1);
   expect(urls.every((u) => new URL(u).origin === new URL(p.url()).origin)).toBe(
     true,
   );
   await context.setOffline(true);
   await p.reload();
-  await ready(p, 5);
+  await ready(p, 7);
   await p.getByRole("searchbox").fill("Mallard");
   await expect(p.locator("article h2[lang=la]")).toHaveText(
     "Anas platyrhynchos",
@@ -130,7 +130,7 @@ test("evicted pack only: offline snapshot and recovery from file", async ({
 }) => {
   test.setTimeout(120000);
   await p.goto("/");
-  await ready(p, 4);
+  await ready(p, 6);
   await p.getByRole("searchbox").fill("红尾水鸲");
   await p.getByText("收藏此鸟").click();
   await expect(p.getByText("已收藏 · 取消")).toBeVisible();
@@ -156,9 +156,9 @@ test("evicted pack only: offline snapshot and recovery from file", async ({
   await panel(p).click();
   await p
     .getByLabel("导入本地包")
-    .setInputFiles("apps/web/dist/data/dual-4.birdlate");
+    .setInputFiles("apps/web/dist/data/dual-6.birdlate");
   await p.getByText("确认导入").click();
-  await ready(p, 4);
+  await ready(p, 6);
   await p.getByText("收藏与历史").click();
   await p.getByText("按原输入重查").click();
   await expect(p.locator("article h2[lang=ja]")).toHaveText("カワビタキ");

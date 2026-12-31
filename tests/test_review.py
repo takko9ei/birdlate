@@ -32,3 +32,22 @@ def test_sparse_bridge_requires_both_identifiers(monkeypatch):
     assert bridge([ext],[row],{1:'A b'})[1]['zh']=='示例'
     with pytest.raises(ValueError):
         bridge([ext],[row,row],{1:'A b'})
+
+def test_reciprocal_species_bridge():
+    from tools.data.concepts import attach, validate
+    av,ioc = [json.loads(Path('tools/data/'+name+'.json').read_bytes())['species']
+              for name in ['avilist','ioc']]
+    assert attach(av,ioc)==dict(equal=10959,zh=10917,ja=10469,both=10469)
+    by_id={b['id']:b for b in av+ioc}
+    for b in av+ioc:
+        if 'peer' in b:
+            other=by_id[b['peer']['id']]
+            assert other['peer']['id']==b['id'] and other['proof']==b['proof']
+            assert 'peer' not in b['peer'] and 'local' not in b['peer']
+    assert by_id[27190]['proof']=='D112C938'
+    assert 'peer' not in by_id[6004]
+    edges=json.loads(Path('tools/data/concepts-nc.json').read_bytes())
+    with pytest.raises(ValueError,match='duplicate'):
+        validate(edges+edges[:1])
+    with pytest.raises(ValueError,match='split/lump'):
+        validate(edges+[[6004,102337,'00000000']])

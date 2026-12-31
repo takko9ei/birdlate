@@ -7,6 +7,8 @@ export const labels = {
 export type Lang = keyof typeof labels;
 export const langs = Object.keys(labels) as Lang[];
 export type Bird = {
+  peer?: Bird;
+  proof?: string;
   id: number;
   family: string;
   en: string;
@@ -69,7 +71,14 @@ export function unique(h: Hits) {
 export function official(b: Bird, strict: boolean): Bird {
   if (b.ioc) return b;
   if (!strict && b.local) return { ...b, ...b.local };
-  return { id: b.id, family: b.family, en: b.en, la: b.la };
+  return {
+    peer: b.peer,
+    proof: b.proof,
+    id: b.id,
+    family: b.family,
+    en: b.en,
+    la: b.la,
+  };
 }
 
 import ledger from "./reviewed.json";
@@ -86,6 +95,22 @@ export type ScopeResult = {
 };
 export function compare(b: Bird): ScopeResult {
   const from = concept(b);
+  if (b.peer && b.proof) {
+    const r = b.peer;
+    const bird = r.zhNames ? { ...r, zh: r.zhNames.join(" ／ ") } : r;
+    return {
+      from,
+      scope: "equal",
+      equivalent: true,
+      complete: true,
+      targets: [{ id: concept(r), la: r.la, bird }],
+      evidence:
+        "Avibase " +
+        b.proof +
+        " · IOC 15.1 / AviList v2026 · Denis Lepage 2025 CC BY-NC 4.0",
+      url: "https://avibase.bsc-eoc.org/avibase_data_bibliographic_2025_v1.jsp",
+    };
+  }
   const group = ledger.groups.find((g) =>
     (b.ioc ? g.ioc : g.av).some((r) => concept(r) === from && r.la === b.la),
   );

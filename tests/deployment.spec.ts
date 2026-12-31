@@ -17,7 +17,7 @@ test("installed base, update and offline reopen", async ({
       new RegExp("✓ 离线就绪.*dual-" + v),
       { timeout: 60000 },
     );
-  await ready(page, 4);
+  await ready(page, 6);
   const manifest = await page.evaluate(async () => {
     const reg = await navigator.serviceWorker.ready;
     const m = await (
@@ -52,9 +52,9 @@ test("installed base, update and offline reopen", async ({
   await page.locator("footer summary").click();
   await page.getByText("检查数据更新").click();
   await page.getByText("确认下载安装", { exact: true }).click();
-  await ready(page, 5);
+  await ready(page, 7);
   expect(requests).toContain(base.href + "data/latest.json");
-  expect(requests).toContain(base.href + "data/dual-5.birdlate");
+  expect(requests).toContain(base.href + "data/dual-7.birdlate");
   expect(
     requests.filter(
       (s) =>
@@ -65,7 +65,7 @@ test("installed base, update and offline reopen", async ({
   await page.close();
   const fresh = await context.newPage();
   await fresh.goto(base.href);
-  await ready(fresh, 5);
+  await ready(fresh, 7);
   await fresh.getByRole("searchbox").fill("ルリビタキ");
   await expect(fresh.locator("article h2[lang=la]")).toHaveText(
     "Tarsiger cyanurus",

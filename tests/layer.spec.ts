@@ -15,7 +15,7 @@ test("local Sparse import, offline search, replacement, strict and removal", asy
   });
   await p.goto(url);
   const ready = () =>
-    expect(p.locator("footer summary")).toContainText(/离线就绪.*dual-4/, {
+    expect(p.locator("footer summary")).toContainText(/离线就绪.*dual-6/, {
       timeout: 50000,
     });
   await ready();
@@ -29,7 +29,7 @@ test("local Sparse import, offline search, replacement, strict and removal", asy
         r.url().startsWith("blob:" + new URL(url).origin + "/")
       ) && requests.push(r.method()),
   );
-  await p.getByText("导入中日名称", { exact: true }).click();
+  await p.getByText("可选 · 导入中日名称", { exact: true }).click();
   const choose = p.getByLabel("选择 eBird 工作簿");
   const consent = p.getByLabel("我有权在本机使用此文件");
   const load = async (replace = false) => {
@@ -86,7 +86,7 @@ test("local Sparse import, offline search, replacement, strict and removal", asy
   await q.getByText("移除本机名称").click();
   await q.getByText("确认移除名称").click();
   await expect(q.getByText("本地名称已移除")).toBeVisible();
-  await expect(q.locator("article")).toContainText("目标范围待核");
+  await expect(q.locator("article")).toContainText("等范围补名");
   await q.getByText("收藏与历史").click();
   await expect(q.getByRole("dialog")).toContainText("待复核");
 });

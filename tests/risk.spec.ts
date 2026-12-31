@@ -76,8 +76,7 @@ test("independent rank, hybrid and historical label risks offline", async ({
   for (const name of pairs) {
     await box.fill(name);
     await expect(card.locator("aside")).toContainText(name);
-    await expect(card.locator("aside")).toContainText("目标范围待核");
-    await expect(card.locator("h2")).toHaveCount(0);
-    await expect(card.getByRole("button", { name: /复制/ })).toHaveCount(0);
+    await expect(card.locator("aside")).toContainText("已核等范围");
+    await expect(card.locator("h2[lang=la]")).toHaveText(name);
   }
 });

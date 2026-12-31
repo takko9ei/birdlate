@@ -16,10 +16,10 @@ test("offline exact batch, resolution, undo and 1000 distinct names", async ({
     await page.locator("footer summary").click();
     await page
       .getByLabel("导入本地包")
-      .setInputFiles("apps/web/dist/data/dual-5.birdlate");
+      .setInputFiles("apps/web/dist/data/dual-7.birdlate");
     await page.getByText("确认导入").click();
     await expect(page.locator("footer summary")).toContainText(
-      /✓ 离线就绪.*dual-5/,
+      /✓ 离线就绪.*dual-7/,
       { timeout: 40000 },
     );
     await page.locator("footer summary").click();
@@ -117,7 +117,7 @@ test("AviList shares cross-source evidence gates with single search", async ({
     "Mallard",
     "来源范围待核",
     "普通翠鸟",
-    "来源范围待核",
+    "Ardea cinerea",
     "无精确匹配",
     "范围变化",
     "待选择",

@@ -15,7 +15,7 @@ test("published package upgrade, bad block, offline rollback", async ({
   const href = url + "birdlate/";
   try {
     await p.goto(href);
-    await ready(p, 2);
+    await ready(p, 4);
     await p.getByRole("searchbox").fill("Mallard");
     await p.getByText("收藏此鸟").click();
     await expect(p.getByText("已收藏 · 取消")).toBeVisible();
@@ -33,28 +33,30 @@ test("published package upgrade, bad block, offline rollback", async ({
       await handoff;
     });
     await p.reload();
-    await ready(p, 2);
+    await ready(p, 4);
     await p.locator("footer summary").click();
     const update = p.getByRole("button", { name: /安装更新/ });
     config.mode = "broken";
     await update.click();
     await expect(p.getByText(/当前包仍可查询/)).toBeVisible({ timeout: 25000 });
-    await ready(p, 2);
+    await ready(p, 4);
     config.mode = "normal";
     await update.click();
-    await ready(p, 4);
+    await ready(p, 6);
     await context.setOffline(true);
     await p.close();
     const fresh = await context.newPage();
     await fresh.goto(href);
-    await ready(fresh, 4);
+    await ready(fresh, 6);
+    await fresh.getByRole("searchbox").fill("鹊鸲");
+    await expect(fresh.locator("article h2[lang=ja]")).toHaveText("シキチョウ");
     await fresh.getByText("收藏与历史").click();
     await expect(fresh.getByRole("dialog")).toContainText("待复核");
     await expect(fresh.getByRole("dialog")).toContainText("Mallard");
     await fresh.getByLabel("关闭个人记录").click();
     await fresh.locator("footer summary").click();
-    await fresh.getByRole("button", { name: /回退到 dual-2/ }).click();
-    await ready(fresh, 2);
+    await fresh.getByRole("button", { name: /回退到 dual-4/ }).click();
+    await ready(fresh, 4);
     await fresh.getByRole("searchbox").fill("Plumbeous Redstart");
     await expect(fresh.locator("[data-candidate]").first()).toContainText(
       "漏词建议",
@@ -66,11 +68,17 @@ test("published package upgrade, bad block, offline rollback", async ({
 test("audited families, unknown scope, omission and strict mode", async ({
   page: p,
   context,
+  browserName,
 }) => {
+  await p.setViewportSize({
+    width: browserName === "webkit" ? 390 : 1280,
+    height: 844,
+  });
   await p.goto(
     process.env.PAGES_TEST ? "http://127.0.0.1:4189/birdlate/" : "/",
   );
-  await ready(p, 4);
+  await ready(p, 6);
+  await expect(p.getByLabel("查询名录")).toHaveValue("av");
   await context.setOffline(true);
   const input = p.getByRole("searchbox"),
     card = p.locator("article");
@@ -93,9 +101,33 @@ test("audited families, unknown scope, omission and strict mode", async ({
   await input.fill("コサギ");
   await expect(card).toContainText("目标范围待核");
   await expect(card.locator("h2")).toHaveCount(0);
-  await input.fill("アオサギ");
-  await expect(card).toContainText("目标范围待核");
-  await expect(card.locator("h2")).toHaveCount(0);
+  await input.fill("大山雀");
+  await expect(p.locator("[data-candidate]")).toHaveCount(2);
+  await expect(card.locator("h2[lang=la]")).toHaveCount(0);
+  const queries: string[] = [];
+  for (const [zh, ja, en, la] of [
+    ["鹊鸲", "シキチョウ", "Oriental Magpie-Robin", "Copsychus saularis"],
+    ["苍鹭", "アオサギ", "Grey Heron", "Ardea cinerea"],
+    ["家燕", "ツバメ", "Barn Swallow", "Hirundo rustica"],
+    ["牛头伯劳", "モズ", "Bull-headed Shrike", "Lanius bucephalus"],
+  ]) {
+    for (const term of [zh, ja, en, la]) {
+      await input.fill(term);
+      await expect(card.locator("h2[lang=la]")).toHaveText(la);
+      await expect(card.locator("h2[lang=en]")).toHaveText(en);
+      await expect(card.locator("h2[lang=ja]")).toHaveText(ja);
+      await expect(card.locator("h2[lang=zh]")).toContainText(zh);
+      queries.push(term);
+    }
+  }
+  await p.getByText("批量查名", { exact: true }).click();
+  await p.getByLabel("批量原文").fill(queries.join("\n"));
+  await p.getByText("查询鸟单").click();
+  for (let i = 0; i < queries.length; i++) {
+    const row = p.locator("tbody tr").nth(i);
+    await expect(row).toContainText(queries[i - (i % 4) + 3]);
+    await expect(row).toContainText(queries[i - (i % 4) + 1]);
+  }
   await input.fill("Apus affinis");
   await expect(card).toContainText("Apus nipalensis");
   await expect(card.locator("h2")).toHaveCount(0);
@@ -113,14 +145,65 @@ test("private Sparse offline lookup", async ({ page: p, context }) => {
   const { url, close } = await site(process.env.PRIVATE_SITE);
   try {
     await p.goto(url);
-    await ready(p, 104);
+    await ready(p, 106);
     await context.setOffline(true);
     await p.reload();
-    await ready(p, 104);
+    await ready(p, 106);
     await p.getByRole("searchbox").fill("アオサギ");
     await expect(p.locator("article")).toContainText("本地补名");
     await expect(p.locator("h2[lang=la]")).toHaveText("Ardea cinerea");
   } finally {
     close();
+  }
+});
+
+// Regression only, not independent scientific evidence. Random(1501) shuffled
+// the bridge in source order. First five families with both language fields.
+test("offline cross-family sample through the default checklist", async ({
+  page,
+  context,
+}) => {
+  await page.goto(
+    process.env.PAGES_TEST ? "http://127.0.0.1:4189/birdlate/" : "/",
+  );
+  await ready(page, 6);
+  await context.setOffline(true);
+  const rows = [
+    [
+      "灰胁啄花鸟",
+      "ノドアカハナドリ",
+      "Grey-sided Flowerpecker",
+      "Dicaeum celebicum",
+    ],
+    [
+      "乌头薮雀",
+      "キバラヤブシトド",
+      "Dusky-headed Brushfinch",
+      "Atlapetes fuscoolivaceus",
+    ],
+    [
+      "白额澳䳭",
+      "カオジロオーストラリアヒタキ",
+      "White-fronted Chat",
+      "Epthianura albifrons",
+    ],
+    ["绿梅花雀", "シマキンカ", "Green Avadavat", "Amandava formosa"],
+    [
+      "白脸海燕",
+      "カオジロウミツバメ",
+      "White-faced Storm Petrel",
+      "Pelagodroma marina",
+    ],
+  ];
+  await page.getByText("批量查名", { exact: true }).click();
+  await page.getByLabel("批量原文").fill(rows.flat().join("\n"));
+  await page.getByText("查询鸟单").click();
+  const results = page.locator("tbody tr");
+  await expect(results).toHaveCount(rows.length * 4);
+  for (const [i, row] of rows.entries()) {
+    for (let j = 0; j < 4; j++) {
+      for (const term of row)
+        await expect(results.nth(i * 4 + j)).toContainText(term);
+    }
   }
 });

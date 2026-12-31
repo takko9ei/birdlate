@@ -63,9 +63,11 @@ def test_ioc_language_and_scope():
 def test_dual_2_routes_and_identity():
     current=json.loads(Path("apps/web/meta.json").read_text())
     old=json.loads(Path("packages/storage/legacy.json").read_text())
-    assert (old['version'],current['version'])==('dual-1','dual-4')
+    assert (old['version'],current['version'])==('dual-1','dual-6')
     assert current['sha']!=old['sha']
-    for field in ['ioc','release','license','species']:
+    assert 'CC BY-NC 4.0' in current['license']
+    assert 'IOC 15.1' in current['release']
+    for field in ['ioc','species']:
         assert current[field]==old[field]
     assert current['sha']==digest(''.join(c['sha'] for c in current['chunks']).encode())
     ends={}
@@ -86,7 +88,7 @@ def test_portable_reproducible_and_equivalent():
     if not (base/'public/data/latest.json').exists():
         build()
     pack()
-    files=[base/'public/data'/f'dual-{n}.birdlate' for n in [4,5]]
+    files=[base/'public/data'/f'dual-{n}.birdlate' for n in [6,7]]
     hashes=[digest(f.read_bytes()) for f in files]
     pack()
     assert hashes==[digest(f.read_bytes()) for f in files]
