@@ -1,6 +1,17 @@
 :global(body) {
-  background: #f7f7f0;
-  color: #172d26;
+  color-scheme: light;
+  --paper: #f7f7f0;
+  --ink: #172d26;
+  --edge: #718679;
+  --sub: #496357;
+  --surface: #fff;
+  --tint: #eaf1e9;
+  --notice: #fff3dc;
+  --on-notice: #563916;
+  --warn: #803c0b;
+  --focus: #9b4900;
+  background: var(--paper);
+  color: var(--ink);
   font:
     1rem/1.5 system-ui,
     sans-serif;
@@ -45,7 +56,7 @@
   margin: 28px 0;
 }
 .app article {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   padding: clamp(14px, 2vw, 24px);
   border-radius: 20px;
@@ -69,7 +80,7 @@
 .app small,
 .app summary,
 .app footer {
-  color: #496357;
+  color: var(--sub);
   font-size: 0.9rem;
 }
 .app h3 {
@@ -102,7 +113,7 @@
   content: "−";
 }
 .app button {
-  background: #eaf1e9;
+  background: var(--tint);
   border: 1px solid transparent;
   border-radius: 12px;
   color: var(--green);
@@ -114,17 +125,17 @@
 }
 .app button[aria-pressed="true"] {
   background: var(--green);
-  color: white;
+  color: var(--surface);
 }
 .app :focus-visible {
-  outline: 3px solid #9b4900;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 .search {
   border-radius: 14px;
-  border: 1px solid #718679;
+  border: 1px solid var(--edge);
   padding: 5px;
-  background: white;
+  background: var(--surface);
 }
 .search input {
   flex: 1;
@@ -199,7 +210,7 @@
   justify-content: space-between;
 }
 .flex input {
-  border: 1px solid #718679;
+  border: 1px solid var(--edge);
   border-radius: 10px;
   padding: 8px;
   min-height: 44px;
@@ -220,16 +231,16 @@
   min-height: 44px;
   max-width: 100%;
   font: inherit;
-  border: 1px solid #718679;
+  border: 1px solid var(--edge);
   border-radius: 10px;
-  background: #fff;
+  background: var(--surface);
   color: var(--green);
   padding: 5px 8px;
 }
 .app aside {
   margin: 14px 0;
-  background: #fff3dc;
-  color: #563916;
+  background: var(--notice);
+  color: var(--on-notice);
   padding: 14px;
   border-radius: 10px;
 }
@@ -240,7 +251,7 @@
 }
 .pack {
   padding: 4px 16px 18px;
-  background: white;
+  background: var(--surface);
   border-radius: 14px;
   border: 1px solid var(--line);
 }
@@ -250,7 +261,7 @@
   vertical-align: middle;
 }
 .app [role="alert"] {
-  color: #853c0f;
+  color: var(--warn);
 }
 .app .book {
   width: min(94vw, 640px);
@@ -263,7 +274,7 @@
 .book > .flex {
   position: sticky;
   top: 0;
-  background: white;
+  background: var(--surface);
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
 }
@@ -306,7 +317,7 @@
 .grid {
   overflow: auto;
   max-height: 68vh;
-  background: white;
+  background: var(--surface);
   border-radius: 14px;
 }
 .grid table {
@@ -323,7 +334,7 @@
 .grid th {
   position: sticky;
   top: 0;
-  background: #eaf1e9;
+  background: var(--tint);
   color: var(--green);
 }
 .grid td:first-child {
@@ -359,7 +370,7 @@
     border: 0;
   }
   .grid tr {
-    background: white;
+    background: var(--surface);
     margin: 0 0 12px;
     border: 1px solid var(--line);
     border-radius: 14px;
@@ -393,7 +404,7 @@
 }
 .preview {
   border: 1px solid var(--line);
-  background: white;
+  background: var(--surface);
   border-radius: 14px;
   padding: 14px;
   margin-top: 12px;
@@ -456,7 +467,7 @@
 }
 .app [data-missing] {
   font: normal 1rem/1.5 system-ui;
-  color: #674310;
+  color: var(--warn);
 }
 .languages,
 .settings,
@@ -466,15 +477,26 @@
   gap: 6px;
   flex-wrap: wrap;
 }
-.languages {
-  margin-top: 14px;
+.app .languages {
+  margin-top: 8px;
+  gap: 0 3px;
 }
-.languages button {
-  flex: 1 0 auto;
+.app .languages button {
+  flex: none;
+  font-size: 0.9rem;
+  padding: 4px;
+  color: var(--sub);
+  border-radius: 6px;
+  background: transparent;
+  gap: 3px;
 }
-.languages button[aria-pressed="false"] {
-  background: white;
-  border-color: #718679;
+.app .languages button[aria-pressed] span {
+  width: 0.95em;
+}
+.app .languages button[aria-pressed="true"] {
+  color: var(--green);
+  font-weight: 600;
+  background: var(--tint);
 }
 .settings {
   justify-content: space-between;
@@ -533,7 +555,7 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 3px;
   padding: 10px 14px;
-  background: #fff;
+  background: var(--surface);
   border-color: var(--line);
 }
 .app [data-candidate] span {
@@ -541,7 +563,7 @@
   font-size: 1.1rem;
 }
 .app [data-candidate]:is(:hover, :focus-visible) {
-  background: #eaf1e9;
+  background: var(--tint);
   border-color: var(--green);
 }
 .app footer summary {
@@ -549,13 +571,13 @@
 }
 .grid tr[data-issue] td[data-label="状态"] {
   font-weight: 650;
-  color: #803c0b;
+  color: var(--warn);
 }
 .grid td:first-child {
   font-weight: 600;
 }
 .grid td:first-child b {
-  color: #496357;
+  color: var(--sub);
 }
 .grid td:last-child {
   display: flex;
@@ -728,8 +750,84 @@
 }
 .scope .caution {
   border-left: 3px solid #98600c;
-  background: #fff3dc;
-  color: #563916;
+  background: var(--notice);
+  color: var(--on-notice);
   padding: 8px 12px;
   margin: 12px 0;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+}
+.management {
+  margin-top: auto;
+  color: var(--sub);
+}
+.management footer {
+  padding-top: 4px;
+}
+.app .management > details > summary,
+.app .management footer > details > summary {
+  width: fit-content;
+  padding-inline: 2px;
+}
+.app .samples {
+  display: grid;
+}
+.app .samples button {
+  justify-content: flex-start;
+  text-align: left;
+  background: transparent;
+  border-radius: 6px;
+  padding: 6px;
+}
+.app .samples button:hover {
+  background: var(--tint);
+}
+.app article:has(.samples) {
+  padding: 12px;
+  border-radius: 12px;
+  box-shadow: none;
+}
+.app article:has(.samples) h2 {
+  font: 600 0.95rem/1.5 system-ui;
+  margin: 0 6px 6px;
+  color: var(--sub);
+}
+.samples button + button {
+  border-top-color: var(--line);
+}
+.app .search input {
+  color: var(--ink);
+  background: transparent;
+}
+.app .search input::placeholder {
+  color: var(--sub);
+  opacity: 1;
+}
+@media (prefers-color-scheme: dark) {
+  :global(body) {
+    color-scheme: dark;
+    --paper: #121c19;
+    --ink: #edf4ef;
+    --surface: #1b2925;
+    --edge: #819b8f;
+    --sub: #b5c7be;
+    --tint: #2b4038;
+    --notice: #3e3121;
+    --on-notice: #ffe0aa;
+    --warn: #ffc985;
+    --focus: #ffd296;
+  }
+  .app {
+    --green: #a3dec6;
+    --line: #394f46;
+  }
+  .app dialog {
+    background: var(--surface);
+  }
 }
