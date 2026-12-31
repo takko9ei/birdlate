@@ -4,7 +4,15 @@ import { split, result, tsv, type Line } from "../../packages/core/batch";
 import { usePrefs } from "./preferences";
 import s from "./ui.module.css";
 let sequence = 0;
-export function Batch({ worker, gen }: { worker: Worker; gen?: string }) {
+export function Batch({
+  worker,
+  gen,
+  opts,
+}: {
+  opts: { targetIOC: boolean; region: string; fallback: boolean };
+  worker: Worker;
+  gen?: string;
+}) {
   const { out, input, ioc, strict } = usePrefs().options;
   const [text, write] = useState(""),
     [lines, set] = useState<Line[]>([]),
@@ -30,7 +38,7 @@ export function Batch({ worker, gen }: { worker: Worker; gen?: string }) {
     more(40);
     filter(false);
   }
-  const scope = JSON.stringify([gen, input, ioc, strict, out]);
+  const scope = JSON.stringify([gen, input, ioc, strict, out, opts]);
   useEffect(() => {
     clear();
     const receive = (e: MessageEvent) => handler.current(e);
@@ -78,13 +86,14 @@ export function Batch({ worker, gen }: { worker: Worker; gen?: string }) {
       gen,
     });
   }
-  const issues = lines.filter((l) => result(l, out, strict, input).issue);
+  const issues = lines.filter((l) => result(l, out, strict, input, opts).issue);
   const visible = only ? issues : lines;
   return (
     <details className={s.batch}>
       <summary>批量查名</summary>
       <p>
-        {ioc ? "IOC 15.2" : "AviList v2026"} · {strict ? "严格" : "日常"} · 搜索{" "}
+        {opts.targetIOC ? "IOC 15.2" : "AviList v2026"} ·{" "}
+        {strict ? "严格" : "日常"} · 搜索{" "}
         {input.map((l) => labels[l]).join("、")} →{" "}
         {out.map((l) => labels[l]).join("、")}
       </p>
@@ -136,7 +145,7 @@ export function Batch({ worker, gen }: { worker: Worker; gen?: string }) {
             <button
               disabled={busy}
               onClick={async () => {
-                const str = tsv(lines, out, strict, input);
+                const str = tsv(lines, out, strict, input, opts);
                 try {
                   await navigator.clipboard.writeText(str);
                   msg("已复制全部 " + lines.length + " 行");
@@ -184,6 +193,7 @@ export function Batch({ worker, gen }: { worker: Worker; gen?: string }) {
                   out,
                   strict,
                   input,
+                  opts,
                 );
                 return (
                   <tr key={line.id} data-issue={issue || undefined}>

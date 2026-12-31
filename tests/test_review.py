@@ -5,7 +5,7 @@ from tools.data import review
 
 def test_replay():
     assert json.loads(review.OUTPUT.read_bytes()) == review.build()
-    assert len(review.build()['groups']) == 5
+    assert len(review.build()['groups']) == 9
 
 def test_duplicate_is_blocked(monkeypatch):
     monkeypatch.setattr(review,'EQUAL',review.EQUAL+review.EQUAL)
@@ -17,3 +17,18 @@ def test_external_names():
     records=json.loads(Path('tools/data/avilist.json').read_bytes())['species']
     for case in json.loads(Path('tests/fixtures/external.json').read_bytes()):
         assert [r['la'] for r in records if r['en']==case['en']]==[case['la']],case['id']
+
+def test_sparse_bridge_requires_both_identifiers(monkeypatch):
+    import sys
+    monkeypatch.syspath_prepend(str(Path('tools/data').resolve()))
+    from tools.data.local_names import bridge
+    ext = [None]*20
+    ext[0],ext[1],ext[4],ext[8],ext[17],ext[19] = 1,'species','A b','English','code','avibase-X'
+    row = [None]*74
+    row[1:4] = ['species','code','avibase-Y']
+    row[28]='示例'
+    assert not bridge([ext],[row],{1:'A b'})
+    row[3]='avibase-X'
+    assert bridge([ext],[row],{1:'A b'})[1]['zh']=='示例'
+    with pytest.raises(ValueError):
+        bridge([ext],[row,row],{1:'A b'})

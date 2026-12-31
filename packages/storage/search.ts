@@ -13,6 +13,9 @@ import {
 } from "./pack";
 import {
   match,
+  selectSource,
+  suggest,
+  official,
   key,
   langs,
   unique,
@@ -31,9 +34,12 @@ function engine(db: Reader) {
     const row = await db.gram(k, ioc);
     return ioc ? row?.entries?.[token] : row;
   }
+  // Old AV snapshots could store unverified supplements inline. Always project
+  // the approved fields before matching, even after a legacy rollback.
+  const project = (b: Bird) => (b.ioc ? b : official(b, false));
   async function verify(ids: number[], raw: string, input: Lang[]) {
     return match(
-      (await db.birds(ids)).filter((x): x is Bird => !!x),
+      (await db.birds(ids)).filter((x): x is Bird => !!x).map(project),
       raw,
       input,
     );
@@ -57,7 +63,7 @@ function engine(db: Reader) {
         ),
       ),
     ];
-    const locales = input.includes("en") ? [...input, "old"] : input;
+    const locales = input;
     const candidates = new Set<number>();
     for (const l of locales) {
       const lists = (
@@ -84,7 +90,7 @@ function engine(db: Reader) {
     return { hits };
   }
   const recent = new Map<string, Hits>();
-  async function query(raw: string, input: Lang[], cursor = 0, ioc = false) {
+  async function one(raw: string, input: Lang[], cursor = 0, ioc = false) {
     const k = JSON.stringify([key(raw), input, ioc]);
     if (!cursor && recent.has(k)) return { hits: recent.get(k)! };
     const result = await search(raw, input, cursor, ioc);
@@ -94,7 +100,7 @@ function engine(db: Reader) {
     }
     return result;
   }
-  async function batch(
+  async function exactBatch(
     lines: string[],
     input: Lang[],
     ioc: boolean,
@@ -136,7 +142,7 @@ function engine(db: Reader) {
       await tick(45 + Math.floor((45 * i) / ids.length));
       for (const bird of await db.birds(ids.slice(i, i + 128))) {
         if (!bird) throw Error();
-        records.set(bird.id, bird);
+        records.set(bird.id, project(bird));
       }
     }
     const results: Hits[] = [];
@@ -153,12 +159,76 @@ function engine(db: Reader) {
     }
     return results;
   }
+
+  async function query(
+    raw: string,
+    input: Lang[],
+    cursor = 0,
+    ioc = false,
+    foreignPage = false,
+  ) {
+    if (cursor) {
+      const r = await one(raw, input, cursor, foreignPage ? !ioc : ioc);
+      return {
+        ...r,
+        hits: r.hits.map((h) => ({ ...h, foreign: foreignPage })),
+      };
+    }
+    const a = await one(raw, input, 0, ioc);
+    if (a.hits.some((h) => h.exact || h.conflict)) return a;
+    const b = await one(raw, input, 0, !ioc);
+    const hits = selectSource(a.hits, b.hits);
+    if (hits.length) return { hits, next: hits[0].foreign ? b.next : a.next };
+    // Bounded spelling suggestions, verified against the spelling in the name table.
+    const words = key(raw).split(" ");
+    if (
+      input.includes("en") &&
+      words.length >= 2 &&
+      words.every((w) => /^[a-z]+$/.test(w))
+    ) {
+      const term = words.reduce((x, y) => (x.length > y.length ? x : y));
+      for (const list of [ioc, !ioc]) {
+        const found = await one(term, ["en"], 0, list);
+        const candidates = suggest(
+          found.hits.map((h) => h.b),
+          raw,
+        );
+        if (candidates.length)
+          return {
+            hits: candidates.map((h) => ({ ...h, foreign: list !== ioc })),
+          };
+      }
+    }
+    return { hits: [] };
+  }
+  async function batch(
+    lines: string[],
+    input: Lang[],
+    ioc: boolean,
+    progress: (n: number) => void,
+  ) {
+    const results = await exactBatch(lines, input, ioc, (n) =>
+      progress(Math.floor(n * 0.7)),
+    );
+    const missing = results.flatMap((r, i) =>
+      !r.length && key(lines[i]) ? [i] : [],
+    );
+    if (missing.length) {
+      const other = await exactBatch(
+        missing.map((i) => lines[i]),
+        input,
+        !ioc,
+        (n) => progress(70 + Math.floor(n * 0.3)),
+      );
+      missing.forEach((i, j) => (results[i] = selectSource([], other[j])));
+    }
+    return results;
+  }
   return { gen: db.gen, query, batch };
 }
 async function probe(reader: Reader) {
   const { query } = engine(reader);
   for (const [raw, id] of [
-    ["かわびたき", 27919],
     ["Somali Ostrich", 4],
     ["Stilpnia cayana", 33692],
   ] as const) {
@@ -172,7 +242,7 @@ async function probe(reader: Reader) {
     )
       throw Error("IOC 自检失败");
   }
-  if ((await query("水鸲", langs)).hits[0]?.b.id !== 27919)
+  if (!(await query("Ostrich", langs)).hits.length)
     throw Error("局部查名自检失败");
 }
 async function open(g: Generation, full = false) {
@@ -368,7 +438,13 @@ self.onmessage = async ({ data }) => {
   const pinned = active;
   if (!pinned) return;
   try {
-    const result = await pinned.query(raw, input, cursor, ioc);
+    const result = await pinned.query(
+      raw,
+      input,
+      cursor,
+      ioc,
+      data.foreignPage,
+    );
     if (active === pinned) postMessage({ id, cursor, ...result });
   } catch {
     if (active === pinned) {

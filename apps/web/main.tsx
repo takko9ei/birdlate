@@ -1,3 +1,4 @@
+import ledger from "../../packages/core/reviewed.json";
 import { rankHint } from "../../packages/core/batch";
 import { useShell } from "./shell";
 import { Updates } from "./updates";
@@ -6,7 +7,7 @@ import { Notebook, usePersonal } from "./personal";
 import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { usePrefs, save, restore, Combinations } from "./preferences";
-import { Scope, Range, House, Evidence } from "./evidence";
+import { Scope, Range, Historical, Evidence } from "./evidence";
 import { official, key, output } from "../../packages/core";
 import {
   labels,
@@ -29,9 +30,9 @@ function App() {
   } = usePrefs();
   const [target, aim] = useState("same"),
     [region, area] = useState(""),
-    [fallback, allow] = useState(false);
-  const cross = target !== "same" && (target === "ioc") !== ioc;
-  const special = cross || !!region || (fallback && !strict);
+    [fallback, allow] = useState(true);
+  const targetIOC = target === "same" ? ioc : target === "ioc";
+  const special = targetIOC !== ioc || !!region || !fallback;
   const [state, setState] = useState<Slots>({}),
     [phase, setPhase] = useState("正在准备"),
     [status, setStatus] = useState(""),
@@ -151,9 +152,15 @@ function App() {
   }, [raw, input, ready, composing, ioc, state]);
   const hit = hits.find((h) => h.b.id === picked) ?? unique(hits),
     b = hit ? official(hit.b, strict) : undefined;
+  const cross = hit ? !!hit.b.ioc !== targetIOC : targetIOC !== ioc;
+  const resolved = hit
+    ? output(hit.b, cross, strict, region, fallback)
+    : undefined;
   const pack = ready ? state.active : undefined;
   const personal = usePersonal(
-    hit && b && !composing && !special ? { ...hit, b } : undefined,
+    hit && resolved?.primary && !composing && !special
+      ? { ...hit, b: { ...resolved.primary, ...resolved.text } }
+      : undefined,
     raw,
     picked !== undefined,
     pack,
@@ -162,9 +169,7 @@ function App() {
     msg("");
     setManual("");
   }, [strict, out, tab, target, region, fallback]);
-  const resolved = hit
-    ? output(hit.b, cross, strict, region, fallback)
-    : undefined;
+
   const relation = resolved?.edge;
   const names = resolved?.text ?? {};
   const shown = out.filter((l) => names[l]);
@@ -228,7 +233,7 @@ function App() {
           clear={(value = "") => {
             aim("same");
             area("");
-            allow(false);
+            allow(true);
             field.current!.value = value;
             reset();
             setRaw(value);
@@ -246,7 +251,11 @@ function App() {
           <option value="av">AviList v2026</option>
           <option value="ioc">IOC 15.2 · 中日英</option>
         </select>
-        <Batch worker={worker} gen={pack?.id} />
+        <Batch
+          opts={{ targetIOC, region, fallback }}
+          worker={worker}
+          gen={pack?.id}
+        />
       </header>
       {updated && (
         <p role="status">
@@ -423,13 +432,13 @@ function App() {
           {special && (
             <p>
               单条核对 · {ioc ? "IOC 15.2" : "AviList v2026"} →{" "}
-              {(cross ? !ioc : ioc) ? "IOC 15.2" : "AviList v2026"} {region} ·
+              {targetIOC ? "IOC 15.2" : "AviList v2026"} {region} ·
               暂不写入收藏与历史{" "}
               <button
                 onClick={() => {
                   aim("same");
                   area("");
-                  allow(false);
+                  allow(true);
                 }}
               >
                 返回普通查询
@@ -438,9 +447,9 @@ function App() {
           )}
           {strict && (
             <p>
-              {(cross ? !ioc : ioc)
+              {targetIOC
                 ? "严格模式 · IOC 原表"
-                : "严格模式 · IOC 补名及旧名仅供搜索"}
+                : "严格模式 · IOC 补名仅供搜索"}
             </p>
           )}
           {!b && hits.length > 0 && (
@@ -449,7 +458,7 @@ function App() {
                 请选择候选 · {hits.length}
                 {next ? "＋" : ""}
               </h3>
-              {hits.map(({ b, via }) => (
+              {hits.map(({ b, via, suggestion }) => (
                 <button
                   data-candidate={b.id}
                   key={b.id}
@@ -473,7 +482,9 @@ function App() {
                     );
                   }}
                 >
-                  <span lang={via === "old" ? "en" : via}>{b[via]}</span>
+                  {suggestion ? "漏词建议 · " : ""}
+                  {b.ioc ? "IOC 15.2" : "AviList v2026"} ·{" "}
+                  <span lang={via}>{b[via]}</span>
                   <small>
                     种 · <i lang="la">{b.la}</i> · {b.family}
                     <Range bird={b} />
@@ -488,6 +499,7 @@ function App() {
                       raw,
                       input,
                       cursor: next,
+                      foreignPage: hits[0]?.foreign,
                       ioc,
                     });
                     setNext(undefined);
@@ -532,7 +544,7 @@ function App() {
                   当前名录包只收录种级记录，已保留原文。请核对原始名录，不自动归入某个种。
                 </p>
               )}
-              {input.includes("en") && key(raw) === "house wren" && <House />}
+              {input.includes("en") && <Historical query={key(raw)} />}
               <h2>
                 {!raw.trim()
                   ? "试查一个鸟名"
@@ -545,15 +557,9 @@ function App() {
                   "IOC 15.2 · 日文 10,704 种，中文 11,208 种，未标地区。"
                 ) : (
                   <>
-                    英文和学名各 11,172 种。中日补名仅红尾水鸲（IOC）。
-                    <button
-                      onClick={() => {
-                        reset();
-                        save({ ioc: true });
-                      }}
-                    >
-                      切换到 IOC 查中日名
-                    </button>
+                    英文和学名各 11,172 种。中日名可查
+                    IOC，只有已核等范围才补名。
+                    {"local" in meta && "本机另有 eBird Sparse 2026 名称。"}
                   </>
                 )}
                 {input.length < 4 && (
@@ -571,11 +577,7 @@ function App() {
                 )}
               </p>
               <div className={styles.flex}>
-                {[
-                  "红尾水鸲",
-                  ioc ? "ルリビタキ" : "かわびたき",
-                  "Common Kingfisher",
-                ].map((s) => (
+                {["绿头鸭", "コサギ", "Common Kingfisher"].map((s) => (
                   <button
                     key={s}
                     onClick={() => {
@@ -591,20 +593,15 @@ function App() {
           ) : (
             <>
               <div className={styles.match}>
-                {!special && (
+                {!special && resolved?.primary && (
                   <button disabled={!personal.item} onClick={personal.toggle}>
                     {personal.saved ? "已收藏 · 取消" : "收藏此鸟"}
                   </button>
                 )}
                 {picked && <button onClick={back}>返回候选</button>}
                 <small>
-                  种 · {b.family} ·{" "}
-                  {hit.via === "old" ? "English" : labels[hit.via]} ·
-                  {hit.via === "old"
-                    ? "英文旧名命中 · Avibase 记录 eBird 2024–2026 亦使用此名"
-                    : hit.exact
-                      ? "精确命中"
-                      : "已选候选"}
+                  种 · {b.family} · {hit.b.ioc ? "IOC 15.2" : "AviList v2026"} ·{" "}
+                  {labels[hit.via]} · {hit.exact ? "精确命中" : "已选候选"}
                 </small>
               </div>
               {relation && <Scope edge={relation} cross={cross} source={b} />}
@@ -615,13 +612,9 @@ function App() {
                       <div>
                         <small>
                           {labels[l]}
-                          {!strict &&
-                            !b.ioc &&
-                            b.id === 27919 &&
-                            !cross &&
+                          {resolved.origins[l]?.local &&
                             (l === "zh" || l === "ja") &&
-                            (l === "ja" || !region) &&
-                            " · IOC 等范围补名"}
+                            " · eBird Sparse 2026 本地补名"}
                           {resolved?.origins[l]?.ioc && !resolved?.primary?.ioc
                             ? " · IOC 15.2 等范围补名"
                             : ""}
@@ -714,12 +707,14 @@ function App() {
           </p>
           <div className={styles.pack}>
             <p>
-              应用 0.12 · <span data-shell={shell}>应用缓存{shell}</span> ·{" "}
+              应用 0.13 · <span data-shell={shell}>应用缓存{shell}</span> ·{" "}
               {ready ? "本地查询通过" : "查询待验证"}
             </p>
             {!offline && <button onClick={retry}>重试应用自检</button>}
             <p>
-              AviList v2026 · 英文和学名 11,172 种，IOC 中日补名 1 种<br />
+              AviList v2026 · 英文和学名 11,172 种，IOC 已核等范围中日补名{" "}
+              {ledger.groups.filter((g) => g.equal && g.complete).length} 种
+              <br />
               IOC 15.2 · 英文和学名 11,250 种，中文 11,208 种，日文 10,704 种
             </p>
             {state.active && ready && (
@@ -733,7 +728,7 @@ function App() {
             )}
             <p>
               内置下载 {meta.version} · {meta.chunks.length} 块 ·{" "}
-              {(meta.size / 1e6).toFixed(2)} MB。索引重排，鸟名与 dual-1 相同。
+              {(meta.size / 1e6).toFixed(2)} MB。名称来源与分类分开检索。
             </p>
             {phase && ready && (
               <p role="status">
@@ -760,8 +755,8 @@ function App() {
               <button disabled={!!phase} onClick={() => manage("install")}>
                 {state.active?.version === meta.version
                   ? "重新下载"
-                  : state.active?.version === "dual-3"
-                    ? "恢复内置 dual-2"
+                  : state.active?.version === "dual-5"
+                    ? "恢复内置 " + meta.version
                     : "安装更新"}{" "}
                 · {(meta.size / 1e6).toFixed(2)} MB
               </button>
@@ -795,12 +790,7 @@ function App() {
             ·{" "}
             <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>{" "}
             · © 2026 AviList Core Team。提取全部种级行，转换为 JSON
-            并建立检索索引。AviList 页红尾水鸲的中日补名来自 IOC 15.2。Plumbeous
-            Redstart 仅作检索别名，
-            <a href="https://avibase.bsc-eoc.org/species.jsp?avibaseid=1850B440B1436E49">
-              历史记录
-            </a>
-            。
+            并建立检索索引。跨表补名仅采用已核等范围的 IOC 原名。
           </p>
         </details>
       </footer>

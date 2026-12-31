@@ -9,7 +9,7 @@ export async function site(initial = "apps/web/dist") {
     try {
       const path = new URL(req.url!, "http://localhost").pathname;
       if (!/^\/[\w.\/-]*$/.test(path)) throw Error();
-      if (path.startsWith("/data/")) {
+      if (path.includes("/data/")) {
         if (config.mode === "delay")
           await new Promise((r) => setTimeout(r, 350));
         if (config.mode === "broken" && ++config.count === 7) {
@@ -18,7 +18,7 @@ export async function site(initial = "apps/web/dist") {
         }
       }
       const body = await readFile(
-        config.root + (path === "/" ? "/index.html" : path),
+        config.root + (path.endsWith("/") ? path + "index.html" : path),
       );
       res.setHeader(
         "Content-Type",

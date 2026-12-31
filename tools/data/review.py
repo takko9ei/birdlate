@@ -16,8 +16,12 @@ DECISIONS = [
     (7, '2026-067', [4133, 4134], ['Tringa_semipalmata'], 'Tringa inornata'),
 ]
 # Both checklists placed on the same Avibase concept AND version, individually checked.
-EQUAL = [(27919,'Phoenicurus_fuliginosus','1850B440B1436E49','wr9'),
-         (27897,'Tarsiger_cyanurus','E54B8DEE06ACE380','bt9')]
+EQUAL = [(27919,'Phoenicurus_fuliginosus','1850B440B1436E49','wr9',1),
+         (27897,'Tarsiger_cyanurus','E54B8DEE06ACE380','bt9',1),
+         (545,'Anas_platyrhynchos','85625D75','85625D75',1),
+         (5334,'Egretta_garzetta','F2858F9F','F2858F9F',1),
+         (9248,'Alcedo_atthis','9505E03D','9505E03D',1),
+         (29783,'Passer_montanus','C22FBF8D','C22FBF8D',2)]
 WRENS = ['Troglodytes_'+s for s in 'aedon musculus beani martinicensis mesoleucus musicus grenadensis'.split()]
 RANGES = {'Apus_affinis':'AF, OR (Africa, sw Asia and India)', 'Apus_nipalensis':'OR (also s Japan)',
           'Chaetura_andrei':'SA (e Venezuela)', 'Chaetura_meridionalis':'SA (s Brazil to e Bolivia, Paraguay and n Argentina)'}
@@ -42,10 +46,10 @@ def build():
         groups.append(dict(av=left,ioc=right,evidence=evidence,url=url,equal=equal,complete=True))
     for sort,event,a,b,_ in DECISIONS:
         add(a,b,f'AviList v2026 · Decision summaries #{sort} · {event} + IOC 15.2 NameUsage.tsv','https://doi.org/10.2173/avilist.v2026')
-    for a,b,code,_ in EQUAL:
-        add([a],[b],f'Avibase {code[:8]} v1 · AVILIST2026 / IOC15_02',
+    for a,b,code,_,version in EQUAL:
+        add([a],[b],f'Avibase {code[:8]} v{version} · AVILIST2026 / IOC15_02',
             'https://avibase.bsc-eoc.org/species.jsp?avibaseid='+code,True)
-    return dict(groups=groups,wrens=[ioc[k] for k in WRENS],ranges=RANGES)
+    return dict(groups=groups,history=[dict(query='house wren',title='2024 年 House Wren 拆分',source='Cornell Lab · Northern House Wren · Cool Facts',url='https://www.allaboutbirds.org/guide/Northern_House_Wren/overview',records=[ioc[k] for k in WRENS])],ranges=RANGES)
 
 def audit(directory):
     import openpyxl
@@ -70,11 +74,11 @@ def audit(directory):
             require(rows[r['id']][4]==r['la'],r['la'])
         for r in g['ioc']:
             require(names[r['ioc']][3:6]==['accepted','species',r['la']],r['ioc'])
-    for a,b,code,file in EQUAL:
+    for a,b,code,file,version in EQUAL:
         require(rows[a][-1]=='avibase-'+code[:8],b)
         html=(directory/file).read_text()
         for edition in ('AVILIST2026','IOC15_02'):
-            require(f"loadTree('{code[:8]}', 1, '{edition}')" in html,edition)
+            require(f"loadTree('{code[:8]}', {version}, '{edition}')" in html,edition)
     for case in json.loads(Path('tests/fixtures/external.json').read_bytes()):
         raw=(directory/case['file']).read_bytes()
         require(hashlib.sha256(raw).hexdigest()==case['sha'],case['id']+' page drift, review before reuse')

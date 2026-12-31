@@ -177,79 +177,199 @@
       "url": "https://avibase.bsc-eoc.org/species.jsp?avibaseid=E54B8DEE06ACE380",
       "equal": true,
       "complete": true
+    },
+    {
+      "av": [
+        {
+          "id": 545,
+          "family": "Anatidae",
+          "la": "Anas platyrhynchos",
+          "en": "Mallard"
+        }
+      ],
+      "ioc": [
+        {
+          "id": 100458,
+          "ioc": "Anas_platyrhynchos",
+          "la": "Anas platyrhynchos",
+          "family": "Anatidae",
+          "en": "Mallard",
+          "zhNames": [
+            "绿头鸭",
+            "綠頭鴨"
+          ],
+          "ja": "マガモ"
+        }
+      ],
+      "evidence": "Avibase 85625D75 v1 · AVILIST2026 / IOC15_02",
+      "url": "https://avibase.bsc-eoc.org/species.jsp?avibaseid=85625D75",
+      "equal": true,
+      "complete": true
+    },
+    {
+      "av": [
+        {
+          "id": 5334,
+          "family": "Ardeidae",
+          "la": "Egretta garzetta",
+          "en": "Little Egret"
+        }
+      ],
+      "ioc": [
+        {
+          "id": 107040,
+          "ioc": "Egretta_garzetta",
+          "la": "Egretta garzetta",
+          "family": "Ardeidae",
+          "en": "Little Egret",
+          "zhNames": [
+            "白鹭",
+            "小白鷺"
+          ],
+          "ja": "コサギ"
+        }
+      ],
+      "evidence": "Avibase F2858F9F v1 · AVILIST2026 / IOC15_02",
+      "url": "https://avibase.bsc-eoc.org/species.jsp?avibaseid=F2858F9F",
+      "equal": true,
+      "complete": true
+    },
+    {
+      "av": [
+        {
+          "id": 9248,
+          "family": "Alcedinidae",
+          "la": "Alcedo atthis",
+          "en": "Common Kingfisher"
+        }
+      ],
+      "ioc": [
+        {
+          "id": 109364,
+          "ioc": "Alcedo_atthis",
+          "la": "Alcedo atthis",
+          "family": "Alcedinidae",
+          "en": "Common Kingfisher",
+          "zhNames": [
+            "普通翠鸟",
+            "普通翠鳥"
+          ],
+          "ja": "カワセミ"
+        }
+      ],
+      "evidence": "Avibase 9505E03D v1 · AVILIST2026 / IOC15_02",
+      "url": "https://avibase.bsc-eoc.org/species.jsp?avibaseid=9505E03D",
+      "equal": true,
+      "complete": true
+    },
+    {
+      "av": [
+        {
+          "id": 29783,
+          "family": "Passeridae",
+          "la": "Passer montanus",
+          "en": "Eurasian Tree Sparrow"
+        }
+      ],
+      "ioc": [
+        {
+          "id": 128993,
+          "ioc": "Passer_montanus",
+          "la": "Passer montanus",
+          "family": "Passeridae",
+          "en": "Eurasian Tree Sparrow",
+          "zhNames": [
+            "麻雀",
+            "麻雀〔樹麻雀〕"
+          ],
+          "ja": "スズメ"
+        }
+      ],
+      "evidence": "Avibase C22FBF8D v2 · AVILIST2026 / IOC15_02",
+      "url": "https://avibase.bsc-eoc.org/species.jsp?avibaseid=C22FBF8D",
+      "equal": true,
+      "complete": true
     }
   ],
-  "wrens": [
+  "history": [
     {
-      "id": 125734,
-      "ioc": "Troglodytes_aedon",
-      "la": "Troglodytes aedon",
-      "family": "Troglodytidae",
-      "en": "Northern House Wren",
-      "zhNames": [
-        "莺鹪鹩",
-        "北方鶯鷦鷯"
-      ],
-      "ja": "イエミソサザイ"
-    },
-    {
-      "id": 125739,
-      "ioc": "Troglodytes_musculus",
-      "la": "Troglodytes musculus",
-      "family": "Troglodytidae",
-      "en": "Southern House Wren",
-      "zhNames": [
-        "南鹪鹩"
-      ]
-    },
-    {
-      "id": 125761,
-      "ioc": "Troglodytes_beani",
-      "la": "Troglodytes beani",
-      "family": "Troglodytidae",
-      "en": "Cozumel Wren",
-      "zhNames": [
-        "科岛鹪鹩"
-      ]
-    },
-    {
-      "id": 125762,
-      "ioc": "Troglodytes_martinicensis",
-      "la": "Troglodytes martinicensis",
-      "family": "Troglodytidae",
-      "en": "Kalinago Wren",
-      "zhNames": [
-        "安岛鹪鹩"
-      ]
-    },
-    {
-      "id": 125766,
-      "ioc": "Troglodytes_mesoleucus",
-      "la": "Troglodytes mesoleucus",
-      "family": "Troglodytidae",
-      "en": "St. Lucia Wren",
-      "zhNames": [
-        "圣卢西亚鹪鹩"
-      ]
-    },
-    {
-      "id": 125767,
-      "ioc": "Troglodytes_musicus",
-      "la": "Troglodytes musicus",
-      "family": "Troglodytidae",
-      "en": "St. Vincent Wren",
-      "zhNames": [
-        "圣文森特鹪鹩"
-      ]
-    },
-    {
-      "id": 125768,
-      "ioc": "Troglodytes_grenadensis",
-      "la": "Troglodytes grenadensis",
-      "family": "Troglodytidae",
-      "en": "Grenada Wren",
-      "zhNames": [
-        "格林那达鹪鹩"
+      "query": "house wren",
+      "title": "2024 年 House Wren 拆分",
+      "source": "Cornell Lab · Northern House Wren · Cool Facts",
+      "url": "https://www.allaboutbirds.org/guide/Northern_House_Wren/overview",
+      "records": [
+        {
+          "id": 125734,
+          "ioc": "Troglodytes_aedon",
+          "la": "Troglodytes aedon",
+          "family": "Troglodytidae",
+          "en": "Northern House Wren",
+          "zhNames": [
+            "莺鹪鹩",
+            "北方鶯鷦鷯"
+          ],
+          "ja": "イエミソサザイ"
+        },
+        {
+          "id": 125739,
+          "ioc": "Troglodytes_musculus",
+          "la": "Troglodytes musculus",
+          "family": "Troglodytidae",
+          "en": "Southern House Wren",
+          "zhNames": [
+            "南鹪鹩"
+          ]
+        },
+        {
+          "id": 125761,
+          "ioc": "Troglodytes_beani",
+          "la": "Troglodytes beani",
+          "family": "Troglodytidae",
+          "en": "Cozumel Wren",
+          "zhNames": [
+            "科岛鹪鹩"
+          ]
+        },
+        {
+          "id": 125762,
+          "ioc": "Troglodytes_martinicensis",
+          "la": "Troglodytes martinicensis",
+          "family": "Troglodytidae",
+          "en": "Kalinago Wren",
+          "zhNames": [
+            "安岛鹪鹩"
+          ]
+        },
+        {
+          "id": 125766,
+          "ioc": "Troglodytes_mesoleucus",
+          "la": "Troglodytes mesoleucus",
+          "family": "Troglodytidae",
+          "en": "St. Lucia Wren",
+          "zhNames": [
+            "圣卢西亚鹪鹩"
+          ]
+        },
+        {
+          "id": 125767,
+          "ioc": "Troglodytes_musicus",
+          "la": "Troglodytes musicus",
+          "family": "Troglodytidae",
+          "en": "St. Vincent Wren",
+          "zhNames": [
+            "圣文森特鹪鹩"
+          ]
+        },
+        {
+          "id": 125768,
+          "ioc": "Troglodytes_grenadensis",
+          "la": "Troglodytes grenadensis",
+          "family": "Troglodytidae",
+          "en": "Grenada Wren",
+          "zhNames": [
+            "格林那达鹪鹩"
+          ]
+        }
       ]
     }
   ],

@@ -1,8 +1,6 @@
-## 0.12 Pages 构建的补名与引用
+## 0.13 名称与来源
 
-以此段及 [分发说明](../apps/web/public/DATA-NOTICE.txt) 为准。下方各历史版本的私人示例限制描述旧构建。Pages 与当前根路径构建从摘要锁定的 IOC 15.2 提取物读出 Phoenicurus_fuliginosus 的 jpn 和第一条 zho 原文，不推定地区或官方首选名。按 [审校台账](SCOPE.md) 对应 AviList 27919。仅日常显示补名，严格模式留空。Plumbeous Redstart 保留为单条检索别名，出处见 [Avibase 历史名称](https://avibase.bsc-eoc.org/species.jsp?avibaseid=1850B440B1436E49)。未分发其页面或名称表。原始数据授权不延伸到项目代码。
-
-两套构建保持原有分块内容与索引摘要，更新了数据署名和包头白名单。旧版已安装内容仍可读。旧便携文件的头摘要不同，若导入被拒绝，请从当前构建取得相应版本文件。
+当前以 [名称报告](NAMES13.md)、[审校台账](SCOPE.md) 及 [署名](../apps/web/public/DATA-NOTICE.txt) 为准。数据许可不覆盖程序。
 
 > 0.9 更新见 [SCOPE.md](SCOPE.md)。以下来源台账保留 0.4 时的核查状态。
 
@@ -27,7 +25,6 @@ AviList Core Team. 2026. AviList: The Global Avian Checklist, v2026. https://doi
 
 提取工作表首列序号、科、学名、AviList 英文名，筛选物种级，保留全部 11,172 条，列名重命名，转换 JSON，生成规范化检索索引。署名与许可适用于原表内容。未获作者背书。再利用时保留署名、链接与改动说明。可复现提取见 README。tools/data/avilist.json 是纯原表节选。新旧版本之间不得以行号推定同一概念。
 
-私人场景 B 另含红尾水鸲、カワビタキ、Plumbeous Redstart，未核地区表及旧名年代。仅供本地原型验证。严格模式仍允许这些入口检索，但结果只显示短表原文，缺名行不能复制或放大。该混合构建仅作私人恢复，不公开分发。真实地区清单授权、版本与概念映射待核。合成同名案例仅在测试目录。未收入任何其他外部名称库。
 
 ## 2026-12-30 核验与接入边界
 

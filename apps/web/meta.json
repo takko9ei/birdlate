@@ -1,11 +1,11 @@
 {
-  "version": "dual-2",
+  "version": "dual-4",
   "schema": 4,
   "release": "AviList v2026 + IOC 15.2",
-  "sha": "39e06719df528847ea29618e5c01fab0e760678f49a8582eecca30723d8aadea",
-  "size": 17051142,
+  "sha": "9f2d471075575c55a25e4fad72c30acb35134b1358799201e42036c258ecf72e",
+  "size": 17049504,
   "species": 22422,
-  "grams": 5552,
+  "grams": 5504,
   "ioc": {
     "species": 11250,
     "en": 11250,
@@ -14,12 +14,12 @@
     "zh": 11208,
     "both": 10704
   },
-  "license": "AviList Core Team 2026 CC BY 4.0 https://doi.org/10.2173/avilist.v2026 + IOU IOC via GBIF CC BY 4.0 https://doi.org/10.48580/d4g8 \u00b7 https://creativecommons.org/licenses/by/4.0/ \u00b7 species subset, indexed. AV 27919 zh/ja via IOC Phoenicurus_fuliginosus. Plumbeous Redstart: single search alias, Avibase 1850B440B1436E49",
+  "license": "AviList Core Team 2026 CC BY 4.0 https://doi.org/10.2173/avilist.v2026 + IOU IOC via GBIF CC BY 4.0 https://doi.org/10.48580/d4g8 \u00b7 https://creativecommons.org/licenses/by/4.0/ \u00b7 species subset, indexed",
   "coverage": {
     "en": 11172,
     "la": 11172,
-    "zh": 1,
-    "ja": 1
+    "zh": 0,
+    "ja": 0
   },
   "chunks": [
     {
@@ -85,12 +85,12 @@
     {
       "table": "birds",
       "ioc": false,
-      "path": "av26-95f9b5089535e325.json",
+      "path": "av26-bc60c329efa86fb9.json",
       "first": 26913,
       "last": 31536,
       "count": 1500,
-      "size": 134955,
-      "sha": "95f9b5089535e325ded5f470e8a0edb3182580b51b756081982691133b8f1daa"
+      "size": 134885,
+      "sha": "bc60c329efa86fb9ed6ceb2e10d386e8c0b469b3aa29961d7cd7ad70157242b4"
     },
     {
       "table": "birds",
@@ -115,102 +115,102 @@
     {
       "table": "grams",
       "ioc": false,
-      "path": "av26-b45208ea905487ef.json",
+      "path": "av26-8342bf778bd65617.json",
       "first": "=mo",
-      "last": "en: v",
+      "last": "en: x",
       "count": 140,
-      "size": 465141,
-      "sha": "b45208ea905487efa53c8ff94095f10a5feeeeab53b0abb082de9e827591deeb"
+      "size": 473906,
+      "sha": "8342bf778bd656171d92450dcf2437b34a0d9c5d3961adcecf4765f341d13c10"
     },
     {
       "table": "grams",
       "ioc": false,
-      "path": "av26-3b332ea6fc57ed10.json",
-      "first": "en: w",
-      "last": "en:fg",
+      "path": "av26-fe42400f945acdb6.json",
+      "first": "en: y",
+      "last": "en:fl",
       "count": 140,
-      "size": 575884,
-      "sha": "3b332ea6fc57ed10b9d22fc5fc466fd0de97d3160c604abcc5d4b235c571b840"
+      "size": 573304,
+      "sha": "fe42400f945acdb66939ee9fe4d1a71c30b9f2d7ca98aacfd7d1a92773e40526"
     },
     {
       "table": "grams",
       "ioc": false,
-      "path": "av26-10a9a855a661e2e0.json",
-      "first": "en:fi",
-      "last": "en:lv",
+      "path": "av26-3d4c88dfebe43c1f.json",
+      "first": "en:fm",
+      "last": "en:ly",
       "count": 140,
-      "size": 368274,
-      "sha": "10a9a855a661e2e04a7356c0ed54c46ef69da129a219f988457403b9a20dee61"
+      "size": 364299,
+      "sha": "3d4c88dfebe43c1fe9d8a096d9c41be7cf2369d7fa605cc229c27d0d9edc3cab"
     },
     {
       "table": "grams",
       "ioc": false,
-      "path": "av26-73684526140ba435.json",
-      "first": "en:lw",
-      "last": "en:s'",
+      "path": "av26-2bd447d5438509be.json",
+      "first": "en:lz",
+      "last": "en:sa",
       "count": 140,
-      "size": 458400,
-      "sha": "73684526140ba4358b5e2bfa3c18872a83a7a84eff8e62914c5ddedce653bbba"
+      "size": 457976,
+      "sha": "2bd447d5438509be3154f69c31a270ab4cfe13f0e56bdd4d2697fe2dd6f41b80"
     },
     {
       "table": "grams",
       "ioc": false,
-      "path": "av26-08982feb4baf6462.json",
-      "first": "en:s.",
-      "last": "en:yu",
+      "path": "av26-366508f79726eebf.json",
+      "first": "en:sb",
+      "last": "en:yz",
       "count": 140,
-      "size": 292397,
-      "sha": "08982feb4baf64624c489ee684837321034d7de69e188be1fd07c833f205b3d2"
+      "size": 290909,
+      "sha": "366508f79726eebfae790db21d24c4dc81a995cf270f370ea55eb9998f29a17a"
     },
     {
       "table": "grams",
       "ioc": false,
-      "path": "av26-318250a78a741e10.json",
-      "first": "en:yw",
-      "last": "la:dh",
+      "path": "av26-9250345a2b99a290.json",
+      "first": "en:z",
+      "last": "la:dv",
       "count": 140,
-      "size": 448639,
-      "sha": "318250a78a741e1050655baf5d4164f45d7bd5bbf7d39858b0396edcb1f1c702"
+      "size": 460810,
+      "sha": "9250345a2b99a2909e5b72d09f9c6cf532859ceb0306779a404fd6ec93ff72b0"
     },
     {
       "table": "grams",
       "ioc": false,
-      "path": "av26-3dd140472d039033.json",
-      "first": "la:di",
-      "last": "la:kn",
+      "path": "av26-dfae93bea8cbd36d.json",
+      "first": "la:dw",
+      "last": "la:ld",
       "count": 140,
-      "size": 415560,
-      "sha": "3dd140472d03903315a1edab084df7a6089d0a75c6547d536ee666c63c7935c8"
+      "size": 466118,
+      "sha": "dfae93bea8cbd36d8c12f5197c05ace92f09f6e86392822b7386d285845e5cb6"
     },
     {
       "table": "grams",
       "ioc": false,
-      "path": "av26-f9587dc3983e1398.json",
-      "first": "la:ko",
-      "last": "la:rl",
+      "path": "av26-fdb30439fac5eb96.json",
+      "first": "la:le",
+      "last": "la:rw",
       "count": 140,
-      "size": 575678,
-      "sha": "f9587dc3983e139837bb1c8d5b97d1c3f1b4a9e3b5640ec96d48e8707b836200"
+      "size": 544684,
+      "sha": "fdb30439fac5eb9687f59ce0bddca475e3b7577fdb02b439c018a3acc61ce3cb"
     },
     {
       "table": "grams",
       "ioc": false,
-      "path": "av26-56c49626ecbf434a.json",
-      "first": "la:rm",
-      "last": "la:yr",
+      "path": "av26-fe7d7e8774e9c487.json",
+      "first": "la:ry",
+      "last": "la:ze",
       "count": 140,
-      "size": 428211,
-      "sha": "56c49626ecbf434a693abba7dd62aea992151d4083f09607b88f15ed07c4ca88"
+      "size": 406792,
+      "sha": "fe7d7e8774e9c48707520956ef1a96e590ed9eee16e9fc135cd6661129b41f7c"
     },
     {
       "table": "grams",
       "ioc": false,
-      "path": "av26-c4faa4d0e741be27.json",
-      "first": "la:ys",
-      "last": "zh:\u9e32",
-      "count": 56,
-      "size": 14798,
-      "sha": "c4faa4d0e741be278c3bcb39f70c6af29270ee6aa8801ba2e14f9a38b2581fbc"
+      "path": "av26-5173b3357edbf318.json",
+      "first": "la:zi",
+      "last": "la:zz",
+      "count": 8,
+      "size": 2616,
+      "sha": "5173b3357edbf318a62def78ca801f130300ccd67061d5b6fa3d8869ecb1e8bd"
     },
     {
       "table": "birds",
