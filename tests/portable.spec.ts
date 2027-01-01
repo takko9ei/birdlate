@@ -179,6 +179,9 @@ test("evicted pack only: offline snapshot and recovery from file", async ({
   await expect(p.getByText("按原输入重查")).toHaveCount(0);
   await p.getByLabel("关闭个人记录").click();
   await openData(p);
+  await expect(
+    p.getByRole("dialog", { name: "数据与离线" }).getByRole("alert"),
+  ).toContainText("在数据与离线中导入本地包");
   await expect(p.getByText(/浏览器可能回收离线数据/)).toBeHidden();
   await p
     .getByLabel("导入本地包")

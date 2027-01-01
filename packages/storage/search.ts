@@ -396,7 +396,7 @@ async function manage(
       }
       if (action === "verify") throw Error("没有可用的本地包");
       if (action === "boot" && navigator.onLine === false)
-        throw Error("本机缺少数据包，请联网重试或从页底导入本地包");
+        throw Error("本机缺少数据包。可联网重试，或在数据与离线中导入本地包");
       await collect(before);
       const estimate = await navigator.storage
         ?.estimate?.()
