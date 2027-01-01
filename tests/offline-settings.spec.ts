@@ -242,12 +242,16 @@ test("short settings sheets keep named parents and are usable without persistenc
   await page.emulateMedia({
     colorScheme: browserName === "webkit" ? "light" : "dark",
   });
-  await page.addInitScript(() =>
-    Object.defineProperty(navigator.storage, "persist", {
-      value: undefined,
-    }),
-  );
+  await page.addInitScript(() => {
+    const estimate = navigator.storage.estimate.bind(navigator.storage);
+    Object.defineProperty(navigator, "storage", {
+      value: { estimate },
+    });
+  });
   await page.goto(deskURL);
+  expect(await page.evaluate(() => typeof navigator.storage.persist)).toBe(
+    "undefined",
+  );
   await readyDesk(page);
   const launcher = button(page, "设置");
   await launcher.press("Enter");
