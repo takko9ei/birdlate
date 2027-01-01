@@ -10,7 +10,10 @@ from zipfile import ZipFile
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--archive', type=Path)
-parser.add_argument('--engine', action='store_true')
+engine_mode = parser.add_mutually_exclusive_group()
+engine_mode.add_argument('--engine', action='store_true')
+engine_mode.add_argument('--engine-path', action='store_true',
+                         help='Print only the verified local engine path; never download')
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 skill = root / '.agents/skills/impeccable'
@@ -20,6 +23,25 @@ release = 'https://github.com/pbakaus/impeccable/releases/download/'
 def check(data, digest, label):
     if sha256(data).hexdigest() != digest:
         raise SystemExit(f'Checksum mismatch: {label}')
+
+
+def engine_spec():
+    arch = {'x86_64': 'x64', 'aarch64': 'arm64', 'arm64': 'arm64'}[platform.machine()]
+    asset = f'impeccable-{platform.system().lower()}-{arch}'
+    version = (skill / 'scripts/VERSION').read_text().strip()
+    hashes = (skill / 'scripts/engine-checksums.txt').read_text().splitlines()
+    digest, = [s.split()[2] for s in hashes if s.startswith(f'{version} {asset} ')]
+    dest = root / '.impeccable/local/bin' / version / 'impeccable'
+    return version, asset, digest, dest
+
+
+if args.engine_path:
+    _, _, digest, dest = engine_spec()
+    if not dest.is_file() or not os.access(dest, os.X_OK):
+        raise SystemExit('Run python3 tools/design_setup.py --engine first')
+    check(dest.read_bytes(), digest, dest)
+    print(dest)
+    raise SystemExit(0)
 
 
 files = {}
@@ -42,12 +64,7 @@ if args.archive:
         print(len(names), 'upstream files matched')
 
 if args.engine:
-    arch = {'x86_64': 'x64', 'aarch64': 'arm64', 'arm64': 'arm64'}[platform.machine()]
-    asset = f'impeccable-{platform.system().lower()}-{arch}'
-    version = (skill / 'scripts/VERSION').read_text().strip()
-    hashes = (skill / 'scripts/engine-checksums.txt').read_text().splitlines()
-    digest, = [s.split()[2] for s in hashes if s.startswith(f'{version} {asset} ')]
-    dest = root / '.impeccable/local/bin' / version / 'impeccable'
+    version, asset, digest, dest = engine_spec()
     if not dest.exists():
         with urlopen(f'{release}engine-v{version}/{asset}', timeout=60) as response:
             data = response.read()
