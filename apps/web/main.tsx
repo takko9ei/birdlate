@@ -418,128 +418,134 @@ function App() {
               清空
             </button>
           </div>
-          <div className={styles.languages} role="group" aria-label="显示名称">
-            <button
-              type="button"
-              aria-expanded={!folded}
-              onClick={() => fold(!folded)}
+          <div className={styles.tools}>
+            <div
+              className={styles.languages}
+              role="group"
+              aria-label="显示名称"
             >
-              {folded
-                ? "显示 · " + out.map((l) => labels[l]).join("、")
-                : "显示"}{" "}
-              <span aria-hidden="true">{folded ? "＋" : "−"}</span>
-            </button>
-            {!folded &&
-              langs.map((l) => (
-                <button
-                  key={l}
-                  lang={l === "la" ? "zh" : l}
-                  disabled={out.length === 1 && out.includes(l)}
-                  aria-pressed={out.includes(l)}
-                  onClick={() =>
-                    save({
-                      out: out.includes(l)
-                        ? out.filter((v) => v !== l)
-                        : [...out, l],
-                    })
-                  }
-                >
-                  <span aria-hidden="true">{out.includes(l) ? "✓" : ""}</span>
-                  {labels[l]}
-                </button>
-              ))}
-          </div>
-          <div className={styles.settings}>
-            <Combinations />
-            {temporary && <p>偏好仅本次有效，无法读写设置。</p>}
-            <details>
-              <summary>
-                搜索范围 ·{" "}
-                {input.length === 4
-                  ? "自动"
-                  : input.map((l) => labels[l]).join("、")}
-              </summary>
-              <p>
-                输入名录由页顶“查询名录”选择。下列设置也用于批量核对，修改后会清除批量结果。
-              </p>
-              <label>
-                目标名录
-                <select
-                  aria-label="目标名录"
-                  value={target}
-                  onChange={(e) => aim(e.target.value)}
-                >
-                  <option value="same">跟随输入</option>
-                  <option value="av">AviList v2026</option>
-                  <option value="ioc">GBIF IOC</option>
-                </select>
-              </label>
-              <label>
-                中文地区
-                <select
-                  aria-label="中文地区"
-                  value={region}
-                  onChange={(e) => area(e.target.value)}
-                >
-                  <option value="">未分地区</option>
-                  {["中国大陆", "香港", "台湾"].map((x) => (
-                    <option key={x}>{x}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={fallback}
-                  disabled={strict}
-                  onChange={(e) => allow(e.target.checked)}
-                />
-                允许 IOC 等范围补缺（仅日常）
-              </label>
-              <h3>输入语言</h3>
-              {langs.map((l) => (
-                <label key={l}>
+              <button
+                type="button"
+                aria-expanded={!folded}
+                onClick={() => fold(!folded)}
+              >
+                {folded
+                  ? "显示 · " + out.map((l) => labels[l]).join("、")
+                  : "显示"}{" "}
+                <span aria-hidden="true">{folded ? "＋" : "−"}</span>
+              </button>
+              {!folded &&
+                langs.map((l) => (
+                  <button
+                    key={l}
+                    lang={l === "la" ? "zh" : l}
+                    disabled={out.length === 1 && out.includes(l)}
+                    aria-pressed={out.includes(l)}
+                    onClick={() =>
+                      save({
+                        out: out.includes(l)
+                          ? out.filter((v) => v !== l)
+                          : [...out, l],
+                      })
+                    }
+                  >
+                    <span aria-hidden="true">{out.includes(l) ? "✓" : ""}</span>
+                    {labels[l]}
+                  </button>
+                ))}
+            </div>
+            <div className={styles.settings}>
+              <Combinations />
+              {temporary && <p>偏好仅本次有效，无法读写设置。</p>}
+              <details>
+                <summary>
+                  搜索范围 ·{" "}
+                  {input.length === 4
+                    ? "自动"
+                    : input.map((l) => labels[l]).join("、")}
+                </summary>
+                <p>
+                  输入名录由页顶“查询名录”选择。下列设置也用于批量核对，修改后会清除批量结果。
+                </p>
+                <label>
+                  目标名录
+                  <select
+                    aria-label="目标名录"
+                    value={target}
+                    onChange={(e) => aim(e.target.value)}
+                  >
+                    <option value="same">跟随输入</option>
+                    <option value="av">AviList v2026</option>
+                    <option value="ioc">GBIF IOC</option>
+                  </select>
+                </label>
+                <label>
+                  中文地区
+                  <select
+                    aria-label="中文地区"
+                    value={region}
+                    onChange={(e) => area(e.target.value)}
+                  >
+                    <option value="">未分地区</option>
+                    {["中国大陆", "香港", "台湾"].map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
                   <input
                     type="checkbox"
-                    disabled={input.length === 1 && input.includes(l)}
-                    checked={input.includes(l)}
-                    onChange={() => {
-                      reset();
-                      save({
-                        input: input.includes(l)
-                          ? input.filter((x) => x !== l)
-                          : [...input, l],
-                      });
-                    }}
+                    checked={fallback}
+                    disabled={strict}
+                    onChange={(e) => allow(e.target.checked)}
                   />
-                  {labels[l]}
+                  允许 IOC 等范围补缺（仅日常）
                 </label>
-              ))}
-              <button
-                onClick={() => {
-                  reset();
-                  save({ input: [...langs] });
-                }}
-              >
-                搜索所有语言
-              </button>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={strict}
-                  onChange={() => save({ strict: !strict })}
-                />
-                严格模式 · 只输出当前名录有据名称
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={tab}
-                  onChange={() => save({ tab: !tab })}
-                />
-                整组用制表符分隔
-              </label>
-            </details>
+                <h3>输入语言</h3>
+                {langs.map((l) => (
+                  <label key={l}>
+                    <input
+                      type="checkbox"
+                      disabled={input.length === 1 && input.includes(l)}
+                      checked={input.includes(l)}
+                      onChange={() => {
+                        reset();
+                        save({
+                          input: input.includes(l)
+                            ? input.filter((x) => x !== l)
+                            : [...input, l],
+                        });
+                      }}
+                    />
+                    {labels[l]}
+                  </label>
+                ))}
+                <button
+                  onClick={() => {
+                    reset();
+                    save({ input: [...langs] });
+                  }}
+                >
+                  搜索所有语言
+                </button>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={strict}
+                    onChange={() => save({ strict: !strict })}
+                  />
+                  严格模式 · 只输出当前名录有据名称
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={tab}
+                    onChange={() => save({ tab: !tab })}
+                  />
+                  整组用制表符分隔
+                </label>
+              </details>
+            </div>
           </div>
           {special && (
             <p>
@@ -594,11 +600,13 @@ function App() {
                     );
                   }}
                 >
-                  {suggestion ? "漏词建议 · " : ""}
-                  {b.ioc ? "GBIF IOC" : "AviList v2026"} ·{" "}
-                  <span lang={via}>{b[via]}</span>
+                  <span>
+                    {suggestion ? "漏词建议 · " : ""}
+                    <bdi lang={via}>{b[via]}</bdi>
+                  </span>
                   <small>
-                    种 · <i lang="la">{b.la}</i> · {b.family}
+                    种 · <i lang="la">{b.la}</i> · {b.family} ·{" "}
+                    {b.ioc ? "GBIF IOC" : "AviList v2026"}
                     <Range bird={b} />
                   </small>
                 </button>
@@ -662,13 +670,11 @@ function App() {
                 </p>
               )}
               {input.includes("en") && <Historical query={key(raw)} />}
-              {(raw.trim() || samples.length > 1) && (
+              {!hits.length && (raw.trim() || samples.length > 1) && (
                 <h2>
                   {!raw.trim()
                     ? "试查一个鸟名"
-                    : hits.length
-                      ? "等待选择"
-                      : rankHint(raw, input) || "当前名称包暂无匹配"}
+                    : rankHint(raw, input) || "当前名称包暂无匹配"}
                 </h2>
               )}
               {input.length < 4 && (
@@ -710,31 +716,37 @@ function App() {
                 <>
                   {out.map((l) => (
                     <div key={l} className={styles.row}>
-                      <div>
-                        <small>
-                          {labels[l]}
-                          {resolved.origins[l]?.local &&
-                            (l === "zh" || l === "ja") &&
-                            " · eBird Sparse 2026 本地补名"}
-                          {resolved?.origins[l]?.ioc && !resolved?.primary?.ioc
-                            ? " · IOC 等范围补名"
-                            : ""}
-                          {l === "zh" && resolved?.origins[l]?.ioc
-                            ? " · 未分地区" +
-                              ((resolved?.origins[l]?.zhNames?.length ?? 0) > 1
-                                ? " · 原表并列"
-                                : "")
-                            : ""}
-                        </small>
-                        <h2 lang={l} data-missing={!names[l] || undefined}>
-                          {names[l] ??
-                            (l === "zh" && region
-                              ? region + " · 暂无地区来源"
-                              : strict
-                                ? "原表缺名"
-                                : "尚无该语言名称")}
-                        </h2>
-                      </div>
+                      <h2 lang={l} data-missing={!names[l] || undefined}>
+                        {names[l] ??
+                          (l === "zh" && region
+                            ? region + " · 暂无地区来源"
+                            : strict
+                              ? "原表缺名"
+                              : "尚无该语言名称")}
+                      </h2>
+                      <small>
+                        <span>{labels[l]}</span>
+                        <span>
+                          {[
+                            resolved.origins[l]?.local &&
+                              (l === "zh" || l === "ja") &&
+                              "eBird Sparse 2026 本地补名",
+                            resolved.origins[l]?.ioc &&
+                              !resolved.primary?.ioc &&
+                              "IOC 等范围补名",
+                            l === "zh" &&
+                              resolved.origins[l]?.ioc &&
+                              "未分地区",
+                            l === "zh" &&
+                              resolved.origins[l]?.ioc &&
+                              (resolved.origins[l]?.zhNames?.length ?? 0) > 1 &&
+                              "原表并列",
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      </small>
+
                       {names[l] && (
                         <>
                           <button
@@ -799,7 +811,7 @@ function App() {
                         {relation.evidence} · 已核等范围
                       </a>
                     ) : (
-                      "范围有变化，见卡片上方。"
+                      "范围有变化，见上方说明。"
                     )}
                     切换名录会用原输入独立查找。
                   </details>
