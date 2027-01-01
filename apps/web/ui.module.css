@@ -1380,6 +1380,7 @@
   border-radius: 12px;
   padding: 0 20px 24px;
   overscroll-behavior: contain;
+  scroll-padding-block-start: 5rem;
 }
 .field .sheet:has(> div:not([hidden]) .batch) {
   width: min(98vw, 70rem);
@@ -1967,16 +1968,6 @@
   color: var(--ink);
 }
 
-.field .offlineGroup {
-  border-top: 1px solid var(--line);
-  padding-block: 4px;
-}
-
-.field .offlineGroup > summary {
-  color: var(--ink);
-  font-size: inherit;
-}
-
 .field .offlineSettings button {
   background: transparent;
   color: var(--green);
@@ -2086,9 +2077,68 @@
   background: none;
 }
 
-.field .offlineSettings > .category {
-  border-top: 1px solid var(--line);
-  border-bottom: 0;
+.field .offlineSettings .dataRoutes .category {
+  border-bottom: 1px solid var(--line);
   border-radius: 0;
   color: var(--ink);
+}
+
+.field .settingsIndex > section + section,
+.field .dataSection + .dataSection {
+  margin-top: 16px;
+}
+
+.field .settingsIndex h3,
+.field .offlineSettings .dataSection h3 {
+  color: var(--ink);
+  margin: 8px 0 4px;
+}
+
+.field .dataSection {
+  border-top: 1px solid var(--line);
+  padding-block: 8px;
+}
+
+.field .dataSection p,
+.field .packProgress p {
+  margin-block: 4px 8px;
+}
+
+.field .dataSection .settingNote,
+.field .settingNote {
+  color: var(--sub);
+}
+
+.field .namePreview {
+  background: var(--surface);
+  border-radius: var(--curve-control);
+  padding: 12px;
+}
+
+.field .packProgress {
+  display: flex;
+  align-items: center;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+}
+
+.field .packProgress progress {
+  max-width: 100%;
+  accent-color: var(--green);
+}
+
+.field .settingRows label {
+  margin-inline-end: 0;
+  border-bottom: 1px solid var(--line);
+  padding-block: 4px;
+}
+
+.field .settingRows label > select {
+  flex: 1 1 12rem;
+}
+
+.field .offlineSummary small,
+.field .formHint {
+  display: block;
+  margin-block: 6px;
 }

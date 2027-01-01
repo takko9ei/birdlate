@@ -308,7 +308,11 @@ async function publish(
   postMessage({ ready: true, state, note, sparse: !!layer, layerError });
   if (changed) channel?.postMessage(reader.gen.id);
 }
-async function manage(action: string, request?: Transfer) {
+async function manage(
+  action: string,
+  request?: Transfer,
+  destination?: string,
+) {
   if (controller) return;
   const ctrl = (controller = new AbortController());
   postMessage({
@@ -348,6 +352,9 @@ async function manage(action: string, request?: Transfer) {
       }
       if (action === "rollback") {
         if (!previous) throw Error("没有可回退版本");
+        if (destination && previous.id !== destination)
+          throw Error("上一副本已变化，请重新确认");
+
         const older = await open(previous, true);
         return publish(before, older, current, "已回退并完整校验");
       }
@@ -521,6 +528,7 @@ self.onmessage = async ({ data }) => {
       postMessage({ layerStatus: rows ? "本地名称已导入" : "本地名称已移除" });
     } catch (e) {
       postMessage({
+        layerFailed: true,
         layerStatus:
           e instanceof Error && e.message.startsWith("请选择")
             ? e.message
@@ -557,7 +565,7 @@ self.onmessage = async ({ data }) => {
     return;
   }
   if (!id) {
-    await manage(action ?? "boot", data.transfer);
+    await manage(action ?? "boot", data.transfer, data.destination);
     return;
   }
   const pinned = active;

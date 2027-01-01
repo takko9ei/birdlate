@@ -4,7 +4,7 @@ import { useShell } from "./shell";
 import { Updates } from "./updates";
 import { Batch } from "./batch";
 import { Notebook, usePersonal } from "./personal";
-import { useState, useRef, useEffect, type RefObject } from "react";
+import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { usePrefs, save, restore, Combinations } from "./preferences";
 import { Scope, Range, Historical, Citation } from "./evidence";
@@ -66,13 +66,21 @@ function App() {
   const [sparse, setSparse] = useState(false),
     [layerError, setLayerError] = useState(false),
     [layerStatus, report] = useState(""),
+    [layerFailed, setLayerFailed] = useState(false),
     [busy, busyLayer] = useState(false);
   const [file, choose] = useState<File>(),
     [rights, consent] = useState(false),
     [remove, confirmRemove] = useState(false);
   const sheet = useRef<HTMLDialogElement>(null);
-  const diagnosticsRow = useRef<HTMLButtonElement>(null);
-  const offlineRow = useRef<HTMLButtonElement>(null);
+  const [rollbackTo, selectRollback] = useState<string>();
+  const rollbackButton = useRef<HTMLButtonElement>(null);
+  const cancelRollback = useRef<HTMLButtonElement>(null);
+  const removeButton = useRef<HTMLButtonElement>(null);
+  const cancelRemoval = useRef<HTMLButtonElement>(null);
+  const nameFile = useRef<HTMLInputElement>(null);
+  const recoveryActions = useRef<HTMLHeadingElement>(null);
+  const nameActions = useRef<HTMLHeadingElement>(null);
+  const inputStatus = useRef<HTMLParagraphElement>(null);
   const [page, setPage] = useState("设置");
   const [hint, dismiss] = useState(true);
   const [keyboard, reduce] = useState(false);
@@ -110,21 +118,63 @@ function App() {
     "复制与导出",
     "数据与离线",
   ];
+  const offlinePage = groups[5];
   const diagnostics = "版本、覆盖与诊断";
-  function openPage(title: string, focus?: RefObject<HTMLElement | null>) {
+  const recoveryPage = "恢复与回退";
+  const localNames = "本机中日名称";
+  const dataSubpage = [diagnostics, recoveryPage, localNames].includes(page);
+  const backPage = dataSubpage
+    ? offlinePage
+    : groups.includes(page)
+      ? "设置"
+      : undefined;
+
+  function clearNameFile() {
+    choose(undefined);
+    consent(false);
+  }
+
+  function clearConfirmations() {
+    selectRollback(undefined);
+    confirmRemove(false);
+    clearNameFile();
+  }
+
+  function openPage(title: string, focusRow?: string) {
+    clearConfirmations();
     setPage(title);
     requestAnimationFrame(() => {
       const d = sheet.current;
       if (!d) return;
       if (!d.open) d.showModal();
       d.scrollTop = 0;
-      (focus?.current ?? d.querySelector("h2"))?.focus();
+      const row = focusRow
+        ? Array.from(
+            d.querySelectorAll<HTMLButtonElement>(
+              "[data-settings-destination]",
+            ),
+          ).find(
+            (el) =>
+              el.dataset.settingsDestination === focusRow &&
+              el.getClientRects().length,
+          )
+        : undefined;
+      (row ?? d.querySelector("h2"))?.focus();
+    });
+  }
+
+  function focusControl(ref: { current: HTMLElement | null }) {
+    requestAnimationFrame(() => {
+      if (sheet.current?.open && ref.current?.getClientRects().length)
+        ref.current.focus();
     });
   }
 
   function installNames(file?: File) {
     busyLayer(true);
+    setLayerFailed(false);
     report(file ? "正在本机校验与提取…" : "正在移除…");
+    focusControl(nameActions);
     worker.postMessage({ layer: true, file });
   }
   const {
@@ -140,8 +190,8 @@ function App() {
     [phase, setPhase] = useState("正在准备"),
     [status, setStatus] = useState(""),
     [problem, setProblem] = useState("");
-  function manage(action: string) {
-    worker.postMessage({ action });
+  function manage(action: string, destination?: string) {
+    worker.postMessage({ action, destination });
   }
   const [raw, setRaw] = useState(""),
     [composing, setComposing] = useState(false),
@@ -196,6 +246,7 @@ function App() {
       if (d.layerStatus) {
         busyLayer(false);
         report(d.layerStatus);
+        setLayerFailed(!!d.layerFailed);
         choose(undefined);
         consent(false);
         confirmRemove(false);
@@ -494,7 +545,9 @@ function App() {
           (!phase &&
             (!!problem ||
               !["等待接管", "正在核对", "已核对"].includes(shell)))) && (
-          <button onClick={() => openPage(groups[5])}>
+          <button
+            onClick={() => openPage(layerError ? localNames : recoveryPage)}
+          >
             {layerError ? "本机名称无法读取" : "离线检查未通过"} · 检查数据
           </button>
         )}
@@ -795,46 +848,59 @@ function App() {
           )}
         </article>
       </main>
-      <dialog ref={sheet} className={styles.sheet} aria-labelledby="panelName">
+      <dialog
+        ref={sheet}
+        className={styles.sheet}
+        aria-labelledby="panelName"
+        onClose={clearConfirmations}
+      >
         <div className={styles.sheetHead}>
-          {page === diagnostics ? (
+          {backPage && (
             <button
-              aria-label="返回数据与离线"
-              onClick={() => openPage(groups[5], diagnosticsRow)}
+              aria-label={"返回" + backPage}
+              onClick={() => openPage(backPage, page)}
             >
               返回
             </button>
-          ) : (
-            groups.includes(page) && (
-              <button
-                onClick={() =>
-                  openPage("设置", page === groups[5] ? offlineRow : undefined)
-                }
-              >
-                设置
-              </button>
-            )
           )}
           <h2 tabIndex={-1} id="panelName">
             {page}
           </h2>
           <button onClick={() => sheet.current?.close()}>关闭</button>
         </div>
-        {page === "设置" &&
-          groups.map((t) => (
-            <button
-              className={styles.category}
-              aria-label={t}
-              ref={t === groups[5] ? offlineRow : undefined}
-              key={t}
-              onClick={() => openPage(t)}
-            >
-              {t}
-            </button>
-          ))}
+        {page === "设置" && (
+          <div className={styles.settingsIndex}>
+            {[
+              {
+                title: "查找与核对",
+                destinations: [groups[0], groups[2], groups[3]],
+              },
+              { title: "显示与分享", destinations: [groups[1], groups[4]] },
+              { title: "本机使用", destinations: [offlinePage] },
+            ].map(({ title, destinations }) => (
+              <section key={title}>
+                <h3>{title}</h3>
+                {destinations.map((t) => (
+                  <button
+                    type="button"
+                    className={styles.category}
+                    aria-label={t}
+                    data-settings-destination={t}
+                    key={t}
+                    onClick={() => openPage(t)}
+                  >
+                    {t}
+                  </button>
+                ))}
+              </section>
+            ))}
+          </div>
+        )}
         {page === groups[0] && (
-          <>
-            <p>{input.length === 4 ? "所有语言" : "仅搜索勾选语言"}</p>
+          <div className={styles.settingRows}>
+            <p ref={inputStatus} tabIndex={-1}>
+              {input.length === 4 ? "所有语言" : "仅搜索勾选语言"}
+            </p>
             {langs.map((l) => (
               <label key={l}>
                 <input
@@ -853,22 +919,25 @@ function App() {
                 {labels[l]}
               </label>
             ))}
-            <button
-              className={styles.quietAction}
-              onClick={() => {
-                reset();
-                save({ input: [...langs] });
-              }}
-            >
-              搜索所有语言
-            </button>
-          </>
+            {input.length < langs.length && (
+              <button
+                className={styles.quietAction}
+                onClick={() => {
+                  reset();
+                  save({ input: [...langs] });
+                  focusControl(inputStatus);
+                }}
+              >
+                搜索所有语言
+              </button>
+            )}
+          </div>
         )}
         {page === groups[1] && <Combinations />}
         {page === groups[2] && (
-          <>
+          <div className={styles.settingRows}>
             <label>
-              输入名录
+              查询名录
               <select
                 aria-label="查询名录"
                 value={ioc ? "ioc" : "av"}
@@ -893,10 +962,10 @@ function App() {
                 <option value="ioc">GBIF IOC</option>
               </select>
             </label>
-          </>
+          </div>
         )}
         {page === groups[3] && (
-          <>
+          <div className={styles.settingRows}>
             <label>
               中文地区
               <select
@@ -913,7 +982,7 @@ function App() {
             <label>
               <input
                 type="checkbox"
-                checked={fallback}
+                checked={fallback && !strict}
                 disabled={strict}
                 onChange={(e) => allow(e.target.checked)}
               />
@@ -927,10 +996,10 @@ function App() {
               />
               严格模式 · 只输出当前名录有据名称
             </label>
-          </>
+          </div>
         )}
         {page === groups[4] && (
-          <>
+          <div className={styles.settingRows}>
             <label>
               <input
                 type="checkbox"
@@ -939,50 +1008,102 @@ function App() {
               />
               整组用制表符分隔
             </label>
-            <p>批量结果始终使用制表符，保留原行序。</p>
-          </>
+            <p className={styles.settingNote}>
+              批量结果始终使用制表符，保留原行序。
+            </p>
+          </div>
         )}
         {groups.slice(0, 4).includes(page) && (
-          <small>更改查询条件会清除批量结果，保留鸟单原文。</small>
+          <small className={styles.formHint}>
+            更改查询条件会清除批量结果，保留鸟单原文。
+          </small>
         )}
-        <div hidden={page !== groups[5]}>
-          <div className={styles.offlineSettings}>
-            <div className={styles.offlineSummary}>
-              <p data-offline-status role="status">
-                {ready && offline && !error ? "✓ 离线就绪" : "离线未就绪"}
-              </p>
-              {!offline && <button onClick={retry}>重试应用自检</button>}
-            </div>
-            {phase && (
+        <div
+          className={styles.offlineSettings}
+          hidden={page !== offlinePage && page !== recoveryPage}
+        >
+          <div className={styles.offlineSummary} hidden={page !== offlinePage}>
+            <p data-offline-status role="status">
+              {ready && offline && !error ? "✓ 离线就绪" : "离线未就绪"}
+            </p>
+            {ready &&
+              offline &&
+              !error &&
+              persist !== "检查中" &&
+              persist !== "已获准" && (
+                <small>浏览器可能回收离线数据。出门前可断网重开试查。</small>
+              )}
+            {!offline && <button onClick={retry}>重试应用自检</button>}
+          </div>
+          {phase && (
+            <div className={styles.packProgress}>
               <p role="status">
-                {phase} ·{" "}
-                {Math.min(100, Math.floor((loaded / meta.size) * 100))}%{" "}
-                <progress value={loaded} max={meta.size} />
-                {loaded < meta.size && (
-                  <button
-                    disabled={phase === "正在准备"}
-                    onClick={() => manage("cancel")}
-                  >
-                    取消
-                  </button>
-                )}
+                {phase}
+                {phase === "正在下载" &&
+                  ` · ${Math.min(100, Math.floor((loaded / meta.size) * 100))}%`}
               </p>
-            )}
-            {status && <p role="status">{status}</p>}
-            {problem && (
-              <p role="alert">
-                {problem} · {ready ? "当前包仍可查询" : "当前包无法查询"}
-              </p>
-            )}
+              {phase === "正在下载" && (
+                <progress
+                  aria-label="下载进度"
+                  value={loaded}
+                  max={meta.size}
+                />
+              )}
+              {loaded < meta.size && (
+                <button
+                  disabled={phase === "正在准备"}
+                  onClick={() => manage("cancel")}
+                >
+                  取消
+                </button>
+              )}
+            </div>
+          )}
+          {status && <p role="status">{status}</p>}
+          {problem && (
+            <p role={problem === "已取消" && ready ? "status" : "alert"}>
+              {problem} · {ready ? "当前包仍可查询" : "当前包无法查询"}
+            </p>
+          )}
+          <div hidden={page !== offlinePage}>
             <Updates
               worker={worker}
               active={pack}
               busy={!!phase}
               favorites={personal.lib.favorites}
             />
-            <details className={styles.offlineGroup} open={error || undefined}>
-              <summary>恢复与回退</summary>
-              <p>校验或重新下载数据。回退会切换到上一副本，个人快照会保留。</p>
+            {layerError && (
+              <p role="alert">
+                本机名称无法读取。可在本机中日名称中替换或移除。
+              </p>
+            )}
+            <div className={styles.dataRoutes}>
+              {[recoveryPage, localNames, diagnostics].map((t) => (
+                <button
+                  type="button"
+                  key={t}
+                  className={styles.category}
+                  data-settings-destination={t}
+                  aria-label={
+                    t === localNames
+                      ? `${t} · ${layerError ? "读取失败" : sparse ? "已安装" : "未安装"}`
+                      : t
+                  }
+                  onClick={() => openPage(t)}
+                >
+                  {t === localNames
+                    ? `${t} · ${layerError ? "读取失败" : sparse ? "已安装" : "未安装"}`
+                    : t}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div hidden={page !== recoveryPage}>
+            <section className={styles.dataSection}>
+              <h3 tabIndex={-1} ref={recoveryActions}>
+                检查本机数据
+              </h3>
+              <p>完整校验会检查当前包。发现损坏时会尝试恢复可用副本。</p>
               <div className={styles.offlineActions}>
                 <button
                   disabled={!!phase}
@@ -993,35 +1114,116 @@ function App() {
                 >
                   完整校验
                 </button>
-                <button disabled={!!phase} onClick={() => manage("install")}>
-                  {state.active?.version === meta.version
-                    ? "重新下载"
-                    : state.active?.version === "dual-7"
-                      ? "恢复内置 " + meta.version
-                      : "安装更新"}{" "}
-                  · {(meta.size / 1e6).toFixed(2)} MB
-                </button>
-                {state.previous && (
-                  <button disabled={!!phase} onClick={() => manage("rollback")}>
-                    回退到 {state.previous.version} · 上一副本
-                  </button>
-                )}
                 <button onClick={() => location.reload()}>
                   重新加载并自检
                 </button>
               </div>
-            </details>
-            <details className={styles.offlineGroup}>
-              <summary>
-                本机中日名称 ·{" "}
-                {sparse ? "已安装" : layerError ? "读取失败" : "未安装"}
-              </summary>
-              <p>
-                eBird 2026-10-27 · Sparse。中文简体列（未指定地区）和日文，仅供
-                AviList 日常补名。严格模式只用于检索。文件留在本机。
-              </p>
-              <p>
-                先从{" "}
+            </section>
+            <section className={styles.dataSection}>
+              <h3>从网络恢复</h3>
+              <p>下载内置版本。下载与校验完成后才切换，保留个人快照。</p>
+              <button disabled={!!phase} onClick={() => manage("install")}>
+                {state.active?.version === meta.version
+                  ? "重新下载"
+                  : state.active?.version === "dual-7"
+                    ? "恢复内置 " + meta.version
+                    : "安装更新"}{" "}
+                · {(meta.size / 1e6).toFixed(2)} MB
+              </button>
+            </section>
+            <section className={styles.dataSection}>
+              <h3>使用上一副本</h3>
+              {state.previous ? (
+                rollbackTo === state.previous.id ? (
+                  <>
+                    <p>
+                      将校验并切换到 {state.previous.version}
+                      。个人快照会保留，依赖当前版本的记录可能需要复核。
+                    </p>
+                    <div className={styles.offlineActions}>
+                      <button
+                        data-primary
+                        disabled={!!phase}
+                        onClick={() => {
+                          manage("rollback", rollbackTo);
+                          selectRollback(undefined);
+                          focusControl(recoveryActions);
+                        }}
+                      >
+                        确认回退
+                      </button>
+                      <button
+                        ref={cancelRollback}
+                        onClick={() => {
+                          selectRollback(undefined);
+                          focusControl(rollbackButton);
+                        }}
+                      >
+                        取消回退
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <button
+                    ref={rollbackButton}
+                    disabled={!!phase}
+                    onClick={() => {
+                      selectRollback(state.previous!.id);
+                      focusControl(cancelRollback);
+                    }}
+                  >
+                    回退到 {state.previous.version} · 上一副本
+                  </button>
+                )
+              ) : (
+                <p>目前没有可回退的副本。</p>
+              )}
+            </section>
+          </div>
+        </div>
+        <div className={styles.offlineSettings} hidden={page !== localNames}>
+          {layerError ? (
+            <p role="alert">本机名称无法读取。请替换或移除损坏的名称表。</p>
+          ) : (
+            <p role="status">
+              {sparse ? "已安装本机名称" : "尚未导入本机名称"}
+            </p>
+          )}
+          {layerStatus && (
+            <p role={layerFailed ? "alert" : "status"}>{layerStatus}</p>
+          )}
+          <section className={styles.dataSection}>
+            <h3 ref={nameActions} tabIndex={-1}>
+              {sparse || layerError ? "替换名称表" : "导入名称表"}
+            </h3>
+            <p>
+              可选。eBird 2026-10-27 Sparse
+              提供中文简体（未指定地区）和日文，仅用于 AviList
+              补名。严格模式仅用于检索。文件留在本机。
+            </p>
+            {sparse && <p>本机覆盖 · 中文 11,143 种 · 日文 10,556 种。</p>}
+            <label className={styles.fileAction}>
+              选择 eBird 工作簿
+              <input
+                ref={nameFile}
+                type="file"
+                disabled={busy}
+                accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                onChange={(e) => {
+                  const selected = e.currentTarget.files?.[0];
+                  e.currentTarget.value = "";
+                  if (!selected) return;
+                  choose(selected);
+                  consent(false);
+                  report("");
+                  setLayerFailed(false);
+                  confirmRemove(false);
+                }}
+              />
+            </label>
+            {!file && (
+              <p className={styles.settingNote}>
+                需要原版 XLSX（47.36 MB）。先下载{" "}
                 <a
                   href="https://cornell.box.com/s/fjp112mh25nlvbyr1p28r9ya7nriblls"
                   rel="noreferrer"
@@ -1029,78 +1231,97 @@ function App() {
                 >
                   Cornell 官方文件
                 </a>{" "}
-                下载完整名称矩阵（47.36 MB）。iPhone
-                请存到“文件”，返回这个入口选择原版 XLSX。
+                并保存到本机；iPhone 可存入“文件”。
               </p>
-              {sparse && (
+            )}
+            {file && (
+              <div className={styles.namePreview}>
                 <p>
-                  本机覆盖 · 中文 11,143 种 · 日文 10,556
-                  种。重新导入只替换此版本。删除后保留已有个人快照，需复核。
+                  <bdi>{file.name}</bdi> · {(file.size / 1e6).toFixed(2)} MB
                 </p>
-              )}
-              <p>
-                个人备份会包含已保存的名称快照，不包含整份名称表。请勿公开分享。
-              </p>
-              <label className={styles.fileAction}>
-                选择 eBird 工作簿
-                <input
-                  type="file"
-                  disabled={busy}
-                  accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                  onChange={(e) => {
-                    choose(e.currentTarget.files?.[0]);
-                    e.currentTarget.value = "";
-                    consent(false);
-                    report("");
-                    confirmRemove(false);
-                  }}
-                />
-              </label>
-              {file && (
-                <>
-                  <p>
-                    {file.name} · {(file.size / 1e6).toFixed(2)} MB
-                  </p>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={rights}
-                      onChange={(e) => consent(e.target.checked)}
-                    />
-                    我有权在本机使用此文件
-                  </label>
+                {(sparse || layerError) && (
+                  <p>校验通过后替换已有名称表。个人快照会保留。</p>
+                )}
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={rights}
+                    onChange={(e) => consent(e.target.checked)}
+                  />
+                  我有权在本机使用此文件
+                </label>
+                <div className={styles.offlineActions}>
                   <button
                     data-primary
                     disabled={busy || !rights || !!phase || !ready}
                     onClick={() => installNames(file)}
                   >
-                    {sparse ? "确认替换名称" : "确认导入名称"}
+                    {sparse || layerError ? "确认替换名称" : "确认导入名称"}
                   </button>
+                  <button
+                    disabled={busy}
+                    onClick={() => {
+                      clearNameFile();
+                      focusControl(nameFile);
+                    }}
+                  >
+                    取消选择
+                  </button>
+                </div>
+              </div>
+            )}
+          </section>
+          {(sparse || layerError) && (
+            <section className={styles.dataSection}>
+              <h3>移除已导入的名称</h3>
+              {remove ? (
+                <>
+                  <p>
+                    移除后继续使用内置名称。个人快照会保留，使用本机名称的记录需复核。
+                  </p>
+                  <div className={styles.offlineActions}>
+                    <button
+                      data-primary
+                      disabled={busy || !!phase || !ready}
+                      onClick={() => installNames()}
+                    >
+                      确认移除名称
+                    </button>
+                    <button
+                      ref={cancelRemoval}
+                      disabled={busy}
+                      onClick={() => {
+                        confirmRemove(false);
+                        focusControl(removeButton);
+                      }}
+                    >
+                      取消移除
+                    </button>
+                  </div>
                 </>
-              )}
-              {(sparse || layerError) && (
+              ) : (
                 <button
-                  data-primary={remove || undefined}
+                  ref={removeButton}
                   disabled={busy || !!phase || !ready}
-                  onClick={() =>
-                    remove ? installNames() : confirmRemove(true)
-                  }
+                  onClick={() => {
+                    clearNameFile();
+                    confirmRemove(true);
+                    focusControl(cancelRemoval);
+                  }}
                 >
-                  {remove ? "确认移除名称" : "移除本机名称"}
+                  移除本机名称
                 </button>
               )}
-            </details>
-            {layerStatus && <p role="status">{layerStatus}</p>}
-            <button
-              type="button"
-              className={styles.category}
-              ref={diagnosticsRow}
-              aria-label={diagnostics}
-              onClick={() => openPage(diagnostics)}
-            >
-              {diagnostics}
-            </button>
-          </div>
+            </section>
+          )}
+          <p className={styles.settingNote}>
+            个人备份含已保存名称的快照，不含名称表。请勿公开分享。
+          </p>
+          {!ready && (
+            <p className={styles.settingNote}>
+              请先恢复离线数据，再导入或移除名称。
+            </p>
+          )}
         </div>
         <div
           className={styles.offlineDiagnostics}

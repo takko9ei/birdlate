@@ -73,9 +73,7 @@ for (const width of [390, 1280]) {
     await expect(
       panel.getByRole("checkbox", { name: "启动时自动检查更新" }),
     ).not.toBeChecked();
-    await panel
-      .getByRole("button", { name: "设置", exact: true })
-      .press("Enter");
+    await button(page, "返回设置").press("Enter");
     await expect(button(page, "数据与离线")).toBeFocused();
     await button(page, "数据与离线").press("Enter");
     await button(page, "恢复与回退").press("Enter");
@@ -235,3 +233,76 @@ for (const timedOut of [false, true]) {
     },
   );
 }
+
+test("short settings sheets keep named parents and are usable without persistence support", async ({
+  page,
+  browserName,
+}, info) => {
+  await page.setViewportSize({ width: 390, height: 470 });
+  await page.emulateMedia({
+    colorScheme: browserName === "webkit" ? "light" : "dark",
+  });
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator.storage, "persist", {
+      value: undefined,
+    }),
+  );
+  await page.goto(deskURL);
+  await readyDesk(page);
+  const launcher = button(page, "设置");
+  await launcher.press("Enter");
+  const settings = page.getByRole("dialog", { name: "设置" });
+  await expect(
+    settings.getByRole("heading", { name: "查找与核对" }),
+  ).toBeVisible();
+  await expect(
+    settings.getByRole("heading", { name: "显示与分享" }),
+  ).toBeVisible();
+  for (const name of [
+    "输入与搜索范围",
+    "分类体系与名录",
+    "来源、地区与匹配",
+    "显示语言与顺序",
+    "复制与导出",
+    "数据与离线",
+  ]) {
+    const row = settings.getByRole("button", { name, exact: true });
+    await row.press("Enter");
+    const current = page.getByRole("dialog", { name });
+    await expect(
+      current.getByRole("heading", { name, exact: true }),
+    ).toBeFocused();
+    const size = await current.evaluate((el) => ({
+      overflow: el.scrollWidth - el.clientWidth,
+      height: el.getBoundingClientRect().height,
+    }));
+    expect(size.overflow).toBeLessThanOrEqual(1);
+    expect(size.height).toBeLessThanOrEqual(470);
+    const top = current.getByRole("button", { name: "返回设置", exact: true });
+    expect((await top.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    if (name === "来源、地区与匹配") {
+      const strict = current.getByLabel(/严格模式/);
+      const fallback = current.getByLabel(/允许 IOC/);
+      await expect(fallback).toBeChecked();
+      await strict.check();
+      await expect(fallback).toBeDisabled();
+      await expect(fallback).not.toBeChecked();
+      await strict.uncheck();
+      await expect(fallback).toBeChecked();
+    }
+    if (name === "数据与离线") {
+      await expect(current.getByText(/浏览器可能回收离线数据/)).toBeVisible();
+      await expect(current.getByRole("alert")).toHaveCount(0);
+      await button(page, "版本、覆盖与诊断").press("Enter");
+      await expect(
+        page.getByRole("dialog").getByText(/持久化存储/),
+      ).toContainText("浏览器不支持");
+      await button(page, "返回数据与离线").press("Enter");
+    }
+    await top.press("Enter");
+    await expect(row).toBeFocused();
+  }
+  await page.screenshot({ path: info.outputPath("settings-short.png") });
+  await page.keyboard.press("Escape");
+  await expect(launcher).toBeFocused();
+});
