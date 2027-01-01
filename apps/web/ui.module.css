@@ -272,19 +272,38 @@
   color: var(--warn);
 }
 .app .book {
-  width: min(94vw, 640px);
+  container-type: inline-size;
+  width: min(95vw, 640px);
   text-align: left;
-  max-height: 86dvh;
+  max-height: 90dvh;
   overflow: auto;
+  overscroll-behavior: contain;
   overflow-wrap: anywhere;
-  padding: 0 16px 16px;
+  background: var(--surface);
+  padding: 0 clamp(12px, 3vw, 22px) 12px;
+  scroll-padding-top: 72px;
 }
 .book > .flex {
   position: sticky;
+  z-index: 2;
   top: 0;
   background: var(--surface);
-  padding: 10px 0;
+  padding: 8px 0;
+  gap: 3px;
   border-bottom: 1px solid var(--line);
+}
+.app .book > .flex button {
+  padding-inline: 8px;
+  border-radius: 7px;
+}
+.app .book > .flex button:not([aria-pressed="true"]),
+.app .note .flex button:last-child {
+  color: var(--sub);
+  background: transparent;
+}
+.book > .flex button:last-child,
+.note .flex button:last-child {
+  margin-left: auto;
 }
 .book fieldset {
   min-width: 0;
@@ -292,19 +311,99 @@
   padding: 0;
   border: 0;
 }
+.app .book h3 {
+  color: var(--ink);
+  font-size: 1.05rem;
+  margin: 18px 0 4px;
+}
+.book fieldset p {
+  margin: 6px 0 10px;
+  font-size: 0.93rem;
+}
 .book input {
   max-width: 100%;
 }
+.book input::file-selector-button {
+  background: var(--tint);
+  color: var(--green);
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  cursor: pointer;
+  font: inherit;
+}
+.book fieldset label {
+  display: flex;
+  margin: 6px 0;
+}
 .book .note {
-  padding: 16px 0;
+  padding: 14px 0;
   border-bottom: 1px solid var(--line);
 }
-.note p {
-  font-size: 0.85rem;
-  color: var(--green);
+.noteTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  justify-content: space-between;
 }
-.note .flex {
-  margin-top: 10px;
+.app .book .noteTitle h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.35;
+}
+.noteTitle time {
+  color: var(--sub);
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+.note dl {
+  margin: 6px 0 0;
+}
+.note dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 4.2rem) minmax(0, 1fr);
+  align-items: baseline;
+}
+.note dt {
+  font-size: 0.86rem;
+  color: var(--sub);
+}
+.note dd {
+  text-wrap: pretty;
+  margin: 0;
+}
+@container (max-width: 17rem) {
+  .app .book > .flex {
+    position: static;
+  }
+  .note dl > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.note details p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--sub);
+}
+.app .book .review {
+  color: var(--on-notice);
+  background: var(--notice);
+  padding: 8px;
+  margin: 6px 0;
+}
+.note .flex button {
+  font-size: 0.93rem;
+  border-radius: 7px;
+}
+@media (max-width: 22rem), (max-height: 32rem) {
+  .app .book > .flex {
+    position: static;
+  }
+  .app .book {
+    scroll-padding-top: 0;
+  }
 }
 .batch {
   margin: 0;
@@ -673,9 +772,6 @@
   .app .order {
     flex-wrap: wrap;
   }
-  .app .book > .flex {
-    position: static;
-  }
 }
 @media (max-width: 20rem) {
   .row {
@@ -733,12 +829,6 @@
 .app .book > .flex {
   flex-wrap: wrap;
 }
-@media (max-width: 500px) {
-  .app .book > .flex {
-    position: static;
-  }
-}
-
 .app aside.scope,
 .app aside.verified {
   color: inherit;
