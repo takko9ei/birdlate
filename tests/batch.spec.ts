@@ -8,12 +8,21 @@ import {
 } from "./desk";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { entryPath } from "./local-site";
 import meta from "../apps/web/meta.json" with { type: "json" };
+const dataPath = (name: string) =>
+  resolve(
+    process.env.SITE_DIR ?? "apps/web/dist",
+    "." + entryPath,
+    "data",
+    name,
+  );
 test("offline exact batch, resolution, undo and 1000 distinct names", async ({
   page,
   context,
   browserName,
-}) => {
+}, info) => {
   const width = browserName === "chromium" ? 1280 : 390;
   await page.setViewportSize({ width, height: 900 });
   await page.goto(deskURL);
@@ -22,16 +31,14 @@ test("offline exact batch, resolution, undo and 1000 distinct names", async ({
   await context.setOffline(true);
   if (process.env.BATCH_PORTABLE === "1") {
     await settingsDesk(page, "数据与离线");
-    await page.locator("footer summary").click();
     await page
       .getByLabel("导入本地包")
-      .setInputFiles("apps/web/dist/data/dual-7.birdlate");
+      .setInputFiles(dataPath("dual-7.birdlate"));
     await page.getByText("确认导入").click();
-    await expect(page.locator("footer summary")).toContainText(
-      /✓ 离线就绪.*dual-7/,
-      { timeout: 40000 },
-    );
-    await page.locator("footer summary").click();
+    await expect(
+      page.getByText("当前数据包 · dual-7", { exact: true }),
+    ).toBeVisible({ timeout: 40000 });
+    await readyDesk(page);
     await closeDesk(page);
   }
   await page.getByText("批量", { exact: true }).click();
@@ -53,7 +60,7 @@ test("offline exact batch, resolution, undo and 1000 distinct names", async ({
   await expect(rows.nth(2)).toContainText("空行");
   await expect(rows.nth(3)).toContainText("カワビタキ");
   await expect(rows.nth(5)).toContainText("无精确匹配");
-  await page.screenshot({ path: "docs/batch-" + width + ".png" });
+  await page.screenshot({ path: info.outputPath("batch-" + width + ".png") });
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(width);
@@ -90,7 +97,7 @@ test("offline exact batch, resolution, undo and 1000 distinct names", async ({
   const names: string[] = meta.chunks
     .filter((c) => c.ioc && c.table === "birds")
     .flatMap((c) =>
-      JSON.parse(readFileSync("apps/web/dist/data/" + c.path, "utf8"))
+      JSON.parse(readFileSync(dataPath(c.path), "utf8"))
         .slice(0, 100)
         .map((r: { la: string }) => r.la),
     );

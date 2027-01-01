@@ -141,7 +141,7 @@ export function Combinations() {
             <button
               id={"sort-" + l}
               title="拖动排序，或点击选择位置"
-              aria-label={"调整" + labels[l] + "位置"}
+              aria-label={"调整" + labels[l] + "位置 · 排序"}
               aria-expanded={position === l}
               style={{ touchAction: "none", cursor: "grab" }}
               onPointerDown={(e) => {

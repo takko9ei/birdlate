@@ -1,28 +1,28 @@
 import { test, expect } from "@playwright/test";
+import { button, deskURL, readyDesk, listDesk } from "./desk";
 test("private field copy fallback and mixed 1000-row TSV", async ({
   page,
   context,
 }) => {
-  await page.goto("/");
-  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
+  await page.goto(deskURL);
+  await readyDesk(page);
+  await listDesk(page, "ioc");
   const sent: string[] = [];
   context.on("request", (r) => sent.push(r.method() + " " + r.url()));
   await page.evaluate(() =>
     Object.defineProperty(navigator, "clipboard", { value: undefined }),
   );
-  await page.getByLabel("查询名录").selectOption("ioc");
   await page.getByRole("searchbox").fill("红胁蓝尾鸲");
-  await page.getByRole("button", { name: "复制日本語" }).click();
+  await button(page, "ルリビタキ").click();
   await expect(page.getByLabel("手动复制名称")).toHaveValue("ルリビタキ");
   await page.getByText("收藏此鸟", { exact: true }).click();
   await expect(
     page.getByRole("button", { name: "收藏此鸟", exact: true, pressed: true }),
   ).toBeVisible();
-  await page.getByText("收藏与历史", { exact: true }).click();
-  await page.getByRole("button", { name: "历史", exact: true }).click();
+  await button(page, "记录").click();
   await expect(page.getByRole("dialog")).toContainText("红胁蓝尾鸲");
   await page.keyboard.press("Escape");
-  await page.getByText("批量查名", { exact: true }).click();
+  await button(page, "批量").click();
   const pattern = [
     "红胁蓝尾鸲",
     "小雨燕",
@@ -42,7 +42,15 @@ test("private field copy fallback and mixed 1000-row TSV", async ({
   const issues = page.getByText(/只看异常/);
   await expect(issues).toContainText("375", { timeout: 20000 });
   await issues.click();
-  await page.getByLabel("候选 2", { exact: true }).selectOption({ index: 1 });
+  const candidates = page
+    .locator("tbody tr")
+    .first()
+    .locator("details")
+    .first();
+  await candidates.getByText("候选 2 · 核对", { exact: true }).click();
+  const choose = candidates.getByRole("button", { name: /选此记录/ }).first();
+  await choose.click();
+  await expect(choose).toHaveAttribute("aria-pressed", "true");
   await page.getByText("撤销", { exact: true }).click();
   await expect(issues).toContainText("375");
   await page.getByText("复制全部 TSV").click();

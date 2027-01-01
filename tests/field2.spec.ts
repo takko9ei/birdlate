@@ -68,7 +68,17 @@ test("field desk • offline navigation, languages, evidence and reach", async (
   await p.getByText("来源信息", { exact: true }).click();
   await expect(article).toContainText("IOC 等范围补名");
   await shot("source");
-  await btn("收藏此鸟").click();
+  const bookmark = btn("收藏此鸟");
+  await expect(bookmark).toHaveAttribute("aria-pressed", "false");
+  await bookmark.press("Enter");
+  await expect(bookmark).toHaveAttribute("aria-pressed", "true");
+  await expect(bookmark).toBeFocused();
+  await shot("bookmarked");
+  await bookmark.press("Space");
+  await expect(bookmark).toHaveAttribute("aria-pressed", "false");
+  await expect(bookmark).toBeFocused();
+  await bookmark.press("Enter");
+  await expect(bookmark).toHaveAttribute("aria-pressed", "true");
   await btn("收藏").click();
   await expect(p.getByRole("dialog")).toContainText("Mallard");
   await btn("关闭个人记录").click();
@@ -79,11 +89,14 @@ test("field desk • offline navigation, languages, evidence and reach", async (
   await btn("设置").click();
   await p.getByRole("button", { name: /显示语言与顺序/ }).click();
   await btn("移除中文").click();
+  await expect(btn("移除日本語")).toBeFocused();
   await btn("移除日本語").click();
   await btn("＋ 添加语言").click();
   await btn("＋ 日本語").click();
+  await expect(btn("＋ 中文")).toBeFocused();
   await btn("＋ 中文").click();
-  await btn("调整日本語位置").press("Enter");
+  await expect(btn("调整中文位置 · 排序")).toBeFocused();
+  await btn("调整日本語位置 · 排序").press("Enter");
   await btn("1").click();
   await expect(p.locator("li[data-lang]").first()).toHaveAttribute(
     "data-lang",
@@ -196,7 +209,7 @@ test("desktop drag, selection, presets, source controls, reflow and axe", async 
   await btn("设置").click();
   await p.getByRole("button", { name: /显示语言与顺序/ }).click();
   await audit();
-  await btn("调整学名位置").dragTo(btn("调整中文位置"));
+  await btn("调整学名位置 · 排序").dragTo(btn("调整中文位置 · 排序"));
   await expect(p.locator("li[data-lang]").first()).toHaveAttribute(
     "data-lang",
     "la",
