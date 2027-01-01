@@ -3,8 +3,13 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { AddressInfo } from "node:net";
 
-export async function site(initial = "apps/web/dist") {
-  const config = { root: resolve(initial), mode: "normal", count: 0 };
+export async function site(initial = process.env.SITE_DIR ?? "apps/web/dist") {
+  const config: {
+    root: string;
+    mode: string;
+    count: number;
+    beforeRead?: (path: string) => Promise<void>;
+  } = { root: resolve(initial), mode: "normal", count: 0 };
   const server = createServer(async (req, res) => {
     try {
       const path = new URL(req.url!, "http://localhost").pathname;
@@ -17,6 +22,7 @@ export async function site(initial = "apps/web/dist") {
           return;
         }
       }
+      await config.beforeRead?.(path);
       const body = await readFile(
         config.root + (path.endsWith("/") ? path + "index.html" : path),
       );
@@ -51,3 +57,5 @@ export async function site(initial = "apps/web/dist") {
     },
   };
 }
+
+export const entryPath = process.env.SITE_BASE ?? "/";

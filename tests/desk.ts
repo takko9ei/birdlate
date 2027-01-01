@@ -25,5 +25,8 @@ export async function listDesk(p: Page, source: string, target?: string) {
 }
 export async function settingsDesk(p: Page, name: string) {
   await button(p, "设置").click();
-  await button(p, name).click();
+  await p
+    .getByRole("dialog", { name: "设置" })
+    .getByRole("button", { name, exact: true })
+    .click();
 }

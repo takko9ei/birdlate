@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { entryPath, site } from "./local-site";
 import { button, deskURL, readyDesk } from "./desk";
 
 for (const width of [390, 1280]) {
@@ -110,36 +111,37 @@ for (const timedOut of [false, true]) {
   test(
     timedOut ? "manifest timeout with retry" : "keyboard stop with retry",
     async ({ page }, info) => {
-      await page.goto(deskURL);
-      await readyDesk(page);
-      const input = page.getByRole("searchbox");
-      const species = page.locator("article h2[lang=la]");
-      await input.fill("マガモ");
-      await expect(species).toHaveText("Anas platyrhynchos");
-      await button(page, "设置").click();
-      await button(page, "数据与离线").click();
-      const panel = page.getByRole("dialog", { name: "数据与离线" });
-      const update = button(page, "检查数据更新");
-      const stop = button(page, "停止读取");
-      const confirm = button(page, "确认下载安装");
-      const packages: string[] = [];
-      page.on("request", (req) => {
-        if (req.url().endsWith(".birdlate")) packages.push(req.url());
-      });
+      const { config, url, close } = await site();
+      let startFirst!: () => void;
+      const started = new Promise<void>((resolve) => (startFirst = resolve));
       let releaseFirst!: () => void;
       const gate = new Promise<void>((resolve) => (releaseFirst = resolve));
-      let requests = 0;
-      await page.route("**/data/latest.json", async (route) => {
-        if (++requests === 1) await gate;
-        // The browser may already have discarded the aborted request.
-        await route.continue().catch(() => {});
-      });
-      if (timedOut) await page.clock.install();
-      const started = page.waitForRequest("**/data/latest.json");
-      await update.press("Enter");
-      await started;
-      await expect(stop).toBeVisible();
+      const packages: string[] = [];
+      let manifests = 0;
+      config.beforeRead = async (path) => {
+        if (path.endsWith(".birdlate")) packages.push(path);
+        if (path.endsWith("/data/latest.json") && ++manifests === 1) {
+          startFirst();
+          await gate;
+        }
+      };
       try {
+        await page.goto(new URL(entryPath, url).href);
+        await readyDesk(page);
+        const input = page.getByRole("searchbox");
+        const species = page.locator("article h2[lang=la]");
+        await input.fill("マガモ");
+        await expect(species).toHaveText("Anas platyrhynchos");
+        await button(page, "设置").click();
+        await button(page, "数据与离线").click();
+        const panel = page.getByRole("dialog", { name: "数据与离线" });
+        const update = button(page, "检查数据更新");
+        const stop = button(page, "停止读取");
+        const confirm = button(page, "确认下载安装");
+        if (timedOut) await page.clock.install();
+        await update.press("Enter");
+        await started;
+        await expect(stop).toBeFocused();
         if (timedOut) {
           await page.clock.runFor(15_001);
           await expect(panel.getByRole("alert")).toContainText("检查更新超时");
@@ -167,13 +169,14 @@ for (const timedOut of [false, true]) {
         await expect(panel.getByText("同源清单 · dual-6 → dual-7")).toHaveCount(
           1,
         );
-        expect(requests).toBe(2);
+        expect(manifests).toBe(2);
         expect(packages).toEqual([]);
         await page.keyboard.press("Escape");
         await expect(input).toHaveValue("マガモ");
         await expect(species).toHaveText("Anas platyrhynchos");
       } finally {
         releaseFirst();
+        close();
       }
     },
   );

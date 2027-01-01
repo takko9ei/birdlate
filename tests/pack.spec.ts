@@ -1,8 +1,12 @@
-import { site } from "./local-site";
+import { entryPath, site } from "./local-site";
 import { test, expect, type Page } from "@playwright/test";
-const ready = async (p: Page) =>
-  expect(p.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 40000 });
-const summary = (p: Page) => p.locator("footer summary");
+import { listDesk, readyDesk, settingsDesk } from "./desk";
+const ready = readyDesk;
+const summary = (p: Page) => p.locator("[data-offline-status]");
+async function recovery(p: Page) {
+  await settingsDesk(p, "数据与离线");
+  await p.getByText("恢复与回退", { exact: true }).click();
+}
 const read = async (p: Page) =>
   p.evaluate(async () => {
     const req = indexedDB.open("BirdLate-pack-v4");
@@ -24,44 +28,59 @@ test("early refresh and cancel leave only a complete active generation", async (
   page,
   context,
 }) => {
-  let block = true;
-  await page.route("**/data/av26-*.json", async (route) => {
-    if (block) await new Promise((r) => setTimeout(r, 500));
-    await route.continue().catch(() => {});
-  });
-  await page.goto("/");
-  await page.getByRole("button", { name: "取消", exact: true }).first().click();
-  await expect(page.getByText(/已取消/)).toBeVisible();
-  await expect(summary(page)).toContainText("未就绪");
-  const started = page.waitForRequest("**/data/av26-*.json");
-  await page.getByRole("button", { name: "联网重试" }).click();
-  await started;
-  block = false;
-  await page.reload();
-  await ready(page);
-  await context.setOffline(true);
-  await page.reload();
-  await ready(page);
-  await page.getByRole("searchbox").fill("Mallard");
-  await expect(page.locator("article h2[lang=la]")).toHaveText(
-    "Anas platyrhynchos",
-  );
+  const { config, url, close } = await site();
+  let unblock!: () => void;
+  const blocked = new Promise<void>((resolve) => (unblock = resolve));
+  let retrying = false;
+  let retryStarted!: () => void;
+  const retry = new Promise<void>((resolve) => (retryStarted = resolve));
+  config.beforeRead = async (path) => {
+    if (!/\/data\/av26-.*\.json$/.test(path)) return;
+    if (retrying) retryStarted();
+    await blocked;
+  };
+  const address = new URL(entryPath, url).href;
+  try {
+    await page.goto(address);
+    await page
+      .getByRole("button", { name: "取消", exact: true })
+      .first()
+      .click();
+    await expect(page.getByText(/已取消/)).toBeVisible();
+    await expect(summary(page)).toContainText("未就绪");
+    retrying = true;
+    await page.getByRole("button", { name: "联网重试" }).click();
+    await retry;
+    await page.reload({ waitUntil: "domcontentloaded" });
+    unblock();
+    await ready(page);
+    await context.setOffline(true);
+    await page.reload();
+    await ready(page);
+    await page.getByRole("searchbox").fill("Mallard");
+    await expect(page.locator("article h2[lang=la]")).toHaveText(
+      "Anas platyrhynchos",
+    );
+  } finally {
+    unblock();
+    close();
+  }
 });
 test("update interrupted, bad block, retry, offline rollback and automatic recovery", async ({
   page,
   context,
   browserName,
-}) => {
+}, info) => {
   test.setTimeout(135000);
   const { config, url, close } = await site();
   try {
-    await page.goto(url);
+    await page.goto(new URL(entryPath, url).href);
     await ready(page);
-    await page.getByLabel("查询名录").selectOption("ioc");
+    await listDesk(page, "ioc");
     await page.getByRole("searchbox").fill("红胁蓝尾鸲");
     const name = page.locator("article h2[lang=ja]");
     await expect(name).toHaveText("ルリビタキ");
-    await summary(page).click();
+    await recovery(page);
     const original = (await read(page)).active.id;
     const update = page.getByRole("button", { name: /重新下载/ });
     config.mode = "broken";
@@ -74,7 +93,7 @@ test("update interrupted, bad block, retry, offline rollback and automatic recov
     expect(config.count).toBeGreaterThanOrEqual(7);
     config.mode = "delay";
     await update.click();
-    await expect(page.locator("footer progress")).toHaveAttribute(
+    await expect(page.getByRole("dialog").locator("progress")).toHaveAttribute(
       "value",
       /^[1-9]/,
       { timeout: 12000 },
@@ -83,10 +102,12 @@ test("update interrupted, bad block, retry, offline rollback and automatic recov
     await page.reload();
     await ready(page);
     expect((await read(page)).active.id).toBe(original);
-    await expect(page.getByLabel("查询名录")).toHaveValue("ioc");
+    await expect(
+      page.locator("header").getByRole("button", { name: "IOC 15.1" }),
+    ).toBeVisible();
     await context.setOffline(false);
     config.mode = "normal";
-    await summary(page).click();
+    await recovery(page);
     await update.click();
     const undo = page.getByRole("button", { name: /回退到/ });
     await expect(undo).toBeVisible({ timeout: 40000 });
@@ -102,7 +123,7 @@ test("update interrupted, bad block, retry, offline rollback and automatic recov
       for (const width of [390, 1280]) {
         await page.setViewportSize({ width, height: 900 });
         await page.screenshot({
-          path: "docs/pack-" + width + ".png",
+          path: info.outputPath("pack-" + width + ".png"),
           fullPage: true,
         });
       }
@@ -147,16 +168,16 @@ test("two tabs keep serving the pinned pack and missing shell blocks readiness",
   test.setTimeout(120000);
   const { config, url, close } = await site();
   try {
-    await page.goto(url);
+    await page.goto(new URL(entryPath, url).href);
     await ready(page);
     const other = await context.newPage();
-    await other.goto(url);
+    await other.goto(new URL(entryPath, url).href);
     await ready(other);
     const gen = (await read(page)).active.id;
     config.mode = "delay";
-    await summary(page).click();
+    await recovery(page);
     await page.getByRole("button", { name: /重新下载/ }).click();
-    await expect(page.locator("footer progress")).toHaveAttribute(
+    await expect(page.getByRole("dialog").locator("progress")).toHaveAttribute(
       "value",
       /^[1-9]/,
       { timeout: 10000 },
@@ -164,22 +185,22 @@ test("two tabs keep serving the pinned pack and missing shell blocks readiness",
     await other.getByRole("searchbox").fill("Mallard");
     await expect(other.locator("h2[lang=la]")).toHaveText("Anas platyrhynchos");
     expect((await read(other)).active.id).toBe(gen);
-    await summary(other).click();
+    await recovery(other);
     await other.getByRole("button", { name: /重新下载/ }).click();
     await expect(other.getByText(/其他页面已切换/)).toBeVisible({
       timeout: 40000,
     });
     expect((await read(other)).previous?.id).toBe(gen);
     // In this isolated context, remove only a precached icon and force a fresh shell check.
-    const deleted = await other.evaluate(async () => {
+    const deleted = await other.evaluate(async (base) => {
       for (const key of await caches.keys()) {
         const cache = await caches.open(key);
         for (const request of await cache.keys())
-          if (new URL(request.url).pathname === "/512.png")
+          if (new URL(request.url).pathname === base + "512.png")
             return cache.delete(request);
       }
       return false;
-    });
+    }, entryPath);
     expect(deleted).toBe(true);
     await other.getByRole("button", { name: "完整校验", exact: true }).click();
     await expect(other.getByText("完整校验通过")).toBeVisible({

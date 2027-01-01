@@ -1,11 +1,21 @@
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
-const file = "apps/web/dist/data/dual-7.birdlate";
-const panel = (p: Page) => p.locator("footer summary");
-const ready = (p: Page, n: number) =>
-  expect(panel(p)).toContainText(new RegExp("✓ 离线就绪.*dual-" + n), {
-    timeout: 50000,
-  });
+import { resolve } from "node:path";
+import { button, closeDesk, deskURL, readyDesk, settingsDesk } from "./desk";
+import { entryPath } from "./local-site";
+const file = resolve(
+  process.env.SITE_DIR ?? "apps/web/dist",
+  "." + entryPath,
+  "data/dual-7.birdlate",
+);
+const panel = (p: Page) => p.locator("[data-offline-status]");
+const ready = async (p: Page, n: number) => {
+  await readyDesk(p);
+  await expect(
+    p.getByText("当前数据包 · dual-" + n, { exact: true }),
+  ).toBeAttached();
+};
+const openData = (p: Page) => settingsDesk(p, "数据与离线");
 test("offline local import validates trust, quota, payload, snapshot and rollback", async ({
   page: p,
   context,
@@ -19,13 +29,14 @@ test("offline local import validates trust, quota, payload, snapshot and rollbac
       value: async () => false,
     });
   });
-  await p.goto("/");
+  await p.goto(deskURL);
   await ready(p, 6);
   await p.getByRole("searchbox").fill("红尾水鸲");
   await p.getByRole("button", { name: "收藏此鸟", exact: true }).click();
   await expect(p.getByText("已收藏 · 取消")).toBeVisible();
   await context.setOffline(true);
-  await panel(p).click();
+  await openData(p);
+  await p.getByText("版本、覆盖与诊断", { exact: true }).click();
   await expect(p.getByText(/持久化存储/)).toContainText("未获准");
   const choose = p.getByLabel("导入本地包");
   const install = p.getByText("确认导入", { exact: true });
@@ -59,7 +70,7 @@ test("offline local import validates trust, quota, payload, snapshot and rollbac
   await choose.setInputFiles(file);
   await expect(p.getByText(/安装后待复核收藏/)).toContainText("1 条");
   await install.scrollIntoViewIfNeeded();
-  await p.screenshot({ path: "docs/import-" + width + ".png" });
+  await p.screenshot({ path: info.outputPath("import-" + width + ".png") });
   expect(
     await p.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(width);
@@ -67,13 +78,15 @@ test("offline local import validates trust, quota, payload, snapshot and rollbac
   await ready(p, 7);
   await p.reload();
   await ready(p, 7);
-  await p.getByText("收藏与历史").click();
+  await button(p, "收藏").click();
   await expect(p.getByRole("dialog")).toContainText("待复核");
   await p.getByLabel("关闭个人记录").click();
-  await panel(p).click();
+  await openData(p);
+  await p.getByText("恢复与回退", { exact: true }).click();
   await p.getByText(/回退到 dual-6/).click();
   await ready(p, 6);
-  await p.getByText("收藏与历史").click();
+  await closeDesk(p);
+  await button(p, "收藏").click();
   await expect(p.getByRole("dialog")).toContainText("保存时快照");
 });
 test("opt-in only, bounded same-origin discovery and explicit install", async ({
@@ -83,21 +96,22 @@ test("opt-in only, bounded same-origin discovery and explicit install", async ({
   test.setTimeout(120000);
   const urls: string[] = [];
   context.on("request", (r) => urls.push(r.url()));
-  await p.goto("/");
+  await p.goto(deskURL);
   await ready(p, 6);
-  await panel(p).click();
   const auto = p.getByLabel(/启动时自动检查/);
-  await expect(auto).not.toBeChecked();
   await p.getByRole("searchbox").fill("红尾水鸲");
   await expect(p.locator("article h2[lang=ja]")).toHaveText("カワビタキ");
   expect(
     urls.filter(
       (u) =>
         u.includes("latest.json") ||
-        u.includes("birdlate") ||
+        u.endsWith(".birdlate") ||
         u.includes(encodeURIComponent("红尾水鸲")),
     ),
   ).toEqual([]);
+  await openData(p);
+  await p.getByText(/自动检查更新 ·/).click();
+  await expect(auto).not.toBeChecked();
   await auto.check();
   const confirm = p.getByText("确认下载安装", { exact: true });
   await expect(confirm).toBeVisible();
@@ -105,7 +119,8 @@ test("opt-in only, bounded same-origin discovery and explicit install", async ({
   await auto.uncheck();
   await p.reload();
   await ready(p, 6);
-  await panel(p).click();
+  await openData(p);
+  await p.getByText(/自动检查更新 ·/).click();
   await expect(auto).not.toBeChecked();
   expect(urls.filter((u) => u.endsWith("/latest.json"))).toHaveLength(1);
   await p.getByText("检查数据更新").click();
@@ -129,13 +144,13 @@ test("evicted pack only: offline snapshot and recovery from file", async ({
   context,
 }) => {
   test.setTimeout(120000);
-  await p.goto("/");
+  await p.goto(deskURL);
   await ready(p, 6);
   await p.getByRole("searchbox").fill("红尾水鸲");
   await p.getByRole("button", { name: "收藏此鸟", exact: true }).click();
   await expect(p.getByText("已收藏 · 取消")).toBeVisible();
   await context.setOffline(true);
-  await p.goto("/192.png");
+  await p.goto(new URL("192.png", p.url()).href);
   await p.evaluate(
     () =>
       new Promise<void>((resolve, reject) => {
@@ -144,22 +159,23 @@ test("evicted pack only: offline snapshot and recovery from file", async ({
         request.onerror = () => reject(request.error);
       }),
   );
-  await p.goto("/");
+  await p.goto(deskURL);
   await expect(p.getByRole("button", { name: "联网重试" })).toBeVisible({
     timeout: 15000,
   });
   await expect(panel(p)).toContainText("离线未就绪");
-  await p.getByText("收藏与历史").click();
+  await button(p, "收藏").click();
   await expect(p.getByRole("dialog")).toContainText("待复核");
   await expect(p.getByText("按原输入重查")).toHaveCount(0);
   await p.getByLabel("关闭个人记录").click();
-  await panel(p).click();
+  await openData(p);
   await p
     .getByLabel("导入本地包")
-    .setInputFiles("apps/web/dist/data/dual-6.birdlate");
+    .setInputFiles(resolve(file, "../dual-6.birdlate"));
   await p.getByText("确认导入").click();
   await ready(p, 6);
-  await p.getByText("收藏与历史").click();
+  await closeDesk(p);
+  await button(p, "收藏").click();
   await p.getByText("按原输入重查").click();
   await expect(p.locator("article h2[lang=ja]")).toHaveText("カワビタキ");
 });

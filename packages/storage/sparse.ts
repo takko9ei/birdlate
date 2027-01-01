@@ -2,9 +2,8 @@ import Dexie, { type Table } from "dexie";
 import bridge from "./bridge.json";
 import { key, type Bird } from "../core";
 import type { Gram } from "./pack";
+import { sparseSources } from "./sparse-source";
 
-const digest =
-  "989a1c4e9524c6b0fb3b8a69f99bad98f80706cd183e934bc620c6dd24e70e62";
 type Name = NonNullable<Bird["local"]>;
 type Rows = [number, Name][];
 const db = new Dexie("BirdLate-local-Sparse-20261027") as Dexie & {
@@ -42,14 +41,14 @@ async function* fragments(
   }
 }
 export async function parse(file: File) {
-  if (
-    file.size !== 47358164 ||
-    (await sha(await file.arrayBuffer())) !== digest
-  )
+  const sameSize = sparseSources.filter((source) => source.size === file.size);
+  const digest = sameSize.length ? await sha(await file.arrayBuffer()) : "";
+  const source = sameSize.find((candidate) => candidate.sha === digest);
+  if (!source)
     throw Error("请选择 2026-10-27 原版名称矩阵，文件大小或摘要不符");
   const rows: number[][] = [],
     wanted = new Set<number>();
-  for await (const group of fragments(file, 3527, 4466139, "</row>")) {
+  for await (const group of fragments(file, ...source.sheet, "</row>")) {
     for (const row of group) {
       const cells: number[] = [];
       for (const m of row.matchAll(
@@ -63,7 +62,7 @@ export async function parse(file: File) {
   }
   let i = 0;
   const names = new Map<number, string>();
-  for await (const group of fragments(file, 41976607, 5353744, "</si>")) {
+  for await (const group of fragments(file, ...source.strings, "</si>")) {
     for (const part of group) {
       if (wanted.has(i)) {
         const value = part.match(/<t(?: [^>]*)?>([^<]*)<\/t>$/)?.[1];
