@@ -125,12 +125,32 @@ export function Notebook({ personal, pack, clear }: Props) {
   const [section, show] = useState<Section>("favorites"),
     [limit, more] = useState(15);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [searches, search] = useState({ favorites: "", history: "" });
+  const term =
+    section === "backup" ? "" : searches[section].trim().toLowerCase();
+  const records =
+    section === "backup"
+      ? []
+      : lib[section].filter(
+          (e) =>
+            !term ||
+            [e.raw, ...Object.values(e.names)].some((v) =>
+              v?.toLowerCase().includes(term),
+            ),
+        );
+  const launch = useRef<HTMLButtonElement | null>(null);
+  const replay = useRef(false);
+  const [session, begin] = useState(0);
+
   return (
     <div>
       {(["favorites", "history"] as const).map((k) => (
         <button
           key={k}
-          onClick={() => {
+          onClick={(event) => {
+            launch.current = event.currentTarget;
+            replay.current = false;
+            begin((x) => x + 1);
             show(k);
             more(15);
             dialog.current?.showModal();
@@ -143,11 +163,11 @@ export function Notebook({ personal, pack, clear }: Props) {
       {error && <small role="alert">{error}</small>}
       <dialog
         onClose={() => {
-          show("favorites");
+          if (!replay.current) launch.current?.focus();
           more(15);
         }}
         ref={dialog}
-        className={s.book}
+        className={s.book + " " + s.journal}
         aria-label="个人记录"
       >
         <div className={s.flex}>
@@ -171,12 +191,32 @@ export function Notebook({ personal, pack, clear }: Props) {
             关闭
           </button>
         </div>
-        {section === "backup" ? (
-          <Backup clear={clear} />
-        ) : (
+        <div hidden={section !== "backup"}>
+          <Backup key={session} clear={clear} />
+        </div>
+        {section !== "backup" && (
           <>
+            <div className={s.indexBar}>
+              {lib[section].length > 0 && (
+                <label>
+                  筛选{titles[section]}
+                  <input
+                    type="search"
+                    aria-label={"筛选" + titles[section]}
+                    placeholder="原查询或保存的名称"
+                    value={searches[section]}
+                    onChange={(e) => {
+                      search({ ...searches, [section]: e.target.value });
+                      more(15);
+                    }}
+                  />
+                </label>
+              )}
+              <small role="status">{records.length} 条</small>
+            </div>
             {section === "history" ? (
-              <>
+              <details>
+                <summary>历史设置 · {lib.record ? "记录中" : "已暂停"}</summary>
                 <label>
                   <input
                     type="checkbox"
@@ -197,8 +237,16 @@ export function Notebook({ personal, pack, clear }: Props) {
                 >
                   清空历史
                 </button>
-              </>
+              </details>
             ) : null}
+            {term && !records.length && !!lib[section].length && (
+              <p>
+                没有符合的记录。
+                <button onClick={() => search({ ...searches, [section]: "" })}>
+                  清除筛选
+                </button>
+              </p>
+            )}
             {!lib[section].length && (
               <p>
                 暂无{titles[section]}
@@ -206,7 +254,7 @@ export function Notebook({ personal, pack, clear }: Props) {
                   "。查到鸟名后，点「收藏此鸟」保存当时的名称。"}
               </p>
             )}
-            {lib[section].slice(0, limit).map((e) => {
+            {records.slice(0, limit).map((e) => {
               const id = section === "favorites" ? identity : recentKey;
               const compatible =
                 !!pack &&
@@ -221,7 +269,7 @@ export function Notebook({ personal, pack, clear }: Props) {
                   <div className={s.noteTitle}>
                     <h3 lang={via}>{e.raw}</h3>
                     <time dateTime={date.toISOString()}>
-                      {dateFormat.format(date)}
+                      {dateFormat.format(date)} · {release}
                     </time>
                   </div>
                   {!compatible && (
@@ -242,12 +290,11 @@ export function Notebook({ personal, pack, clear }: Props) {
                     )}
                   </dl>
                   <details>
-                    <summary>
-                      {release} · {e.packageVersion}
-                      {e.sparse ? " + Sparse 2026" : ""} · 快照详情
-                    </summary>
+                    <summary>保存时快照</summary>
                     <p>
-                      保存时快照 · {date.toLocaleString("zh-CN")}
+                      {release} · {e.packageVersion}
+                      {e.sparse ? " + Sparse 2026" : ""} ·{" "}
+                      {date.toLocaleString("zh-CN")}
                       <br />
                       {identity(e)}
                       {e.release === "IOC 15.2" && "（旧记录标注 15.2）"}
@@ -259,19 +306,6 @@ export function Notebook({ personal, pack, clear }: Props) {
                       <br />
                       输出 · {e.settings.out.map((k) => labels[k]).join("、")}
                     </p>
-                  </details>
-                  <div className={s.flex}>
-                    {compatible && (
-                      <button
-                        onClick={() => {
-                          save(e.settings);
-                          dialog.current?.close();
-                          clear(e.raw);
-                        }}
-                      >
-                        按原输入重查
-                      </button>
-                    )}
                     <button
                       onClick={() =>
                         void update((l) => ({
@@ -282,11 +316,25 @@ export function Notebook({ personal, pack, clear }: Props) {
                     >
                       {section === "favorites" ? "取消收藏" : "删除历史"}
                     </button>
+                  </details>
+                  <div className={s.flex}>
+                    {compatible && (
+                      <button
+                        onClick={() => {
+                          replay.current = true;
+                          save(e.settings);
+                          dialog.current?.close();
+                          clear(e.raw);
+                        }}
+                      >
+                        按原输入重查
+                      </button>
+                    )}
                   </div>
                 </section>
               );
             })}
-            {lib[section].length > limit && (
+            {records.length > limit && (
               <button onClick={() => more(limit + 15)}>查看更多</button>
             )}
           </>
@@ -383,9 +431,14 @@ function Backup({ clear }: Pick<Props, "clear">) {
   }
   return (
     <fieldset disabled={busy}>
-      <h3>保存备份</h3>
-      <p>明文 JSON 含原查询、名称快照和偏好，不含鸟名包。请妥善保管。</p>
-      <button onClick={() => void run(download)}>导出 JSON</button>
+      {!preview && (
+        <>
+          {" "}
+          <h3>备份到文件</h3>
+          <p>明文 JSON 含原查询、名称快照和偏好，不含鸟名包。请妥善保管。</p>
+          <button onClick={() => void run(download)}>导出 JSON</button>
+        </>
+      )}
       <h3>从文件恢复</h3>
       <p id="backup-help">
         先预览，确认后写入。仅选可信的 BirdLate 备份（最多 32
@@ -406,7 +459,7 @@ function Backup({ clear }: Pick<Props, "clear">) {
       {preview && (
         <>
           <h3>
-            预览 · <bdi>{preview.name}</bdi>
+            恢复预览 · <bdi>{preview.name}</bdi>
           </h3>
           <p>本机 · {counts(preview.base)}</p>
           <p>
@@ -415,10 +468,11 @@ function Backup({ clear }: Pick<Props, "clear">) {
             {preview.incoming.options.ioc ? "IOC" : "AviList"} ·{" "}
             {preview.incoming.options.out.map((l) => labels[l]).join("、")}
           </p>
-          <div aria-live="polite">
+          <div className={s.outcome} aria-live="polite">
             {replace ? (
               <p className={s.review}>
-                覆盖后只保留备份中的记录、组合和偏好。本机独有的内容将丢失。
+                覆盖后 · {counts(preview.incoming)}
+                。只保留备份中的记录、组合和偏好。本机独有的内容将丢失。
               </p>
             ) : preview.merged ? (
               <>

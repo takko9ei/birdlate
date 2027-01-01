@@ -1,4 +1,4 @@
-import { Scope } from "./evidence";
+import { Scope, Range, Citation } from "./evidence";
 import { useState, useRef, useEffect } from "react";
 import { labels, type Hits } from "../../packages/core";
 import { split, result, tsv, type Line } from "../../packages/core/batch";
@@ -25,6 +25,26 @@ export function Batch({
   const [progress, tick] = useState<number>(),
     [message, msg] = useState(""),
     [manual, fallback] = useState("");
+  const [editId, edit] = useState<number>();
+  const [draft, drafting] = useState(false);
+  const [submitted, commit] = useState("");
+  const [query, change] = useState("");
+  const filterBtn = useRef<HTMLButtonElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const scroll = useRef(0);
+  const current = lines.find((l) => l.id === editId);
+  function resume(id?: number) {
+    edit(undefined);
+    requestAnimationFrame(() => {
+      const dialog = panel.current?.closest("dialog");
+      if (!dialog?.open || !panel.current?.getClientRects().length) return;
+      const button = panel.current?.querySelector<HTMLButtonElement>(
+        '[data-fix="' + id + '"]',
+      );
+      dialog.scrollTop = id ? scroll.current : 0;
+      (button ?? filterBtn.current)?.focus();
+    });
+  }
   const busy = progress !== undefined;
   const handler = useRef<(e: MessageEvent) => void>(() => {});
   function cancel() {
@@ -34,6 +54,8 @@ export function Batch({
   }
   function clear() {
     cancel();
+    edit(undefined);
+    drafting(false);
     msg("");
     set([]);
     history([]);
@@ -52,7 +74,15 @@ export function Batch({
     const prev = lines[line.id - 1];
     if (save) history([...undo.slice(-99), prev]);
     set(lines.map((x) => (x.id === line.id ? line : x)));
-    msg("");
+    const gone = only && !result(line, out, strict, input, opts).issue;
+    msg(
+      gone
+        ? "第 " + line.id + " 行已移出异常列表"
+        : save
+          ? "已更新第 " + line.id + " 行"
+          : "已撤销第 " + line.id + " 行",
+    );
+    if (current || gone || !save) resume(line.id);
     fallback("");
   }
   function run(edit?: Line) {
@@ -62,7 +92,7 @@ export function Batch({
       msg("每次最多 1000 行，每行最多 180 字符。请分段查询。");
       return;
     }
-    if (!edit) clear();
+
     tick(0);
     msg("");
     const batch = ++sequence;
@@ -78,8 +108,13 @@ export function Batch({
         return;
       }
       if (edit) replace({ ...edit, hits: d.rows[0], pick: undefined });
-      else set(next.map((l, i) => ({ ...l, hits: d.rows[i] as Hits })));
-      msg(next.length + " 行 · 本地检索 " + d.ms + " ms");
+      else {
+        clear();
+        commit(text);
+        set(next.map((l, i) => ({ ...l, hits: d.rows[i] as Hits })));
+        msg(next.length + " 行 · 本地检索 " + d.ms + " ms");
+        resume();
+      }
     };
     worker.postMessage({
       batch,
@@ -91,48 +126,158 @@ export function Batch({
   }
   const issues = lines.filter((l) => result(l, out, strict, input, opts).issue);
   const visible = only ? issues : lines;
+  const limited =
+    strict ||
+    opts.region ||
+    input.length < 4 ||
+    ioc !== opts.targetIOC ||
+    !opts.fallback;
+  const reviewing = !!lines.length && !draft;
+  const options = (
+    <small>
+      {ioc ? "IOC 15.1" : "AviList v2026"}
+      {ioc !== opts.targetIOC &&
+        (opts.targetIOC ? " → IOC 15.1" : " → AviList v2026")}{" "}
+      · {strict ? "严格" : opts.fallback ? "日常" : "不补名"} {opts.region} ·{" "}
+      {input.length === 4
+        ? "自动识别"
+        : "仅搜索" + input.map((l) => labels[l]).join("、")}{" "}
+      → {out.map((l) => labels[l]).join("、")}
+    </small>
+  );
+  const feedback = (
+    <div role="status" className={s.feedback}>
+      {message}
+    </div>
+  );
+  function startFix(line: Line) {
+    const dialog = panel.current?.closest("dialog");
+    scroll.current = dialog?.scrollTop ?? 0;
+    if (dialog) dialog.scrollTop = 0;
+    edit(line.id);
+    change(line.query);
+    msg("");
+    fallback("");
+  }
   return (
-    <div className={s.batch}>
-      <p className={s.batchScope}>
-        {ioc ? "IOC 15.1" : "AviList v2026"}
-        {ioc !== opts.targetIOC &&
-          (opts.targetIOC ? " → IOC 15.1" : " → AviList v2026")}{" "}
-        · {strict ? "严格" : "日常"} ·
-        {input.length === 4
-          ? " 自动识别"
-          : " 搜索" + input.map((l) => labels[l]).join("、")}{" "}
-        → {out.map((l) => labels[l]).join("、")}
-      </p>
-      <textarea
-        aria-label="批量原文"
-        rows={4}
-        value={text}
-        placeholder="粘贴鸟单，每行一个名称"
-        aria-describedby="batch-note"
-        onChange={(e) => {
-          clear();
-          write(e.target.value);
-        }}
-      />
-      <small id="batch-note">
-        逐行精确匹配 · 结果仅本页暂存。修改原文、设置或数据包会清除结果。
-      </small>
-      <div className={s.flex}>
-        {busy ? (
-          <button onClick={cancel}>取消查询 · {progress}%</button>
-        ) : (
-          <button
-            aria-pressed="true"
-            disabled={!text || !gen}
-            onClick={() => run()}
-          >
-            查询鸟单
-          </button>
-        )}
-        {!!lines.length && (
-          <>
+    <div ref={panel} className={s.batch}>
+      {current ? (
+        <form
+          className={s.revise}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              if (busy) cancel();
+              resume(current.id);
+            }
+          }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (busy) return;
+            if (query === current.query) resume(current.id);
+            else run({ ...current, query });
+          }}
+        >
+          <small>第 {current.id} 行 · 保留原文</small>
+          <h3>{current.raw || "空行"}</h3>
+          <label>
+            改查名称
+            <input
+              aria-label="改查名称"
+              autoFocus
+              onFocus={(e) => e.target.select()}
+              readOnly={busy}
+              maxLength={180}
+              value={query}
+              onChange={(e) => change(e.target.value)}
+            />
+          </label>
+          <div className={s.flex}>
+            <button aria-pressed="true" disabled={busy}>
+              应用
+            </button>
             <button
-              disabled={busy || !undo.length}
+              type="button"
+              onClick={() => {
+                if (busy) cancel();
+                resume(current.id);
+              }}
+            >
+              取消
+            </button>
+          </div>
+          {feedback}
+          {options}
+        </form>
+      ) : !reviewing ? (
+        <>
+          {options}
+          <textarea
+            aria-label="批量原文"
+            rows={6}
+            value={text}
+            readOnly={busy}
+            placeholder="粘贴鸟单，每行一个名称"
+            aria-describedby="batch-note"
+            onChange={(e) => {
+              write(e.target.value);
+              msg("");
+            }}
+          />
+          <div className={s.flex}>
+            {busy ? (
+              <button onClick={cancel}>取消查询 · {progress}%</button>
+            ) : (
+              <>
+                <button
+                  aria-pressed="true"
+                  disabled={!text || !gen}
+                  onClick={() => run()}
+                >
+                  查询鸟单
+                </button>
+                {draft && (
+                  <button
+                    onClick={() => {
+                      write(submitted);
+                      drafting(false);
+                      msg("");
+                      resume();
+                    }}
+                  >
+                    返回结果
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+          {feedback}
+          <small id="batch-note">
+            逐行精确匹配，保留重复和空行。仅本页暂存。重新查询将替换校正，切换条件或数据包会清除结果。
+          </small>
+        </>
+      ) : (
+        <>
+          <div className={s.checkbar}>
+            <button
+              ref={filterBtn}
+              aria-pressed={only}
+              onClick={() => {
+                filter(!only);
+                more(40);
+                msg(
+                  !only
+                    ? "共 " + lines.length + " 行，复制包含全部"
+                    : "共 " + lines.length + " 行",
+                );
+                fallback("");
+                resume();
+              }}
+            >
+              只看异常 · {issues.length}
+            </button>
+            <button
+              disabled={!undo.length}
               onClick={() => {
                 replace(undo.at(-1)!, false);
                 history(undo.slice(0, -1));
@@ -141,16 +286,6 @@ export function Batch({
               撤销
             </button>
             <button
-              aria-pressed={only}
-              onClick={() => {
-                filter(!only);
-                more(40);
-              }}
-            >
-              只看异常 · {issues.length}
-            </button>
-            <button
-              disabled={busy}
               onClick={async () => {
                 const str = tsv(lines, out, strict, input, opts);
                 try {
@@ -164,33 +299,42 @@ export function Batch({
             >
               复制全部 TSV
             </button>
-          </>
-        )}
-      </div>
-      <p role="status">{message}</p>
-      {manual && (
-        <textarea
-          readOnly
-          aria-label="鸟单 TSV"
-          value={manual}
-          onFocus={(e) => e.target.select()}
-        />
-      )}
-      {!!lines.length && (
-        <div className={s.grid}>
-          <table aria-label="批量查询结果">
+          </div>
+          <div className={s.reviewInfo}>
+            {feedback}
+            <button
+              onClick={() => {
+                drafting(true);
+                msg("");
+                fallback("");
+                requestAnimationFrame(() =>
+                  panel.current?.querySelector("textarea")?.focus(),
+                );
+              }}
+            >
+              编辑原文
+            </button>
+          </div>
+          {manual && (
+            <textarea
+              autoFocus
+              readOnly
+              aria-label="鸟单 TSV"
+              value={manual}
+              onFocus={(e) => e.target.select()}
+            />
+          )}
+          {only && !issues.length && <p>已无异常，关闭筛选可查看全部。</p>}
+          {limited && options}
+          <table className={s.ledger} aria-label="批量查询结果">
             <thead>
               <tr>
-                {[
-                  "行 · 原文",
-                  ...out.map((l) => labels[l]),
-                  "状态",
-                  "校正",
-                ].map((t) => (
-                  <th scope="col" key={t}>
-                    {t}
-                  </th>
+                <th>行 · 原文</th>
+                <th>状态</th>
+                {out.map((l) => (
+                  <th key={l}>{labels[l]}</th>
                 ))}
+                <th>改查</th>
               </tr>
             </thead>
             <tbody>
@@ -207,17 +351,9 @@ export function Batch({
                     <td>
                       <b>{line.id}</b>　{line.raw}
                     </td>
-                    {names.map((v, i) => (
-                      <td
-                        data-label={labels[out[i]]}
-                        lang={out[i]}
-                        key={out[i]}
-                      >
-                        {v || "—"}
-                      </td>
-                    ))}
-                    <td data-label="状态">
+                    <td>
                       {state}
+                      {line.query !== line.raw && <div>改查 {line.query}</div>}
                       {reference && (
                         <details>
                           <summary>查看原名与范围</summary>
@@ -228,40 +364,51 @@ export function Batch({
                           />
                         </details>
                       )}
-                      {line.query !== line.raw && <div>改查 {line.query}</div>}
-                    </td>
-                    <td>
                       {line.hits.length > 1 && (
-                        <select
-                          disabled={busy}
-                          aria-label={"候选 " + line.id}
-                          value={line.pick ?? ""}
-                          onChange={(e) =>
-                            replace({
-                              ...line,
-                              pick: Number(e.target.value) || undefined,
-                            })
-                          }
-                        >
-                          <option value="">不选择</option>
-                          {line.hits.map(({ b }) => (
-                            <option key={b.id} value={b.id}>
-                              {b.la} · {b.family}
-                            </option>
+                        <details>
+                          <summary>候选 {line.hits.length} · 核对</summary>
+                          {line.hits.map(({ b, via }) => (
+                            <div key={b.id} className={s.choice}>
+                              <button
+                                aria-pressed={line.pick === b.id}
+                                onClick={() =>
+                                  replace({
+                                    ...line,
+                                    pick: line.pick === b.id ? undefined : b.id,
+                                  })
+                                }
+                              >
+                                <span lang={via}>{b[via]}</span>
+                                <br />
+                                <i lang="la">{b.la}</i> · {b.family}
+                                <br />
+                                {line.pick === b.id ? "撤回选择" : "选此记录"}
+                              </button>
+                              <details>
+                                <summary>出处</summary>
+                                <Range bird={b} />
+                                <Citation bird={b} l={via} />
+                              </details>
+                            </div>
                           ))}
-                        </select>
+                        </details>
                       )}
+                    </td>
+                    {out.map((l, i) => (
+                      <td
+                        data-label={labels[l]}
+                        data-empty={!names.some(Boolean) || undefined}
+                        key={l}
+                        lang={l}
+                      >
+                        {names[i] || "—"}
+                      </td>
+                    ))}
+                    <td>
                       <button
-                        disabled={busy}
+                        data-fix={line.id}
                         aria-label={"校正 " + line.id}
-                        onClick={() => {
-                          const query = prompt(
-                            "仅改查第 " + line.id + " 行，保留原文",
-                            line.query,
-                          );
-                          if (query !== null && query !== line.query)
-                            run({ ...line, query });
-                        }}
+                        onClick={() => startFix(line)}
                       >
                         校正
                       </button>
@@ -276,7 +423,8 @@ export function Batch({
               继续显示 · 共 {visible.length} 行
             </button>
           )}
-        </div>
+          {!limited && <p>{options}</p>}
+        </>
       )}
     </div>
   );

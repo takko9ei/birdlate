@@ -1,3 +1,11 @@
+import {
+  readyDesk,
+  listDesk,
+  settingsDesk,
+  closeDesk,
+  deskURL,
+  button,
+} from "./desk";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import meta from "../apps/web/meta.json" with { type: "json" };
@@ -8,11 +16,12 @@ test("offline exact batch, resolution, undo and 1000 distinct names", async ({
 }) => {
   const width = browserName === "chromium" ? 1280 : 390;
   await page.setViewportSize({ width, height: 900 });
-  await page.goto("/");
-  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
-  await page.getByLabel("查询名录").selectOption("ioc");
+  await page.goto(deskURL);
+  await readyDesk(page, 60000);
+  await listDesk(page, "ioc");
   await context.setOffline(true);
   if (process.env.BATCH_PORTABLE === "1") {
+    await settingsDesk(page, "数据与离线");
     await page.locator("footer summary").click();
     await page
       .getByLabel("导入本地包")
@@ -23,8 +32,9 @@ test("offline exact batch, resolution, undo and 1000 distinct names", async ({
       { timeout: 40000 },
     );
     await page.locator("footer summary").click();
+    await closeDesk(page);
   }
-  await page.getByText("批量查名", { exact: true }).click();
+  await page.getByText("批量", { exact: true }).click();
   const input = page.getByLabel("批量原文");
   const start = page.getByText("查询鸟单");
   const rows = page.locator("tbody tr");
@@ -47,13 +57,20 @@ test("offline exact batch, resolution, undo and 1000 distinct names", async ({
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(width);
-  await page.getByLabel("候选 2").selectOption({ index: 1 });
+  await rows.nth(1).locator("summary").first().click();
+  await rows
+    .nth(1)
+    .getByRole("button", { name: /选此记录/ })
+    .first()
+    .click();
   await expect(rows.nth(1)).toContainText("范围变化 · 待核");
   const undo = page.getByText("撤销", { exact: true });
   await undo.click();
   await expect(rows.nth(1)).toContainText("待选择");
-  page.once("dialog", (d) => d.accept("ルリビタキ"));
+
   await page.getByLabel("校正 6").click();
+  await page.getByLabel("改查名称").fill("ルリビタキ");
+  await button(page, "应用").click();
   await expect(rows.nth(5)).toContainText("Tarsiger cyanurus");
   await undo.click();
   await page.getByText(/只看异常/).click();
@@ -78,10 +95,13 @@ test("offline exact batch, resolution, undo and 1000 distinct names", async ({
         .map((r: { la: string }) => r.la),
     );
   expect(new Set(names).size).toBe(1000);
+  await button(page, "编辑原文").click();
   await input.fill(names.join("\n"));
   const t = Date.now();
   await start.click();
+  await closeDesk(page);
   await page.getByRole("searchbox").fill("ルリビタキ");
+  await button(page, "批量").click();
   const done = page.getByText(/1000 行 · 本地检索/);
   await expect(done).toBeVisible({ timeout: 20000 });
   console.log(
@@ -90,9 +110,11 @@ test("offline exact batch, resolution, undo and 1000 distinct names", async ({
     "incl concurrent single and UI ms",
     Date.now() - t,
   );
+  await closeDesk(page);
   await expect(page.locator("article h2[lang=la]")).toHaveText(
     "Tarsiger cyanurus",
   );
+  await button(page, "批量").click();
   if (browserName === "chromium") {
     await page.getByText("复制全部 TSV").click();
     await expect(page.getByText("已复制全部 1000 行")).toBeVisible();
@@ -103,9 +125,9 @@ test("offline exact batch, resolution, undo and 1000 distinct names", async ({
 test("AviList shares cross-source evidence gates with single search", async ({
   page: p,
 }) => {
-  await p.goto("/");
-  await expect(p.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
-  await p.getByText("批量查名", { exact: true }).click();
+  await p.goto(deskURL);
+  await readyDesk(p, 60000);
+  await p.getByText("批量", { exact: true }).click();
   await p
     .getByLabel("批量原文")
     .fill(

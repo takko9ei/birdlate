@@ -76,6 +76,8 @@ test("field desk • offline navigation, languages, evidence and reach", async (
   await btn("记录").click();
   await expect(btn("历史")).toHaveAttribute("aria-pressed", "true");
   await btn("关闭个人记录").click();
+  await expect(p.locator("header button")).toHaveCount(1);
+  await btn("设置").click();
   await p.getByRole("button", { name: /显示语言与顺序/ }).click();
   await btn("移除中文").click();
   await btn("移除日本語").click();
@@ -192,6 +194,8 @@ test("desktop drag, selection, presets, source controls, reflow and axe", async 
   await p.evaluate(() => window.getSelection()?.removeAllRanges());
   await btn("Mallard").press("Enter");
   await expect(p.getByLabel("手动复制名称")).toHaveValue("Mallard");
+  await expect(p.locator("header button")).toHaveCount(1);
+  await btn("设置").click();
   await p.getByRole("button", { name: /显示语言与顺序/ }).click();
   await audit();
   await btn("调整学名位置").dragTo(btn("调整中文位置"));

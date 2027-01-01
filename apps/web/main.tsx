@@ -131,9 +131,6 @@ function App() {
   const [target, aim] = useState("same"),
     [region, area] = useState(""),
     [fallback, allow] = useState(true);
-  const summary = out
-    .map((l) => ({ zh: "中", ja: "日", en: "英", la: "学名" })[l])
-    .join(" · ");
   const targetIOC = target === "same" ? ioc : target === "ioc";
   const special = targetIOC !== ioc || !!region || !fallback;
   const [state, setState] = useState<Slots>({}),
@@ -389,13 +386,6 @@ function App() {
         <button onClick={() => openPage(groups[2])}>
           {ioc ? "IOC 15.1" : "AviList v2026"}
         </button>
-        <button
-          onClick={() => openPage(groups[1])}
-          aria-label={summary + "，显示语言与顺序"}
-          title="显示语言与顺序"
-        >
-          {summary}
-        </button>
       </header>
       {updated && (
         <p role="status">
@@ -509,10 +499,20 @@ function App() {
         <section>
           <h1>鸟名互译</h1>
           {temporary && <p>偏好仅本次有效，无法读写设置。</p>}
-          {input.length < 4 && !!b && (
-            <button onClick={() => openPage(groups[0])}>
-              仅搜索{input.map((l) => labels[l]).join("、")}
-            </button>
+          {input.length < 4 && (
+            <div className={styles.flex}>
+              <button onClick={() => openPage(groups[0])}>
+                仅搜索了{input.map((l) => labels[l]).join("、")}
+              </button>
+              <button
+                onClick={() => {
+                  reset();
+                  save({ input: [...langs] });
+                }}
+              >
+                不限语言重新搜索
+              </button>
+            </div>
           )}
           {pending && !composing && <PendingSearch key={raw} />}
           {special && (
@@ -646,21 +646,6 @@ function App() {
                     ? "试查一个鸟名"
                     : rankHint(raw, input) || "当前名称包暂无匹配"}
                 </h2>
-              )}
-              {input.length < 4 && (
-                <p>
-                  <>
-                    仅搜索了{input.map((l) => labels[l]).join("、")}。
-                    <button
-                      onClick={() => {
-                        reset();
-                        save({ input: [...langs] });
-                      }}
-                    >
-                      不限语言重新搜索
-                    </button>
-                  </>
-                </p>
               )}
               {!raw.trim() && (
                 <div className={styles.samples}>

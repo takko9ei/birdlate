@@ -1,3 +1,4 @@
+import { readyDesk } from "./desk";
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
@@ -12,14 +13,14 @@ test("offline notebook: long names, zoom, keyboard replay and a stale restore", 
   const dialog = page.getByRole("dialog", { name: "个人记录" });
   const input = page.getByRole("searchbox");
   await page.goto(url);
-  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
+  await readyDesk(page, 60000);
   await context.setOffline(true);
   await page.setViewportSize({ width: 360, height: 420 });
   await input.fill(long);
   await expect(input).toBeFocused();
   await btn("收藏此鸟").click();
   await expect(btn("已收藏 · 取消")).toBeVisible();
-  await btn("收藏与历史").click();
+  await btn("收藏").click();
   await expect(dialog.getByRole("heading", { name: long })).toBeVisible();
   await expect(dialog.locator('dd[lang="en"]')).toHaveCount(0);
   const summary = dialog.locator("summary").first();
@@ -87,8 +88,9 @@ test("offline notebook: long names, zoom, keyboard replay and a stale restore", 
   await expect(input).toBeFocused();
   await expect(input).toHaveValue(long);
   await expect(page.locator("article h2[lang=en]")).toHaveText(long);
-  await btn("收藏与历史").click();
-  await btn("历史").click();
+  await input.press("Enter");
+  await btn("记录").click();
+  await dialog.getByText(/历史设置/).click();
   await expect(dialog.getByRole("heading", { name: long })).toBeVisible();
   await expect(page.getByLabel(/记录最近/)).toBeChecked();
   await page.getByLabel(/记录最近/).click();
@@ -100,13 +102,11 @@ test("offline notebook: long names, zoom, keyboard replay and a stale restore", 
   expect(file.suggestedFilename()).toMatch(/^BirdLate-\d{4}-.*\.json$/);
   const buffer = await readFile(await file.path());
   const load = () =>
-    page
-      .getByLabel("选择备份")
-      .setInputFiles({
-        name: "备份.json",
-        mimeType: "application/json",
-        buffer,
-      });
+    page.getByLabel("选择备份").setInputFiles({
+      name: "备份.json",
+      mimeType: "application/json",
+      buffer,
+    });
   await load();
   await expect(dialog).toContainText("合并后 · 收藏 1 · 历史 1");
   await page.getByLabel(/覆盖全部/).check();
@@ -124,15 +124,15 @@ test("offline notebook: long names, zoom, keyboard replay and a stale restore", 
   await page.screenshot({ path: info.outputPath("preview.png") });
   const other = await context.newPage();
   await other.goto(url);
-  await expect(other.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 20000 });
+  await readyDesk(other, 20000);
   await other.getByRole("searchbox").fill("Mallard");
   await other.getByText("收藏此鸟").click();
   await expect(other.getByText("已收藏 · 取消")).toBeVisible();
   await other.close();
   await btn("合并恢复").click();
   await expect(dialog).toContainText("本机记录已变化");
-  await btn("收藏").click();
+  await dialog.getByRole("button", { name: "收藏", exact: true }).click();
   await expect(dialog.getByRole("heading", { name: "Mallard" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(btn("收藏与历史")).toBeFocused();
+  await expect(btn("记录")).toBeFocused();
 });

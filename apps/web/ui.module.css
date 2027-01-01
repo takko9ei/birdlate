@@ -1606,3 +1606,329 @@
     grid-column: 1 / -1;
   }
 }
+
+/* Review uses the sheet as the only scrolling viewport. */
+.field .sheet:has(> div:not([hidden]) .batch) {
+  height: 92dvh;
+  max-height: 96dvh;
+  scroll-padding-top: 5rem;
+}
+.checkbar,
+.reviewInfo,
+.indexBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.field .checkbar button,
+.field .reviewInfo button,
+.field .ledger button,
+.field .journal button {
+  font-size: 0.93rem;
+  padding-inline: 8px;
+  color: var(--green);
+  background: none;
+  min-height: 44px;
+  min-width: 44px;
+}
+.field .checkbar button[aria-pressed="true"],
+.field .ledger button[aria-pressed="true"] {
+  background: var(--green);
+  color: var(--paper);
+}
+.checkbar button:last-child,
+.reviewInfo button {
+  margin-inline-start: auto;
+}
+.feedback {
+  font-size: 0.88rem;
+  color: var(--sub);
+}
+.ledger {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+}
+.ledger th,
+.ledger td {
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  padding: 10px 6px;
+}
+.ledger th {
+  background: var(--paper);
+  position: sticky;
+  top: 61px;
+  z-index: 1;
+  font-weight: 500;
+  color: var(--sub);
+}
+.ledger th:last-child {
+  width: 4.5rem;
+}
+.ledger th:nth-child(2) {
+  width: 24%;
+}
+.ledger tr[data-issue] td:nth-child(2) {
+  color: var(--warn);
+}
+.ledger td:first-child {
+  white-space: pre-wrap;
+  font-weight: 600;
+}
+.ledger b {
+  font: normal 0.9rem system-ui;
+  color: var(--sub);
+}
+.ledger td:nth-child(2) {
+  font-size: 0.93rem;
+}
+.ledger details {
+  color: var(--ink);
+}
+.field .ledger .choice button {
+  width: 100%;
+  text-align: left;
+  background: var(--tint);
+  overflow-wrap: anywhere;
+}
+.field .revise label {
+  display: block;
+}
+.field .revise input,
+.indexBar input {
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--edge);
+  border-radius: 0;
+  padding-inline: 4px;
+}
+.field .revise h3 {
+  margin: 6px 0 16px;
+  font-size: 1.15rem;
+}
+.field .revise .flex {
+  margin-block: 12px;
+}
+@media (max-width: 850px) {
+  .ledger,
+  .ledger tbody {
+    display: block;
+  }
+  .ledger thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .ledger tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+    align-items: start;
+  }
+  .ledger td {
+    grid-column: 1/-1;
+    padding: 2px 0;
+    border: none;
+  }
+  .ledger td:first-child {
+    grid-column: 1;
+  }
+  .ledger td:last-child {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .ledger td[lang] {
+    display: grid;
+    grid-template-columns: 4.4rem minmax(0, 1fr);
+  }
+  .ledger td[lang]:before {
+    content: attr(data-label);
+    font: normal 0.875rem system-ui;
+    color: var(--sub);
+  }
+  .ledger td[data-empty] {
+    display: none;
+  }
+  .field .checkbar button {
+    font-size: 0.88rem;
+    padding-inline: 5px;
+  }
+}
+.field.app .journal {
+  background: var(--paper);
+  width: min(100%, 46rem);
+  border-radius: 10px;
+  color: var(--ink);
+}
+.field .journal > .flex {
+  background: var(--paper);
+}
+.field .journal > .flex button[aria-pressed="true"] {
+  color: var(--green);
+  background: none;
+  box-shadow: inset 0 -2px var(--green);
+  border-radius: 0;
+  font-weight: 600;
+}
+.indexBar label {
+  flex: 1;
+  min-width: min(100%, 12rem);
+  font-size: 0.92rem;
+}
+.indexBar input {
+  flex: 1;
+  min-width: 6rem;
+}
+.indexBar {
+  margin-block: 12px;
+}
+.field .journal .note {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 4px;
+}
+.field .journal .noteTitle {
+  display: block;
+  grid-column: 1/-1;
+}
+.field .journal .noteTitle h3 {
+  font:
+    500 1.35rem/1.4 Georgia,
+    serif;
+}
+.journal .note dl,
+.journal .review {
+  grid-column: 1/-1;
+}
+.journal .note details {
+  grid-column: 1/-1;
+  grid-row: auto;
+}
+.journal .note .flex {
+  grid-column: 1/-1;
+}
+.field .journal .note .flex button {
+  margin: 0;
+  padding-inline: 4px;
+  font-weight: 500;
+  color: var(--green);
+}
+.journal .note details:not([open]) {
+  grid-column: 1;
+}
+.journal .note details:not([open]) + .flex {
+  grid-column: 2;
+}
+.outcome {
+  padding: 10px 12px;
+  border-left: 3px solid var(--green);
+  background: var(--tint);
+}
+@media (max-width: 760px) {
+  .field.app .journal {
+    margin: auto auto 0;
+    max-width: 100%;
+    max-height: 95dvh;
+    border-radius: 14px 14px 0 0;
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+}
+@container (width < 19rem) {
+  .journal .note details:not([open]) + .flex {
+    grid-column: 1/-1;
+  }
+}
+
+/* A shared curve hierarchy. The sheet inset determines its child radius. */
+.field {
+  --curve-panel: 28px;
+  --curve-inset: 16px;
+  --curve-control: calc(var(--curve-panel) - var(--curve-inset));
+  --curve-field: 18px;
+}
+.field.app .journal,
+.field.app dialog.sheet,
+.field.app dialog[aria-label="大字交流"] {
+  border-radius: var(--curve-panel);
+  padding-inline: var(--curve-inset);
+}
+.field.app .dock .search {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  padding: 2px 9px;
+  border-radius: var(--curve-field);
+}
+.field.app .dock .search:focus-within {
+  border-color: var(--green);
+  box-shadow: 0 0 0 1px var(--green);
+}
+.field.app .dock .search input {
+  background: none;
+  color: var(--ink);
+}
+.field.app .dock .search button {
+  border-radius: calc(var(--curve-field) - 5px);
+}
+.field.app .resultActions button,
+.field .sheet .batch button,
+.field .sheet .batch textarea,
+.field .sheet select,
+.field .journal input::file-selector-button,
+.field .journal fieldset button,
+.field .outcome {
+  border-radius: var(--curve-control);
+}
+.field .revise input,
+.field .indexBar input {
+  border: 1px solid var(--edge);
+  border-radius: var(--curve-control);
+  background: var(--surface);
+  color: var(--ink);
+  padding-inline: 10px;
+}
+.field .indexBar label {
+  margin: 0;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.field .indexBar input {
+  font-size: 1rem;
+}
+.field .ledger .choice button {
+  display: block;
+  padding: 10px;
+}
+.field .ledger .choice button[aria-pressed="true"] {
+  background: var(--green);
+  color: var(--paper);
+}
+.field .ledger tr[data-issue] td:nth-child(2) {
+  font-weight: 500;
+}
+.field .checkbar button:disabled {
+  color: var(--sub);
+  border-color: transparent;
+}
+.field .journal .note .flex button {
+  color: var(--green);
+}
+.field .journal .note details button {
+  color: var(--warn);
+}
+@media (max-width: 760px) {
+  .field.app .journal,
+  .field.app dialog.sheet {
+    border-radius: var(--curve-panel) var(--curve-panel) 0 0;
+  }
+  .field .dock {
+    border-top: 0;
+  }
+}

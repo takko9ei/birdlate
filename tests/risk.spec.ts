@@ -1,3 +1,4 @@
+import { readyDesk, listDesk, settingsDesk, closeDesk, deskURL } from "./desk";
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -18,25 +19,26 @@ test("independent rank, hybrid and historical label risks offline", async ({
     collision = rows.filter((r) => r[0] === "collision");
   expect(new Set(rank.map((r) => r[3])).size).toBe(92);
   expect(collision).toHaveLength(8);
-  await page.goto("/");
-  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
+  await page.goto(deskURL);
+  await readyDesk(page, 60000);
   await context.setOffline(true);
   await page.evaluate(() =>
     Object.defineProperty(navigator, "clipboard", { value: undefined }),
   );
-  await page.getByText(/搜索范围/).click();
-  const options = page
-    .locator("details")
-    .filter({ has: page.getByText("搜索所有语言", { exact: true }) });
+  await settingsDesk(page, "输入与搜索范围");
+  const options = page.getByRole("dialog");
   for (const name of ["中文", "日本語", "English"])
     await options.getByRole("checkbox", { name, exact: true }).uncheck();
+  await closeDesk(page);
+  await settingsDesk(page, "来源、地区与匹配");
   await page.getByLabel(/严格模式/).check();
+  await closeDesk(page);
   const box = page.getByRole("searchbox"),
     card = page.locator("article");
   const names = rank.map((r) => r[3]);
   const pairs = collision.flatMap((r) => [r[3], r[5]]);
   for (const list of ["av", "ioc"]) {
-    await page.getByLabel("查询名录").selectOption(list);
+    await listDesk(page, list);
     for (const [name, label] of [
       [names[0], "疑似亚种三名法"],
       [rank.find((r) => r[0] === "hybrid")![3], "疑似杂交组合"],
@@ -47,7 +49,7 @@ test("independent rank, hybrid and historical label risks offline", async ({
     }
     const input = page.getByLabel("批量原文");
     if (!(await input.isVisible()))
-      await page.getByText("批量查名", { exact: true }).click();
+      await page.getByText("批量", { exact: true }).click();
     const raw = [...names, ...pairs];
     await input.fill(raw.join("\n"));
     await page.getByText("查询鸟单").click();
@@ -71,8 +73,7 @@ test("independent rank, hybrid and historical label risks offline", async ({
       expect(actual[i][3]).not.toBe(actual[i + 1][3]);
     }
   }
-  await page.getByLabel("查询名录").selectOption("av");
-  await page.getByLabel("目标名录").selectOption("ioc");
+  await listDesk(page, "av", "ioc");
   for (const name of pairs) {
     await box.fill(name);
     await expect(card.locator("aside")).toContainText(name);

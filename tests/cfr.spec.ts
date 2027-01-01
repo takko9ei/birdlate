@@ -1,3 +1,4 @@
+import { readyDesk, listDesk, settingsDesk, deskURL, button } from "./desk";
 import { test, expect } from "@playwright/test";
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -14,8 +15,8 @@ test("CFR independent pair audit through offline TSV", async ({
   expect(createHash("sha256").update(fixture).digest("hex")).toBe(
     "46de57a09f3e68dad5d8227e44239b00cea35061ea1047c1739f0e39ea608ed0",
   );
-  await page.goto("/");
-  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
+  await page.goto(deskURL);
+  await readyDesk(page, 60000);
   await context.setOffline(true);
   await page.evaluate(() =>
     Object.defineProperty(navigator, "clipboard", { value: undefined }),
@@ -23,13 +24,14 @@ test("CFR independent pair audit through offline TSV", async ({
   const union = new Set<string>();
   const gaps: string[] = [];
   for (const source of ["av", "ioc"]) {
-    await page.getByLabel("查询名录").selectOption(source);
+    await listDesk(page, source);
     const input = page.getByLabel("批量原文");
     if (!(await input.isVisible()))
-      await page.getByText("批量查名", { exact: true }).click();
+      await page.getByText("批量", { exact: true }).click();
     const exact: string[] = [];
     for (let i = 0; i < pairs.length; i += 600) {
       const batch = pairs.slice(i, i + 600);
+      if (i) await button(page, "编辑原文").click();
       await input.fill(batch.map((r) => r[2]).join("\n"));
       await page.getByText("查询鸟单").click();
       await page.getByText("复制全部 TSV").click();
@@ -78,12 +80,12 @@ test("historical label collisions never authorize a cross-list answer", async ({
   page,
   context,
 }) => {
-  await page.goto("/");
-  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
+  await page.goto(deskURL);
+  await readyDesk(page, 60000);
   await context.setOffline(true);
-  await page.getByText(/搜索范围/).click();
+  await settingsDesk(page, "来源、地区与匹配");
   await page.getByLabel(/严格模式/).check();
-  await page.getByLabel("目标名录").selectOption("ioc");
+  await listDesk(page, "av", "ioc");
   const collisions = pairs.filter(
     (r) => r[4] !== "-" && pairs.some((x) => x[3] === r[5] && x[7] === r[2]),
   );
