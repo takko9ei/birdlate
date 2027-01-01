@@ -52,7 +52,7 @@ test("local Sparse import, offline search, replacement, strict and removal", asy
   const box = p.getByRole("searchbox");
   await box.fill("アオサギ");
   await expect(p.locator("article h2[lang=la]")).toHaveText("Ardea cinerea");
-  await p.getByText("收藏此鸟").click();
+  await p.getByRole("button", { name: "收藏此鸟", exact: true }).click();
   await expect(p.getByText("已收藏 · 取消")).toBeVisible();
   await choose.setInputFiles({
     name: "invalid.xlsx",

@@ -60,8 +60,8 @@ test("0.4 real offline install, 0.7 upgrade and disconnected rollback", async ({
     await panel.click();
     await expect(p.getByLabel("查询名录")).toHaveValue("ioc");
     await p.getByRole("searchbox").fill("红胁蓝尾鸲");
-    await expect(p.getByText("收藏此鸟")).toBeEnabled({ timeout: 10000 });
-    await p.getByText("收藏此鸟").click();
+    await expect(p.getByRole("button", { name: "收藏此鸟", exact: true })).toBeEnabled({ timeout: 10000 });
+    await p.getByRole("button", { name: "收藏此鸟", exact: true }).click();
     await expect(p.getByText("已收藏 · 取消")).toBeVisible();
     await p.getByRole("button", { name: /安装更新/ }).click();
     await expect(panel).toContainText("dual-6", { timeout: 30000 });
@@ -101,7 +101,7 @@ test("0.6 favorite survives offline shell handoff", async ({
     await page.goto(url);
     await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
     await page.getByRole("searchbox").fill("红尾水鸲");
-    await page.getByText("收藏此鸟").click();
+    await page.getByRole("button", { name: "收藏此鸟", exact: true }).click();
     await expect(page.getByText("已收藏 · 取消")).toBeVisible();
     config.root = resolve("apps/web/dist");
     await page.evaluate(async () => {
