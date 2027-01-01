@@ -1,16 +1,27 @@
 import { Scope, Range, Citation } from "./evidence";
-import { useState, useRef, useEffect } from "react";
+import {
+  useState,
+  useRef,
+  useEffect,
+  useImperativeHandle,
+  type Ref,
+} from "react";
 import { labels, type Hits } from "../../packages/core";
 import { split, result, tsv, type Line } from "../../packages/core/batch";
 import { usePrefs } from "./preferences";
 import s from "./ui.module.css";
 let sequence = 0;
+export type BatchControls = {
+  cancelCorrection: (returnToRow?: boolean) => boolean;
+};
 export function Batch({
+  ref,
   worker,
   gen,
   sparse,
   opts,
 }: {
+  ref: Ref<BatchControls>;
   opts: { targetIOC: boolean; region: string; fallback: boolean };
   worker: Worker;
   gen?: string;
@@ -52,6 +63,14 @@ export function Batch({
     handler.current = () => {};
     tick(undefined);
   }
+  function cancelCorrection(returnToRow = true) {
+    if (!current) return false;
+    if (busy) cancel();
+    if (returnToRow) resume(current.id);
+    else edit(undefined);
+    return true;
+  }
+  useImperativeHandle(ref, () => ({ cancelCorrection }));
   function clear() {
     cancel();
     edit(undefined);
@@ -164,13 +183,6 @@ export function Batch({
       {current ? (
         <form
           className={s.revise}
-          onKeyDown={(e) => {
-            if (e.key === "Escape" && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              if (busy) cancel();
-              resume(current.id);
-            }
-          }}
           onSubmit={(e) => {
             e.preventDefault();
             if (busy) return;
@@ -199,10 +211,7 @@ export function Batch({
             <button
               type="button"
               className={s.quietAction}
-              onClick={() => {
-                if (busy) cancel();
-                resume(current.id);
-              }}
+              onClick={() => cancelCorrection()}
             >
               取消
             </button>

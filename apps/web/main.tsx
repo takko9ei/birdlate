@@ -2,7 +2,7 @@ import ledger from "../../packages/core/reviewed.json";
 import { rankHint } from "../../packages/core/batch";
 import { useShell } from "./shell";
 import { Updates } from "./updates";
-import { Batch } from "./batch";
+import { Batch, type BatchControls } from "./batch";
 import { Notebook, usePersonal } from "./personal";
 import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
@@ -72,6 +72,8 @@ function App() {
     [rights, consent] = useState(false),
     [remove, confirmRemove] = useState(false);
   const sheet = useRef<HTMLDialogElement>(null);
+  const sheetOpener = useRef<HTMLButtonElement>(null);
+  const batch = useRef<BatchControls>(null);
   const [rollbackTo, selectRollback] = useState<string>();
   const rollbackButton = useRef<HTMLButtonElement>(null);
   const cancelRollback = useRef<HTMLButtonElement>(null);
@@ -140,7 +142,11 @@ function App() {
     clearNameFile();
   }
 
-  function openPage(title: string, focusRow?: string) {
+  function openPage(
+    title: string,
+    { focusRow, from }: { focusRow?: string; from?: HTMLButtonElement } = {},
+  ) {
+    if (from) sheetOpener.current = from;
     clearConfirmations();
     setPage(title);
     requestAnimationFrame(() => {
@@ -211,6 +217,7 @@ function App() {
     field = useRef<HTMLInputElement>(null),
     ime = useRef(false),
     opener = useRef<HTMLButtonElement>(null),
+    zoomClose = useRef<HTMLButtonElement>(null),
     dialog = useRef<HTMLDialogElement>(null);
   function reset() {
     seq.current++;
@@ -356,7 +363,10 @@ function App() {
   useEffect(() => {
     const d = dialog.current;
     if (zoom && names[zoom] && resolved?.primary) {
-      if (!d?.open) d?.showModal();
+      if (d && !d.open) {
+        d.showModal();
+        zoomClose.current?.focus();
+      }
     } else if (d?.open) d.close();
   }, [zoom, names, resolved]);
   function back() {
@@ -419,17 +429,20 @@ function App() {
           e.key !== "Escape" ||
           e.defaultPrevented ||
           e.nativeEvent.isComposing ||
-          ime.current ||
-          document.querySelector("dialog[open]")
+          ime.current
         )
           return;
         const el = e.target as HTMLElement;
+        if (el.matches("select")) return;
         const detail = el.closest<HTMLDetailsElement>("details[open]");
-        if (detail && !el.matches("select")) {
+        if (detail) {
           e.preventDefault();
           detail.open = false;
-          detail.querySelector("summary")?.focus();
-        } else if (picked && !detail) back();
+          detail.querySelector<HTMLElement>(":scope > summary")?.focus();
+        } else if (picked && !document.querySelector("dialog[open]")) {
+          e.preventDefault();
+          back();
+        }
       }}
     >
       <header>
@@ -437,7 +450,7 @@ function App() {
           <span className={styles.mark} aria-hidden="true" />
           BirdLate
         </strong>
-        <button onClick={() => openPage(groups[2])}>
+        <button onClick={(e) => openPage(groups[2], { from: e.currentTarget })}>
           {ioc ? "IOC 15.1" : "AviList v2026"}
         </button>
       </header>
@@ -536,8 +549,14 @@ function App() {
               if (value) field.current!.focus();
             }}
           />
-          <button onClick={() => openPage("批量查名")}>批量</button>
-          <button onClick={() => openPage("设置")}>设置</button>
+          <button
+            onClick={(e) => openPage("批量查名", { from: e.currentTarget })}
+          >
+            批量
+          </button>
+          <button onClick={(e) => openPage("设置", { from: e.currentTarget })}>
+            设置
+          </button>
         </nav>
       </div>
       {ready &&
@@ -546,7 +565,11 @@ function App() {
             (!!problem ||
               !["等待接管", "正在核对", "已核对"].includes(shell)))) && (
           <button
-            onClick={() => openPage(layerError ? localNames : recoveryPage)}
+            onClick={(e) =>
+              openPage(layerError ? localNames : recoveryPage, {
+                from: e.currentTarget,
+              })
+            }
           >
             {layerError ? "本机名称无法读取" : "离线检查未通过"} · 检查数据
           </button>
@@ -559,7 +582,7 @@ function App() {
             <div className={styles.flex}>
               <button
                 className={styles.quietAction}
-                onClick={() => openPage(groups[0])}
+                onClick={(e) => openPage(groups[0], { from: e.currentTarget })}
               >
                 仅搜索了{input.map((l) => labels[l]).join("、")}
               </button>
@@ -671,7 +694,13 @@ function App() {
             <>
               <p role="alert">
                 本地数据不可用 · {problem}。
-                <button onClick={() => openPage(groups[5])}>数据与离线</button>
+                <button
+                  onClick={(e) =>
+                    openPage(groups[5], { from: e.currentTarget })
+                  }
+                >
+                  数据与离线
+                </button>
               </p>
               <button disabled={!!phase} onClick={() => manage("install")}>
                 联网重试
@@ -852,13 +881,24 @@ function App() {
         ref={sheet}
         className={styles.sheet}
         aria-labelledby="panelName"
-        onClose={clearConfirmations}
+        onCancel={(e) => {
+          if (page === "批量查名" && batch.current?.cancelCorrection())
+            e.preventDefault();
+        }}
+        onClose={() => {
+          clearConfirmations();
+          if (page === "批量查名") batch.current?.cancelCorrection(false);
+          const from = sheetOpener.current;
+          (from?.isConnected ? from : field.current)?.focus({
+            preventScroll: true,
+          });
+        }}
       >
         <div className={styles.sheetHead}>
           {backPage && (
             <button
               aria-label={"返回" + backPage}
-              onClick={() => openPage(backPage, page)}
+              onClick={() => openPage(backPage, { focusRow: page })}
             >
               返回
             </button>
@@ -1411,6 +1451,7 @@ function App() {
         </div>
         <div hidden={page !== "批量查名"}>
           <Batch
+            ref={batch}
             opts={{ targetIOC, region, fallback }}
             worker={worker}
             gen={pack?.id}
@@ -1426,14 +1467,17 @@ function App() {
           opener.current?.focus({ preventScroll: true });
         }}
         onKeyDown={(e) => {
-          if (e.key === "ArrowRight") move(1);
-          if (e.key === "ArrowLeft") move(-1);
+          if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+            e.preventDefault();
+            move(e.key === "ArrowRight" ? 1 : -1);
+          }
         }}
       >
         {zoom && resolved?.primary && names[zoom] && (
           <>
             <div className={styles.zoomHeader}>
               <button
+                ref={zoomClose}
                 className={styles.quietAction}
                 onClick={() => dialog.current?.close()}
               >

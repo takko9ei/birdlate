@@ -1,5 +1,11 @@
 import { normalized } from "./preferences";
-import { useEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type Ref,
+} from "react";
 import { liveQuery } from "dexie";
 import { labels, type Hits } from "../../packages/core";
 import {
@@ -139,6 +145,7 @@ export function Notebook({ personal, pack, clear }: Props) {
             ),
         );
   const launch = useRef<HTMLButtonElement | null>(null);
+  const backup = useRef<{ cancelPreview: () => boolean }>(null);
   const replay = useRef(false);
   const [session, begin] = useState(0);
 
@@ -155,6 +162,11 @@ export function Notebook({ personal, pack, clear }: Props) {
             more(15);
             dialog.current?.showModal();
             if (dialog.current) dialog.current.scrollTop = 0;
+            requestAnimationFrame(() =>
+              dialog.current
+                ?.querySelector<HTMLButtonElement>("button[aria-pressed=true]")
+                ?.focus(),
+            );
           }}
         >
           {k === "favorites" ? "收藏" : "记录"}
@@ -162,8 +174,12 @@ export function Notebook({ personal, pack, clear }: Props) {
       ))}
       {error && <small role="alert">{error}</small>}
       <dialog
+        onCancel={(event) => {
+          if (section === "backup" && backup.current?.cancelPreview())
+            event.preventDefault();
+        }}
         onClose={() => {
-          if (!replay.current) launch.current?.focus();
+          if (!replay.current) launch.current?.focus({ preventScroll: true });
           more(15);
         }}
         ref={dialog}
@@ -192,7 +208,7 @@ export function Notebook({ personal, pack, clear }: Props) {
           </button>
         </div>
         <div hidden={section !== "backup"}>
-          <Backup key={session} clear={clear} />
+          <Backup key={session} ref={backup} clear={clear} />
         </div>
         {section !== "backup" && (
           <>
@@ -344,7 +360,10 @@ export function Notebook({ personal, pack, clear }: Props) {
   );
 }
 class StalePreview extends Error {}
-function Backup({ clear }: Pick<Props, "clear">) {
+function Backup({
+  clear,
+  ref,
+}: Pick<Props, "clear"> & { ref: Ref<{ cancelPreview: () => boolean }> }) {
   const [preview, set] = useState<{
       base: Data;
       incoming: Data;
@@ -372,6 +391,19 @@ function Backup({ clear }: Pick<Props, "clear">) {
     }
   }
   const fileInput = useRef<HTMLInputElement>(null);
+  const previewTitle = useRef<HTMLHeadingElement>(null);
+  function cancelPreview() {
+    if (!preview || busy) return false;
+    set(undefined);
+    overwrite(false);
+    fileInput.current?.focus();
+    return true;
+  }
+  useImperativeHandle(ref, () => ({ cancelPreview }));
+  useEffect(() => {
+    if (preview && !busy && previewTitle.current?.getClientRects().length)
+      previewTitle.current.focus();
+  }, [preview, busy]);
   const read = () => user.transaction("r", db, data);
   async function download() {
     const url = URL.createObjectURL(
@@ -460,7 +492,7 @@ function Backup({ clear }: Pick<Props, "clear">) {
       </label>
       {preview && (
         <>
-          <h3>
+          <h3 ref={previewTitle} tabIndex={-1}>
             恢复预览 · <bdi>{preview.name}</bdi>
           </h3>
           <p>本机 · {counts(preview.base)}</p>
@@ -513,15 +545,7 @@ function Backup({ clear }: Pick<Props, "clear">) {
             >
               {replace ? "确认覆盖" : "合并恢复"}
             </button>
-            <button
-              onClick={() => {
-                set(undefined);
-                overwrite(false);
-                fileInput.current?.focus();
-              }}
-            >
-              取消预览
-            </button>
+            <button onClick={cancelPreview}>取消预览</button>
           </div>
         </>
       )}

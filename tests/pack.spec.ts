@@ -119,6 +119,20 @@ test("update interrupted, bad block, retry, offline rollback and automatic recov
     expect((await read(page)).active.id).toBe(fresh);
     await button(page, "取消回退").press("Enter");
     await expect(undo).toBeFocused();
+    await page.evaluate(() => {
+      const send = Worker.prototype.postMessage;
+      Worker.prototype.postMessage = function (message, ...options) {
+        if (message?.action === "rollback") {
+          Worker.prototype.postMessage = send;
+          message = { ...message, destination: "stale-generation" };
+        }
+        Reflect.apply(send, this, [message, ...options]);
+      };
+    });
+    await undo.click();
+    await button(page, "确认回退").click();
+    await expect(page.getByRole("alert")).toContainText("上一副本已变化");
+    expect((await read(page)).active.id).toBe(fresh);
     await undo.click();
     await button(page, "确认回退").click();
     await expect(page.getByText("已回退并完整校验")).toBeVisible({
