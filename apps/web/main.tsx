@@ -1033,7 +1033,6 @@ function App() {
               persist !== "已获准" && (
                 <small>浏览器可能回收离线数据。出门前可断网重开试查。</small>
               )}
-            {!offline && <button onClick={retry}>重试应用自检</button>}
           </div>
           {phase && (
             <div className={styles.packProgress}>
@@ -1065,6 +1064,7 @@ function App() {
               {problem} · {ready ? "当前包仍可查询" : "当前包无法查询"}
             </p>
           )}
+          {!offline && <button onClick={retry}>重试应用自检</button>}
           <div hidden={page !== offlinePage}>
             <Updates
               worker={worker}
@@ -1078,24 +1078,24 @@ function App() {
               </p>
             )}
             <div className={styles.dataRoutes}>
-              {[recoveryPage, localNames, diagnostics].map((t) => (
-                <button
-                  type="button"
-                  key={t}
-                  className={styles.category}
-                  data-settings-destination={t}
-                  aria-label={
-                    t === localNames
-                      ? `${t} · ${layerError ? "读取失败" : sparse ? "已安装" : "未安装"}`
-                      : t
-                  }
-                  onClick={() => openPage(t)}
-                >
-                  {t === localNames
+              {[recoveryPage, localNames, diagnostics].map((t) => {
+                const name =
+                  t === localNames
                     ? `${t} · ${layerError ? "读取失败" : sparse ? "已安装" : "未安装"}`
-                    : t}
-                </button>
-              ))}
+                    : t;
+                return (
+                  <button
+                    type="button"
+                    key={t}
+                    className={styles.category}
+                    data-settings-destination={t}
+                    aria-label={name}
+                    onClick={() => openPage(t)}
+                  >
+                    {name}
+                  </button>
+                );
+              })}
             </div>
           </div>
           <div hidden={page !== recoveryPage}>
