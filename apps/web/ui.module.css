@@ -1939,9 +1939,21 @@
   font-weight: 650;
 }
 
-.field .offlineSummary p + p,
-.field .offlineSettings .updatePolicy p {
-  color: var(--sub);
+.field .updatePolicy {
+  padding-block: 4px 12px;
+}
+
+.field .updatePolicy small {
+  display: block;
+}
+
+.field .offlineDiagnostics section + section {
+  border-top: 1px solid var(--line);
+}
+
+.field .offlineDiagnostics h3 {
+  font-size: inherit;
+  color: var(--ink);
 }
 
 .field .offlineSettings .updates {
@@ -2072,4 +2084,11 @@
   color: inherit;
   padding: 0;
   background: none;
+}
+
+.field .offlineSettings > .category {
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 0;
+  color: var(--ink);
 }

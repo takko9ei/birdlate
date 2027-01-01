@@ -40,6 +40,7 @@ test("offline local import validates trust, quota, payload, snapshot and rollbac
   await openData(p);
   await p.getByText("版本、覆盖与诊断", { exact: true }).click();
   await expect(p.getByText(/持久化存储/)).toContainText("未获准");
+  await button(p, "返回数据与离线").click();
   const choose = p.getByLabel("导入本地包");
   const install = p.getByText("确认导入", { exact: true });
   const buf = readFileSync(file);
@@ -115,7 +116,6 @@ test("opt-in only, bounded same-origin discovery and explicit install", async ({
     ),
   ).toEqual([]);
   await openData(p);
-  await p.getByText(/自动检查更新 ·/).click();
   await expect(auto).not.toBeChecked();
   await auto.check();
   const confirm = p.getByText("确认下载安装", { exact: true });
@@ -125,7 +125,6 @@ test("opt-in only, bounded same-origin discovery and explicit install", async ({
   await p.reload();
   await ready(p, 6);
   await openData(p);
-  await p.getByText(/自动检查更新 ·/).click();
   await expect(auto).not.toBeChecked();
   expect(urls.filter((u) => u.endsWith("/latest.json"))).toHaveLength(1);
   await p.getByText("检查数据更新").click();

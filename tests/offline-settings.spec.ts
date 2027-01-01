@@ -34,7 +34,7 @@ for (const width of [390, 1280]) {
     await expect(panel.locator("[data-offline-status]")).toHaveText(
       "✓ 离线就绪",
     );
-    await expect(panel.getByText("当前数据包 · dual-6")).toBeVisible();
+    await expect(panel.getByText(/dual-|摘要/)).toBeHidden();
     const update = button(page, "检查数据更新");
     await expect(update).toBeInViewport({ ratio: 1 });
     const updateBox = (await update.boundingBox())!;
@@ -45,15 +45,36 @@ for (const width of [390, 1280]) {
     await expect(button(page, "完整校验")).toBeHidden();
     await expect(panel.getByLabel("选择 eBird 工作簿")).toBeHidden();
 
-    await panel.getByText("版本、覆盖与诊断", { exact: true }).press("Enter");
-    await expect(panel.getByText(/持久化存储/)).toContainText("未获准");
-    await expect(panel.getByText(/英文和学名 11,172 种/)).toContainText(
+    const diagnosticsRow = button(page, "版本、覆盖与诊断");
+    await diagnosticsRow.press("Enter");
+    const diagnostics = page.getByRole("dialog", { name: "版本、覆盖与诊断" });
+    await expect(
+      diagnostics.getByRole("heading", {
+        name: "版本、覆盖与诊断",
+        exact: true,
+      }),
+    ).toBeFocused();
+    await expect(panel).toBeHidden();
+    await expect(diagnostics.getByText("当前数据包 · dual-6")).toBeVisible();
+    await expect(diagnostics.getByText(/摘要 [a-f0-9]{12}/)).toBeVisible();
+    await expect(diagnostics.getByText(/持久化存储/)).toContainText("未获准");
+    await expect(diagnostics.getByText(/英文和学名 11,172 种/)).toContainText(
       "日文补名",
     );
     await expect(
-      panel.getByRole("link", { name: "CC BY-NC 4.0" }),
+      diagnostics.getByRole("link", { name: "CC BY-NC 4.0" }),
     ).toBeVisible();
-    await panel.getByText("版本、覆盖与诊断", { exact: true }).press("Enter");
+    await page.screenshot({ path: info.outputPath("diagnostics.png") });
+    await button(page, "返回数据与离线").press("Enter");
+    await expect(diagnosticsRow).toBeFocused();
+    await expect(
+      panel.getByRole("checkbox", { name: "启动时自动检查更新" }),
+    ).not.toBeChecked();
+    await panel
+      .getByRole("button", { name: "设置", exact: true })
+      .press("Enter");
+    await expect(button(page, "数据与离线")).toBeFocused();
+    await button(page, "数据与离线").press("Enter");
     await panel.getByText("恢复与回退", { exact: true }).press("Enter");
     await expect(panel.getByText("重新下载 · 20.76 MB")).toBeVisible();
     await button(page, "完整校验").click();
@@ -163,7 +184,13 @@ for (const timedOut of [false, true]) {
         await expect(update).toBeFocused();
         await expect(confirm).toHaveCount(0);
         expect(packages).toEqual([]);
-        await expect(panel.getByText("当前数据包 · dual-6")).toBeVisible();
+        await button(page, "版本、覆盖与诊断").press("Enter");
+        await expect(
+          page
+            .getByRole("dialog", { name: "版本、覆盖与诊断" })
+            .getByText("当前数据包 · dual-6"),
+        ).toBeVisible();
+        await button(page, "返回数据与离线").press("Enter");
         await expect(panel.locator("[data-offline-status]")).toHaveText(
           "✓ 离线就绪",
         );

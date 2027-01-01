@@ -4,7 +4,7 @@ import { useShell } from "./shell";
 import { Updates } from "./updates";
 import { Batch } from "./batch";
 import { Notebook, usePersonal } from "./personal";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, type RefObject } from "react";
 import { createRoot } from "react-dom/client";
 import { usePrefs, save, restore, Combinations } from "./preferences";
 import { Scope, Range, Historical, Citation } from "./evidence";
@@ -71,6 +71,8 @@ function App() {
     [rights, consent] = useState(false),
     [remove, confirmRemove] = useState(false);
   const sheet = useRef<HTMLDialogElement>(null);
+  const diagnosticsRow = useRef<HTMLButtonElement>(null);
+  const offlineRow = useRef<HTMLButtonElement>(null);
   const [page, setPage] = useState("设置");
   const [hint, dismiss] = useState(true);
   const [keyboard, reduce] = useState(false);
@@ -108,14 +110,15 @@ function App() {
     "复制与导出",
     "数据与离线",
   ];
-  function openPage(title: string) {
+  const diagnostics = "版本、覆盖与诊断";
+  function openPage(title: string, focus?: RefObject<HTMLElement | null>) {
     setPage(title);
     requestAnimationFrame(() => {
       const d = sheet.current;
       if (!d) return;
       if (!d.open) d.showModal();
       d.scrollTop = 0;
-      d.querySelector("h2")?.focus();
+      (focus?.current ?? d.querySelector("h2"))?.focus();
     });
   }
 
@@ -794,8 +797,23 @@ function App() {
       </main>
       <dialog ref={sheet} className={styles.sheet} aria-labelledby="panelName">
         <div className={styles.sheetHead}>
-          {groups.includes(page) && (
-            <button onClick={() => openPage("设置")}>设置</button>
+          {page === diagnostics ? (
+            <button
+              aria-label="返回数据与离线"
+              onClick={() => openPage(groups[5], diagnosticsRow)}
+            >
+              返回
+            </button>
+          ) : (
+            groups.includes(page) && (
+              <button
+                onClick={() =>
+                  openPage("设置", page === groups[5] ? offlineRow : undefined)
+                }
+              >
+                设置
+              </button>
+            )
           )}
           <h2 tabIndex={-1} id="panelName">
             {page}
@@ -807,6 +825,7 @@ function App() {
             <button
               className={styles.category}
               aria-label={t}
+              ref={t === groups[5] ? offlineRow : undefined}
               key={t}
               onClick={() => openPage(t)}
             >
@@ -932,7 +951,6 @@ function App() {
               <p data-offline-status role="status">
                 {ready && offline && !error ? "✓ 离线就绪" : "离线未就绪"}
               </p>
-              <p>{pack ? "当前数据包 · " + pack.version : "尚未验证数据包"}</p>
               {!offline && <button onClick={retry}>重试应用自检</button>}
             </div>
             {phase && (
@@ -992,84 +1010,6 @@ function App() {
                   重新加载并自检
                 </button>
               </div>
-            </details>
-            <details className={styles.offlineGroup}>
-              <summary>版本、覆盖与诊断</summary>
-              <p>
-                持久化存储 · {persist} ·
-                主屏幕入口请另行自检，断网关闭后重开试查。
-              </p>
-              <p>
-                应用 0.17 · <span data-shell={shell}>应用缓存{shell}</span> ·{" "}
-                {ready ? "本地查询通过" : "查询待验证"}
-              </p>
-              <p>
-                AviList v2026 · 英文和学名 11,172 种，
-                {[meta.version, "dual-7"].includes(
-                  state.active?.version ?? "",
-                ) ? (
-                  <>
-                    IOC 15.1 等范围 {meta.supplements.equal} 种，中文补名{" "}
-                    {meta.supplements.zh} 种，日文补名 {meta.supplements.ja} 种
-                  </>
-                ) : (
-                  <>
-                    旧包 · 已核等范围{" "}
-                    {ledger.groups.filter((g) => g.equal && g.complete).length}{" "}
-                    种
-                  </>
-                )}
-                <br />
-                IOC 15.1 · GBIF · 英文和学名 11,250 种，中文 11,208 种，日文
-                10,704 种
-              </p>
-              <p>
-                GBIF 归档标注 15.2，实际分类序列与 IOC 15.1 相符，和官方 15.2
-                主表有差异。概念对照 © 2025 Denis Lepage ·{" "}
-                <a href="https://avibase.bsc-eoc.org/avibase_data_bibliographic_2025_v1.jsp">
-                  Avibase 2025 v1
-                </a>{" "}
-                ·{" "}
-                <a href="https://creativecommons.org/licenses/by-nc/4.0/">
-                  CC BY-NC 4.0
-                </a>
-                ，仅限非商业用途。
-              </p>
-              {state.active && ready && (
-                <p>
-                  当前 {state.active.version} ·{" "}
-                  {state.active.installed
-                    ? new Date(state.active.installed).toLocaleString()
-                    : "从 0.4 保留"}{" "}
-                  · 摘要 {state.active.sha.slice(0, 12)}
-                </p>
-              )}
-              <p>
-                内置下载 {meta.version} · {meta.chunks.length} 块 ·{" "}
-                {(meta.size / 1e6).toFixed(2)} MB。名称来源与分类分开检索。
-              </p>
-              <p>
-                IOU (2026) ·{" "}
-                <a href="https://doi.org/10.48580/d4g8">
-                  IOC World Bird List 15.1 via GBIF
-                </a>{" "}
-                ·{" "}
-                <a href="https://creativecommons.org/licenses/by/4.0/">
-                  CC BY 4.0
-                </a>{" "}
-                · 提取种级名称并索引，中文并列项用 ／ 分隔。
-                <br />
-                AviList Core Team. 2026.{" "}
-                <a href="https://www.avilist.org/checklist/v2026/">
-                  AviList: The Global Avian Checklist, v2026
-                </a>{" "}
-                ·{" "}
-                <a href="https://creativecommons.org/licenses/by/4.0/">
-                  CC BY 4.0
-                </a>{" "}
-                · © 2026 AviList Core Team。提取全部种级行，转换为 JSON
-                并建立检索索引。跨表补名仅采用已核等范围的 IOC 原名。
-              </p>
             </details>
             <details className={styles.offlineGroup}>
               <summary>
@@ -1151,7 +1091,102 @@ function App() {
               )}
             </details>
             {layerStatus && <p role="status">{layerStatus}</p>}
+            <button
+              type="button"
+              className={styles.category}
+              ref={diagnosticsRow}
+              aria-label={diagnostics}
+              onClick={() => openPage(diagnostics)}
+            >
+              {diagnostics}
+            </button>
           </div>
+        </div>
+        <div
+          className={styles.offlineDiagnostics}
+          hidden={page !== diagnostics}
+        >
+          <section>
+            <h3>本机状态与版本</h3>
+            <p>{pack ? "当前数据包 · " + pack.version : "尚未验证数据包"}</p>
+            <p>
+              持久化存储 · {persist} ·
+              主屏幕入口请另行自检，断网关闭后重开试查。
+            </p>
+            <p>
+              应用 0.17 · <span data-shell={shell}>应用缓存{shell}</span> ·{" "}
+              {ready ? "本地查询通过" : "查询待验证"}
+            </p>
+            {state.active && ready && (
+              <p>
+                安装时间 ·{" "}
+                {state.active.installed
+                  ? new Date(state.active.installed).toLocaleString()
+                  : "从 0.4 保留"}{" "}
+                · 摘要 {state.active.sha.slice(0, 12)}
+              </p>
+            )}
+            <p>
+              内置下载 {meta.version} · {meta.chunks.length} 块 ·{" "}
+              {(meta.size / 1e6).toFixed(2)} MB。名称来源与分类分开检索。
+            </p>
+          </section>
+          <section>
+            <h3>名称覆盖与来源</h3>
+            <p>
+              AviList v2026 · 英文和学名 11,172 种，
+              {[meta.version, "dual-7"].includes(
+                state.active?.version ?? "",
+              ) ? (
+                <>
+                  IOC 15.1 等范围 {meta.supplements.equal} 种，中文补名{" "}
+                  {meta.supplements.zh} 种，日文补名 {meta.supplements.ja} 种
+                </>
+              ) : (
+                <>
+                  旧包 · 已核等范围{" "}
+                  {ledger.groups.filter((g) => g.equal && g.complete).length} 种
+                </>
+              )}
+              <br />
+              IOC 15.1 · GBIF · 英文和学名 11,250 种，中文 11,208 种，日文
+              10,704 种
+            </p>
+            <p>
+              GBIF 归档标注 15.2，实际分类序列与 IOC 15.1 相符，和官方 15.2
+              主表有差异。概念对照 © 2025 Denis Lepage ·{" "}
+              <a href="https://avibase.bsc-eoc.org/avibase_data_bibliographic_2025_v1.jsp">
+                Avibase 2025 v1
+              </a>{" "}
+              ·{" "}
+              <a href="https://creativecommons.org/licenses/by-nc/4.0/">
+                CC BY-NC 4.0
+              </a>
+              ，仅限非商业用途。
+            </p>
+            <p>
+              IOU (2026) ·{" "}
+              <a href="https://doi.org/10.48580/d4g8">
+                IOC World Bird List 15.1 via GBIF
+              </a>{" "}
+              ·{" "}
+              <a href="https://creativecommons.org/licenses/by/4.0/">
+                CC BY 4.0
+              </a>{" "}
+              · 提取种级名称并索引，中文并列项用 ／ 分隔。
+              <br />
+              AviList Core Team. 2026.{" "}
+              <a href="https://www.avilist.org/checklist/v2026/">
+                AviList: The Global Avian Checklist, v2026
+              </a>{" "}
+              ·{" "}
+              <a href="https://creativecommons.org/licenses/by/4.0/">
+                CC BY 4.0
+              </a>{" "}
+              · © 2026 AviList Core Team。提取全部种级行，转换为 JSON
+              并建立检索索引。跨表补名仅采用已核等范围的 IOC 原名。
+            </p>
+          </section>
         </div>
         <div hidden={page !== "批量查名"}>
           <Batch

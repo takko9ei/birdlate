@@ -251,20 +251,20 @@ export function Updates({
           </div>
         </div>
       )}
-      <details className={s.updatePolicy}>
-        <summary>自动检查更新 · {auto ? "开启" : "关闭"}</summary>
+      <div className={s.updatePolicy}>
         <label>
           <input
             type="checkbox"
             checked={auto}
+            aria-describedby="update-policy"
             onChange={(e) => save({ checkUpdates: e.target.checked })}
           />
-          启动时自动检查同源数据清单
+          启动时自动检查更新
         </label>
-        <p>
-          关闭后只在手动检查时读取清单。首装、手动下载及浏览器的应用更新独立进行。
-        </p>
-      </details>
+        <small id="update-policy">
+          只读取本站数据清单。不影响首装、手动下载或应用更新。
+        </small>
+      </div>
     </section>
   );
 }
