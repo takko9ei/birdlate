@@ -28,7 +28,7 @@ test("offline audited scope, regional gaps, histories and candidate collisions",
   await p.getByLabel("中文地区").selectOption("香港");
   await closeDesk(p);
   await expect(card.locator("h2[lang=zh]")).toContainText("暂无地区来源");
-  await expect(card.getByLabel("复制中文")).toHaveCount(0);
+  await expect(card.locator("h2[lang=zh] button")).toHaveCount(0);
   await listDesk(p, "av", "av");
   await settingsDesk(p, "来源、地区与匹配");
   await p.getByLabel(/允许 IOC/).check();

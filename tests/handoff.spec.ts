@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { site } from "./local-site";
 import { resolve } from "node:path";
-import { readyDesk, button } from "./desk";
+import { readyPack, button } from "./desk";
 test("published lookup to new field desk keeps the installed pack and notebook offline", async ({
   page,
   context,
@@ -25,6 +25,9 @@ test("published lookup to new field desk keeps the installed pack and notebook o
     await expect(
       page.getByRole("dialog").getByRole("heading", { name: "マガモ" }),
     ).toBeVisible();
+    const oldEntry = await page
+      .locator("script[type=module]")
+      .getAttribute("src");
     config.root = resolve(process.env.NEXT_SITE!);
     await page.evaluate(async () => {
       const sw = await navigator.serviceWorker.ready;
@@ -42,7 +45,11 @@ test("published lookup to new field desk keeps the installed pack and notebook o
     await page.close();
     const p = await context.newPage();
     await p.goto(address);
-    await readyDesk(p, 40000);
+    await expect(p.locator("script[type=module]")).not.toHaveAttribute(
+      "src",
+      oldEntry!,
+    );
+    await readyPack(p, 6, 40000);
     await expect(button(p, "IOC 15.1")).toBeVisible();
     await button(p, "收藏").click();
     const dialog = p.getByRole("dialog");

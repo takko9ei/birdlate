@@ -1,3 +1,4 @@
+import { button, closeDesk, readyDesk, readyPack, settingsDesk } from "./desk";
 import { test, expect } from "@playwright/test";
 import { site } from "./local-site";
 import { resolve } from "node:path";
@@ -24,7 +25,7 @@ test("0.4 real offline install, 0.7 upgrade and disconnected rollback", async ({
     const old = await context.newPage();
     await old.goto(url);
     await old.getByRole("searchbox").fill("未完成的输入");
-    config.root = resolve("apps/web/dist");
+    config.root = resolve(process.env.SITE_DIR ?? "apps/web/dist");
     const entry = await page.locator("script[type=module]").getAttribute("src");
     await page.evaluate(async (early) => {
       const r = await navigator.serviceWorker.ready;
@@ -55,31 +56,39 @@ test("0.4 real offline install, 0.7 upgrade and disconnected rollback", async ({
     );
     await expect(old.getByRole("searchbox")).toHaveValue("未完成的输入");
     await old.close();
-    const panel = p.locator("footer summary");
-    await expect(panel).toContainText("dual-1", { timeout: 15000 });
-    await panel.click();
+    await readyPack(p, 1, 15000);
+    await button(p, "IOC 15.1").click();
     await expect(p.getByLabel("查询名录")).toHaveValue("ioc");
+    await closeDesk(p);
     await p.getByRole("searchbox").fill("红胁蓝尾鸲");
-    await expect(p.getByRole("button", { name: "收藏此鸟", exact: true })).toBeEnabled({ timeout: 10000 });
+    await expect(
+      p.getByRole("button", { name: "收藏此鸟", exact: true }),
+    ).toBeEnabled({ timeout: 10000 });
     await p.getByRole("button", { name: "收藏此鸟", exact: true }).click();
-    await expect(p.getByRole("button", { name: "收藏此鸟", exact: true, pressed: true })).toBeVisible();
+    await expect(
+      p.getByRole("button", { name: "收藏此鸟", exact: true, pressed: true }),
+    ).toBeVisible();
+    await settingsDesk(p, "数据与离线");
+    await button(p, "恢复与回退").click();
     await p.getByRole("button", { name: /安装更新/ }).click();
-    await expect(panel).toContainText("dual-6", { timeout: 30000 });
+    await readyPack(p, 6, 30000);
     await expect(p.getByRole("button", { name: /回退到 dual-1/ })).toBeVisible({
       timeout: 15000,
     });
-    await p.getByText("收藏与历史").click();
+    await closeDesk(p);
+    await button(p, "收藏").click();
     await expect(p.getByRole("dialog")).toContainText("待复核");
     await expect(p.getByText("按原输入重查")).toHaveCount(0);
     await p.getByLabel("关闭个人记录").click();
     await context.setOffline(true);
+    await settingsDesk(p, "数据与离线");
+    await button(p, "恢复与回退").click();
     await p.getByRole("button", { name: /回退到 dual-1/ }).click();
-    await expect(panel).toContainText("dual-1", { timeout: 30000 });
+    await button(p, "确认回退").click();
+    await readyPack(p, 1, 30000);
     await p.reload();
-    await expect(p.getByText(/✓ 离线就绪.*dual-1/)).toBeVisible({
-      timeout: 15000,
-    });
-    await p.getByText("收藏与历史").click();
+    await readyPack(p, 1, 15000);
+    await button(p, "收藏").click();
     await expect(p.getByRole("dialog")).toContainText("保存时快照");
     await p.getByLabel("关闭个人记录").click();
     await p.getByRole("searchbox").fill("ルリビタキ");
@@ -103,7 +112,7 @@ test("0.6 favorite survives offline shell handoff", async ({
     await page.getByRole("searchbox").fill("红尾水鸲");
     await page.getByRole("button", { name: "收藏此鸟", exact: true }).click();
     await expect(page.getByText("已收藏 · 取消")).toBeVisible();
-    config.root = resolve("apps/web/dist");
+    config.root = resolve(process.env.SITE_DIR ?? "apps/web/dist");
     await page.evaluate(async () => {
       const reg = await navigator.serviceWorker.ready;
       const changed = new Promise<void>((resolve) =>
@@ -120,9 +129,9 @@ test("0.6 favorite survives offline shell handoff", async ({
     await page.close();
     const fresh = await context.newPage();
     await fresh.goto(url);
-    await expect(fresh.getByText("批量查名")).toBeVisible();
-    await expect(fresh.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 15000 });
-    await fresh.getByText("收藏与历史").click();
+    await expect(button(fresh, "批量")).toBeVisible();
+    await readyDesk(fresh, 15000);
+    await button(fresh, "收藏").click();
     await expect(fresh.getByRole("dialog")).toContainText("保存时快照");
     await fresh.getByText("按原输入重查").click();
     await expect(fresh.locator("article h2[lang=ja]")).toHaveText("カワビタキ");
