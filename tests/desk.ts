@@ -3,10 +3,9 @@ export const deskURL = process.env.BIRDLATE_TEST_URL || "/";
 export const button = (p: Page, name: string) =>
   p.getByRole("button", { name, exact: true });
 export async function readyDesk(p: Page, timeout = 60000) {
-  await expect(p.locator("footer summary").first()).toContainText(
-    "✓ 离线就绪",
-    { timeout },
-  );
+  await expect(p.locator("[data-offline-status]")).toContainText("✓ 离线就绪", {
+    timeout,
+  });
 }
 export async function closeDesk(p: Page) {
   await p

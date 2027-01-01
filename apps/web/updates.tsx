@@ -99,19 +99,8 @@ export function Updates({
   }
   return (
     <section className={s.updates}>
-      <h3>离线包与更新</h3>
-      <label>
-        <input
-          type="checkbox"
-          checked={auto}
-          onChange={(e) => save({ checkUpdates: e.target.checked })}
-        />
-        启动时自动检查同源数据清单
-      </label>
-      <p>
-        关闭后只在手动检查时读取清单。首装、手动下载及浏览器的应用更新独立进行。
-      </p>
-      <div className={s.flex}>
+      <h3>安装与更新</h3>
+      <div className={s.offlineActions}>
         <button disabled={busy || reading} onClick={() => void read()}>
           检查数据更新
         </button>
@@ -171,14 +160,28 @@ export function Updates({
             </div>
           )}
           {low && <p role="alert">空间不足，请先释放设备空间。</p>}
-          <div className={s.flex}>
-            <button disabled={busy || low} onClick={install}>
+          <div className={s.offlineActions}>
+            <button data-confirm disabled={busy || low} onClick={install}>
               {preview.file ? "确认导入" : "确认下载安装"}
             </button>
             <button onClick={reset}>关闭预览</button>
           </div>
         </div>
       )}
+      <details className={s.updatePolicy}>
+        <summary>自动检查更新 · {auto ? "开启" : "关闭"}</summary>
+        <label>
+          <input
+            type="checkbox"
+            checked={auto}
+            onChange={(e) => save({ checkUpdates: e.target.checked })}
+          />
+          启动时自动检查同源数据清单
+        </label>
+        <p>
+          关闭后只在手动检查时读取清单。首装、手动下载及浏览器的应用更新独立进行。
+        </p>
+      </details>
     </section>
   );
 }

@@ -916,156 +916,151 @@ function App() {
           <small>更改查询条件会清除批量结果，保留鸟单原文。</small>
         )}
         <div hidden={page !== groups[5]}>
-          <div className={styles.management}>
-            <footer>
-              <details>
-                <summary>
-                  {ready && offline && !error ? "✓ 离线就绪" : "离线未就绪"} ·
-                  数据包 · {pack?.version ?? "尚未验证"}
-                </summary>
+          <div className={styles.offlineSettings}>
+            <div className={styles.offlineSummary}>
+              <p data-offline-status role="status">
+                {ready && offline && !error ? "✓ 离线就绪" : "离线未就绪"}
+              </p>
+              <p>{pack ? "当前数据包 · " + pack.version : "尚未验证数据包"}</p>
+              {!offline && <button onClick={retry}>重试应用自检</button>}
+            </div>
+            {phase && (
+              <p role="status">
+                {phase} ·{" "}
+                {Math.min(100, Math.floor((loaded / meta.size) * 100))}%{" "}
+                <progress value={loaded} max={meta.size} />
+                {loaded < meta.size && (
+                  <button
+                    disabled={phase === "正在准备"}
+                    onClick={() => manage("cancel")}
+                  >
+                    取消
+                  </button>
+                )}
+              </p>
+            )}
+            {status && <p role="status">{status}</p>}
+            {problem && (
+              <p role="alert">
+                {problem} · {ready ? "当前包仍可查询" : "当前包无法查询"}
+              </p>
+            )}
+            <Updates
+              worker={worker}
+              active={pack}
+              busy={!!phase}
+              favorites={personal.lib.favorites}
+            />
+            <details className={styles.offlineGroup} open={error || undefined}>
+              <summary>恢复与回退</summary>
+              <p>校验或重新下载数据。回退会切换到上一副本，个人快照会保留。</p>
+              <div className={styles.offlineActions}>
+                <button
+                  disabled={!!phase}
+                  onClick={() => {
+                    check();
+                    manage("verify");
+                  }}
+                >
+                  完整校验
+                </button>
+                <button disabled={!!phase} onClick={() => manage("install")}>
+                  {state.active?.version === meta.version
+                    ? "重新下载"
+                    : state.active?.version === "dual-7"
+                      ? "恢复内置 " + meta.version
+                      : "安装更新"}{" "}
+                  · {(meta.size / 1e6).toFixed(2)} MB
+                </button>
+                {state.previous && (
+                  <button disabled={!!phase} onClick={() => manage("rollback")}>
+                    回退到 {state.previous.version} · 上一副本
+                  </button>
+                )}
+                <button onClick={() => location.reload()}>
+                  重新加载并自检
+                </button>
+              </div>
+            </details>
+            <details className={styles.offlineGroup}>
+              <summary>版本、覆盖与诊断</summary>
+              <p>
+                持久化存储 · {persist} ·
+                主屏幕入口请另行自检，断网关闭后重开试查。
+              </p>
+              <p>
+                应用 0.17 · <span data-shell={shell}>应用缓存{shell}</span> ·{" "}
+                {ready ? "本地查询通过" : "查询待验证"}
+              </p>
+              <p>
+                AviList v2026 · 英文和学名 11,172 种，
+                {[meta.version, "dual-7"].includes(
+                  state.active?.version ?? "",
+                ) ? (
+                  <>
+                    IOC 15.1 等范围 {meta.supplements.equal} 种，中文补名{" "}
+                    {meta.supplements.zh} 种，日文补名 {meta.supplements.ja} 种
+                  </>
+                ) : (
+                  <>
+                    旧包 · 已核等范围{" "}
+                    {ledger.groups.filter((g) => g.equal && g.complete).length}{" "}
+                    种
+                  </>
+                )}
+                <br />
+                IOC 15.1 · GBIF · 英文和学名 11,250 种，中文 11,208 种，日文
+                10,704 种
+              </p>
+              <p>
+                GBIF 归档标注 15.2，实际分类序列与 IOC 15.1 相符，和官方 15.2
+                主表有差异。概念对照 © 2025 Denis Lepage ·{" "}
+                <a href="https://avibase.bsc-eoc.org/avibase_data_bibliographic_2025_v1.jsp">
+                  Avibase 2025 v1
+                </a>{" "}
+                ·{" "}
+                <a href="https://creativecommons.org/licenses/by-nc/4.0/">
+                  CC BY-NC 4.0
+                </a>
+                ，仅限非商业用途。
+              </p>
+              {state.active && ready && (
                 <p>
-                  持久化存储 · {persist} ·
-                  主屏幕入口请另行自检，断网关闭后重开试查。
+                  当前 {state.active.version} ·{" "}
+                  {state.active.installed
+                    ? new Date(state.active.installed).toLocaleString()
+                    : "从 0.4 保留"}{" "}
+                  · 摘要 {state.active.sha.slice(0, 12)}
                 </p>
-                <div className={styles.pack}>
-                  <p>
-                    应用 0.17 · <span data-shell={shell}>应用缓存{shell}</span>{" "}
-                    · {ready ? "本地查询通过" : "查询待验证"}
-                  </p>
-                  {!offline && <button onClick={retry}>重试应用自检</button>}
-                  <p>
-                    AviList v2026 · 英文和学名 11,172 种，
-                    {[meta.version, "dual-7"].includes(
-                      state.active?.version ?? "",
-                    ) ? (
-                      <>
-                        IOC 15.1 等范围 {meta.supplements.equal} 种，中文补名{" "}
-                        {meta.supplements.zh} 种，日文补名 {meta.supplements.ja}{" "}
-                        种
-                      </>
-                    ) : (
-                      <>
-                        旧包 · 已核等范围{" "}
-                        {
-                          ledger.groups.filter((g) => g.equal && g.complete)
-                            .length
-                        }{" "}
-                        种
-                      </>
-                    )}
-                    <br />
-                    IOC 15.1 · GBIF · 英文和学名 11,250 种，中文 11,208 种，日文
-                    10,704 种
-                  </p>
-                  <p>
-                    GBIF 归档标注 15.2，实际分类序列与 IOC 15.1 相符，和官方
-                    15.2 主表有差异。概念对照 © 2025 Denis Lepage ·{" "}
-                    <a href="https://avibase.bsc-eoc.org/avibase_data_bibliographic_2025_v1.jsp">
-                      Avibase 2025 v1
-                    </a>{" "}
-                    ·{" "}
-                    <a href="https://creativecommons.org/licenses/by-nc/4.0/">
-                      CC BY-NC 4.0
-                    </a>
-                    ，仅限非商业用途。
-                  </p>
-                  {state.active && ready && (
-                    <p>
-                      当前 {state.active.version} ·{" "}
-                      {state.active.installed
-                        ? new Date(state.active.installed).toLocaleString()
-                        : "从 0.4 保留"}{" "}
-                      · 摘要 {state.active.sha.slice(0, 12)}
-                    </p>
-                  )}
-                  <p>
-                    内置下载 {meta.version} · {meta.chunks.length} 块 ·{" "}
-                    {(meta.size / 1e6).toFixed(2)} MB。名称来源与分类分开检索。
-                  </p>
-                  {phase && ready && (
-                    <p role="status">
-                      {phase} ·{" "}
-                      {Math.min(100, Math.floor((loaded / meta.size) * 100))}%{" "}
-                      <progress value={loaded} max={meta.size} />
-                      {loaded < meta.size && (
-                        <button
-                          disabled={phase === "正在准备"}
-                          onClick={() => manage("cancel")}
-                        >
-                          取消
-                        </button>
-                      )}
-                    </p>
-                  )}
-                  {status && <p role="status">{status}</p>}
-                  {problem && ready && (
-                    <p role="alert">{problem} · 当前包仍可查询</p>
-                  )}
-                  <div className={styles.flex}>
-                    <button
-                      disabled={!!phase}
-                      onClick={() => {
-                        check();
-                        manage("verify");
-                      }}
-                    >
-                      完整校验
-                    </button>
-                    <button
-                      disabled={!!phase}
-                      onClick={() => manage("install")}
-                    >
-                      {state.active?.version === meta.version
-                        ? "重新下载"
-                        : state.active?.version === "dual-7"
-                          ? "恢复内置 " + meta.version
-                          : "安装更新"}{" "}
-                      · {(meta.size / 1e6).toFixed(2)} MB
-                    </button>
-                    {state.previous && (
-                      <button
-                        disabled={!!phase}
-                        onClick={() => manage("rollback")}
-                      >
-                        回退到 {state.previous.version} · 上一副本
-                      </button>
-                    )}
-                    <button onClick={() => location.reload()}>
-                      重新加载并自检
-                    </button>
-                  </div>
-                  <Updates
-                    worker={worker}
-                    active={pack}
-                    busy={!!phase}
-                    favorites={personal.lib.favorites}
-                  />
-                </div>
-                <p>
-                  IOU (2026) ·{" "}
-                  <a href="https://doi.org/10.48580/d4g8">
-                    IOC World Bird List 15.1 via GBIF
-                  </a>{" "}
-                  ·{" "}
-                  <a href="https://creativecommons.org/licenses/by/4.0/">
-                    CC BY 4.0
-                  </a>{" "}
-                  · 提取种级名称并索引，中文并列项用 ／ 分隔。
-                  <br />
-                  AviList Core Team. 2026.{" "}
-                  <a href="https://www.avilist.org/checklist/v2026/">
-                    AviList: The Global Avian Checklist, v2026
-                  </a>{" "}
-                  ·{" "}
-                  <a href="https://creativecommons.org/licenses/by/4.0/">
-                    CC BY 4.0
-                  </a>{" "}
-                  · © 2026 AviList Core Team。提取全部种级行，转换为 JSON
-                  并建立检索索引。跨表补名仅采用已核等范围的 IOC 原名。
-                </p>
-              </details>
-            </footer>
-            <details>
+              )}
+              <p>
+                内置下载 {meta.version} · {meta.chunks.length} 块 ·{" "}
+                {(meta.size / 1e6).toFixed(2)} MB。名称来源与分类分开检索。
+              </p>
+              <p>
+                IOU (2026) ·{" "}
+                <a href="https://doi.org/10.48580/d4g8">
+                  IOC World Bird List 15.1 via GBIF
+                </a>{" "}
+                ·{" "}
+                <a href="https://creativecommons.org/licenses/by/4.0/">
+                  CC BY 4.0
+                </a>{" "}
+                · 提取种级名称并索引，中文并列项用 ／ 分隔。
+                <br />
+                AviList Core Team. 2026.{" "}
+                <a href="https://www.avilist.org/checklist/v2026/">
+                  AviList: The Global Avian Checklist, v2026
+                </a>{" "}
+                ·{" "}
+                <a href="https://creativecommons.org/licenses/by/4.0/">
+                  CC BY 4.0
+                </a>{" "}
+                · © 2026 AviList Core Team。提取全部种级行，转换为 JSON
+                并建立检索索引。跨表补名仅采用已核等范围的 IOC 原名。
+              </p>
+            </details>
+            <details className={styles.offlineGroup}>
               <summary>
                 本机中日名称 ·{" "}
                 {sparse ? "已安装" : layerError ? "读取失败" : "未安装"}
@@ -1098,7 +1093,6 @@ function App() {
               <label>
                 选择 eBird 工作簿
                 <input
-                  style={{ maxWidth: "100%" }}
                   type="file"
                   disabled={busy}
                   accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -1142,8 +1136,8 @@ function App() {
                   {remove ? "确认移除名称" : "移除本机名称"}
                 </button>
               )}
-              <p role="status">{layerStatus}</p>
             </details>
+            {layerStatus && <p role="status">{layerStatus}</p>}
           </div>
         </div>
         <div hidden={page !== "批量查名"}>

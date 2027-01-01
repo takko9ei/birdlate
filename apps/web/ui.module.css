@@ -1932,3 +1932,89 @@
     border-top: 0;
   }
 }
+
+.field .offlineSettings {
+  overflow-wrap: anywhere;
+}
+
+.field .offlineSummary {
+  padding-block: 4px 12px;
+}
+
+.field .offlineSummary p {
+  margin: 0;
+}
+
+.field .offlineSummary [data-offline-status] {
+  font-weight: 650;
+}
+
+.field .offlineSummary p + p,
+.field .offlineSettings .updatePolicy p {
+  color: var(--sub);
+}
+
+.field .offlineSettings .updates {
+  padding-block: 12px 4px;
+  margin: 0;
+}
+
+.field .offlineSettings h3 {
+  margin: 0;
+  font-size: inherit;
+  color: var(--ink);
+}
+
+.field .offlineGroup {
+  border-top: 1px solid var(--line);
+  padding-block: 4px;
+}
+
+.field .offlineGroup > summary {
+  color: var(--ink);
+  font-size: inherit;
+}
+
+.field .offlineSettings button {
+  background: transparent;
+  color: var(--green);
+  min-inline-size: 44px;
+  border-radius: var(--curve-control);
+}
+
+.field .offlineSettings button[data-confirm]:enabled {
+  background: var(--green);
+  color: var(--surface);
+}
+
+.field .offlineSettings input[type="file"] {
+  display: block;
+  min-height: 44px;
+  max-width: 100%;
+}
+
+.field .offlineSettings input::file-selector-button {
+  font: inherit;
+  color: var(--green);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: var(--curve-control);
+  min-height: 44px;
+  padding-inline: 10px;
+  margin-inline-end: 8px;
+  cursor: pointer;
+}
+
+.field .offlineSettings label:has(input[type="file"]) {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  margin-block: 6px;
+}
+
+.field .offlineActions {
+  display: flex;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}

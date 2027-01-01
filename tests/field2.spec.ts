@@ -11,10 +11,9 @@ test("field desk • offline navigation, languages, evidence and reach", async (
     p.screenshot({ path: info.outputPath(name + ".png") });
   const btn = (name: string) => p.getByRole("button", { name, exact: true });
   await p.goto(url);
-  await expect(p.locator("footer summary").first()).toContainText(
-    "✓ 离线就绪",
-    { timeout: 60000 },
-  );
+  await expect(p.locator("[data-offline-status]")).toContainText("✓ 离线就绪", {
+    timeout: 60000,
+  });
   await context.setOffline(true);
   await p.reload();
   const box = p.getByRole("searchbox"),
@@ -142,10 +141,9 @@ test("desktop drag, selection, presets, source controls, reflow and axe", async 
   test.setTimeout(150000);
   p.setDefaultTimeout(10000);
   await p.goto(process.env.BIRDLATE_TEST_URL || "/");
-  await expect(p.locator("footer summary").first()).toContainText(
-    "✓ 离线就绪",
-    { timeout: 60000 },
-  );
+  await expect(p.locator("[data-offline-status]")).toContainText("✓ 离线就绪", {
+    timeout: 60000,
+  });
   const btn = (name: string) => p.getByRole("button", { name, exact: true });
   const input = p.getByRole("searchbox");
   await p.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
@@ -232,7 +230,7 @@ test("desktop drag, selection, presets, source controls, reflow and axe", async 
   await expect(input).toHaveValue("マガモ");
   await btn("设置").click();
   await btn("数据与离线").click();
-  await expect(p.locator("footer summary").first()).toBeVisible();
+  await expect(p.locator("[data-offline-status]")).toBeVisible();
   await btn("关闭").click();
   await p.setViewportSize({ width: 320, height: 700 });
   await p.evaluate(() => (document.documentElement.style.fontSize = "200%"));
