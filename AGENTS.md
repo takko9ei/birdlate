@@ -1,7 +1,8 @@
 # BirdLate
+个人离线观鸟工具。保护原文、版内 ID、出处与快照。同名不推定等价，严格模式禁补名，未决不作确定输出。禁止追踪、泄露个人或受限资料。实测并报未验项，未经授权不部署。
 
-每轮界面工作先读 PRODUCT.md、DESIGN.md 与 docs/DESIGN-AUDIT.md。项目技能为 Impeccable 4.13.22，入口 .agents/skills/impeccable/SKILL.md，参考文件位于同目录 reference/。新会话在仓库根目录用 /skills 或输入 $ 检查发现情况。若未注册，手动读取入口与对应参考文件，并注明执行方式。
-
-首次校验 python3 tools/design_setup.py。仅首次需要引擎时显式运行 python3 tools/design_setup.py --engine。所有技能 CLI 步骤一律使用 tools/design 包装器，包括 tools/design context。保持离线、遥测关闭，不安装全局技能、钩子或上传内容。技能流程用 $impeccable init 初始化，已有文档先审阅再增量维护。
-
-按任务使用 $impeccable critique 和 $impeccable audit，随后按优先级选择 distill、quieter、clarify、adapt、polish。用生产入口在桌面和手机宽度实际操作、截图、复审，说明未测项。不得提交私人数据或审查截图。保持分类范围、严格模式、出处、离线、个人库与键盘可访问性。不要自动部署。上游技能许可仅适用于相应材料，项目仍为 UNLICENSED。
+## 仅 UI/UX
+纯数据、逻辑和工具维护跳过。界面任务用 Impeccable 4.13.22（.agents/skills/impeccable/SKILL.md，未注册则手动执行并注明）。
+- 复用上下文，每会话首次需要时运行 tools/design context，不重复 init。按需补读 PRODUCT.md 产品约束、DESIGN.md 现行规范、docs/DESIGN-AUDIT.md 证据与待修项。
+- 按需选 reference/ 指引。小改看对应状态或 clarify，编辑 UI 前读 craft-floor。结构改版结合三份资料与截图做 critique/audit，再选 distill、quieter、adapt、polish。生产入口测桌面和手机，验键盘、触控、可访问性、离线和异常，不提交私人截图。
+- CLI 均经 tools/design，含改后 detect。离线、无遥测、不装钩子。首次校验 python3 tools/design_setup.py，仅显式加 --engine 安装修复本地引擎。失败则报告并直读资料。上游许可仅及对应材料。
