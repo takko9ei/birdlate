@@ -2,6 +2,8 @@ import { button, closeDesk, readyDesk, readyPack, settingsDesk } from "./desk";
 import { test, expect } from "@playwright/test";
 import { site } from "./local-site";
 import { resolve } from "node:path";
+const currentRoot = () =>
+  resolve(process.env.NEXT_ROOT_DIST ?? process.env.SITE_DIR ?? "apps/web/dist");
 test("0.4 real offline install, 0.7 upgrade and disconnected rollback", async ({
   context,
   page,
@@ -25,7 +27,7 @@ test("0.4 real offline install, 0.7 upgrade and disconnected rollback", async ({
     const old = await context.newPage();
     await old.goto(url);
     await old.getByRole("searchbox").fill("未完成的输入");
-    config.root = resolve(process.env.SITE_DIR ?? "apps/web/dist");
+    config.root = currentRoot();
     const entry = await page.locator("script[type=module]").getAttribute("src");
     await page.evaluate(async (early) => {
       const r = await navigator.serviceWorker.ready;
@@ -112,7 +114,7 @@ test("0.6 favorite survives offline shell handoff", async ({
     await page.getByRole("searchbox").fill("红尾水鸲");
     await page.getByRole("button", { name: "收藏此鸟", exact: true }).click();
     await expect(page.getByText("已收藏 · 取消")).toBeVisible();
-    config.root = resolve(process.env.SITE_DIR ?? "apps/web/dist");
+    config.root = currentRoot();
     await page.evaluate(async () => {
       const reg = await navigator.serviceWorker.ready;
       const changed = new Promise<void>((resolve) =>

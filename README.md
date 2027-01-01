@@ -66,7 +66,11 @@ git archive 1ca3e07d5a60169acbb69de29266887cd2caca8d | tar -x -C "$base"
 LEGACY_DIST="$base/apps/web/dist" npm run e2e -- --project chromium --project webkit --workers 1
 ```
 
-若没有 LEGACY_DIST，Playwright 明确跳过两个引擎的旧版升级用例。测试只在独立上下文写入合成损坏数据，本地 HTTP 测试服务器仅监听 127.0.0.1。
+旧版构建缺失时，对应用例会明确跳过。测试在独立浏览器上下文写入合成损坏数据，本地 HTTP 测试服务器只监听 127.0.0.1。
+
+新旧同源交接由 `tests/handoff.spec.ts` 验证。将 R26 稳定版 `13565c5` 和新 Pages 构建分别放到两个父目录的 `birdlate/` 下，设置 `STABLE_SITE`、`NEXT_SITE` 为对应父目录。测试在同一地址先安装旧应用并创建收藏与历史，再切换构建，等候 Service Worker 接管，断网重开验证原数据。
+
+测试 Pages 构建时可用 `BIRDLATE_TEST_URL` 指向实际的本地 `/birdlate/` 入口。在使用独立 HTTP 夹具的用例中，`SITE_DIR` 指向静态入口的父目录，`SITE_BASE=/birdlate/` 指定项目路径。合成名称来源只在独立的 `tests/sparse-vite.config.ts` 构建中受信，正常构建使用正式来源摘要。
 
 完整 Git bundle 可用 `git clone birdlate.bundle restored` 恢复；增量 bundle 按随包说明从对应基线恢复。数据依据见 [来源台账](docs/SOURCES.md)。
 
