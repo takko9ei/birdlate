@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>BirdLate · 查名动线实验</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f7f7f0;
+      --ink: #172d26;
+      --accent: #185343;
+      --line: #ccd8ce;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #131d19;
+        --ink: #f7f7f0;
+        --accent: #a3dec6;
+        --line: #465950;
+      }
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: auto;
+      padding: 0 16px;
+      max-width: 800px;
+      background: var(--bg);
+      color: var(--ink);
+      font: 1rem/1.5 system-ui;
+    }
+    header,
+    nav,
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 12px 0;
+    }
+    strong {
+      font:
+        bold 1.4rem Georgia,
+        serif;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    i {
+      width: 34px;
+      height: 34px;
+      background: var(--accent);
+      mask: url(../../apps/web/brand/1.svg) center/contain no-repeat;
+    }
+    input,
+    button {
+      font: inherit;
+      color: var(--accent);
+      background: transparent;
+      border: none;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0;
+      cursor: pointer;
+    }
+    input {
+      width: 100%;
+      font-size: 1.22rem;
+      color: var(--ink);
+      border-bottom: 2px solid var(--accent);
+      cursor: text;
+      padding: 8px 0;
+    }
+    input::placeholder {
+      color: inherit;
+      opacity: 0.72;
+    }
+    header button {
+      margin-left: auto;
+    }
+    small,
+    footer {
+      font-size: 0.875rem;
+    }
+    h2 {
+      margin: 0;
+      font:
+        500 1.55rem/1.32 Georgia,
+        "Songti SC",
+        serif;
+      overflow-wrap: anywhere;
+      text-wrap: pretty;
+    }
+    [lang="la"] {
+      font-style: italic;
+    }
+    section {
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 4px 16px;
+    }
+    section small {
+      grid-column: 1/-1;
+    }
+    .actions {
+      gap: 8px;
+    }
+    footer {
+      padding-block: 12px;
+      color: var(--accent);
+    }
+    a {
+      color: inherit;
+    }
+    aside {
+      padding: 8px 0;
+      background: var(--bg);
+    }
+    dialog {
+      width: min(92vw, 480px);
+      color: inherit;
+      background: var(--bg);
+      border: 1px solid var(--line);
+    }
+    dialog::backdrop {
+      background: #10221e66;
+    }
+    dialog h2 {
+      font-size: 2.6rem;
+    }
+    [aria-pressed="true"] {
+      font-weight: bold;
+      text-decoration: underline;
+      text-underline-offset: 7px;
+    }
+    .B aside {
+      position: sticky;
+      bottom: 0;
+      margin-top: auto;
+      border-top: 1px solid var(--line);
+    }
+    .B {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+    }
+    .C section {
+      display: block;
+      padding-block: 32px;
+    }
+    .C h2 {
+      font-size: clamp(2rem, 8vw, 4rem);
+      margin-block: 20px;
+    }
+    @media (max-width: 420px) {
+      section {
+        display: block;
+      }
+      .actions {
+        min-height: 44px;
+      }
+      section {
+        padding: 6px 0;
+      }
+      .B section {
+        display: grid;
+      }
+      .B .actions {
+        display: grid;
+        gap: 0;
+      }
+    }
+    @media (min-width: 850px) {
+      .B,
+      .C {
+        display: grid;
+        max-width: 1032px;
+        grid-template-columns: 280px 1fr;
+        column-gap: 56px;
+        align-content: start;
+      }
+      header {
+        grid-column: 1/-1;
+        margin-bottom: 24px;
+      }
+      .B aside,
+      .C aside {
+        grid-area: 2/1;
+        position: static;
+        align-self: start;
+        margin: 0;
+      }
+      main {
+        grid-area: 2/2;
+      }
+      .C aside button {
+        display: none;
+      }
+      section {
+        grid-template-columns: 8rem 1fr auto;
+        min-height: 84px;
+      }
+      section small {
+        grid-column: auto;
+      }
+    }
+  </style>
+  <body>
+    <header>
+      <strong><i></i>BirdLate</strong><small>AviList v2026</small>
+    </header>
+    <aside>
+      <input
+        aria-label="查鸟名"
+        placeholder="查鸟名，例如 マガモ"
+        type="search"
+        autocomplete="off"
+      />
+    </aside>
+    <main>
+      <nav></nav>
+      <div id="answer"></div>
+      <footer aria-live="polite"></footer>
+    </main>
+    <dialog>
+      <h2></h2>
+      <button>关闭</button>
+    </dialog>
+    <script type="module">
+      const mode = new URLSearchParams(location.search).get("mode") || "A";
+      const $ = (s) => document.querySelector(s),
+        input = $("input"),
+        aside = $("aside"),
+        answer = $("#answer"),
+        note = $("footer");
+      const data = [
+        ["绿头鸭 ／ 綠頭鴨", "マガモ", "Mallard", "Anas platyrhynchos"],
+        [
+          "普通翠鸟 ／ 普通翠鳥",
+          "カワセミ",
+          "Common Kingfisher",
+          "Alcedo atthis",
+        ],
+      ];
+      const langs = ["中文", "日本語", "English", "学名"],
+        codes = ["zh", "ja", "en", "la"];
+      document.body.className = mode;
+      function button(el, title, action) {
+        const b = document.createElement("button");
+        b.textContent = title;
+        b.onclick = action;
+        el.append(b);
+        return b;
+      }
+      function menu(el) {
+        for (const t of ["鸟单", "记录", "设置"])
+          button(el, t, () => {
+            note.textContent = t + " · 此原型只测试查名路径";
+          });
+      }
+      if (mode === "A") {
+        const nav = document.createElement("nav");
+        aside.append(nav);
+        menu(nav);
+        nav.hidden = true;
+        nav.style.display = "none";
+        button($("header"), "工具", () => {
+          nav.hidden = !nav.hidden;
+          nav.style.display = nav.hidden ? "none" : "flex";
+        });
+      }
+      if (mode === "B") {
+        document.body.append(aside);
+        const nav = document.createElement("nav");
+        aside.append(nav);
+        menu(nav);
+      }
+      let selected = 1;
+      if (mode === "C") {
+        const search = button(aside, "查另一个鸟名", () => {
+          input.hidden = false;
+          input.focus();
+          input.select();
+        });
+        langs.forEach((l, j) =>
+          button($("nav"), l, () => {
+            selected = j;
+            render();
+          }),
+        );
+      }
+      $("dialog button").onclick = () => $("dialog").close();
+      function render() {
+        const q = input.value.trim().toLowerCase();
+        const row = data.find((r) =>
+          r.some((t) => t.split(" ／ ").some((n) => n.toLowerCase() === q)),
+        );
+        answer.replaceChildren();
+        note.replaceChildren();
+        if (mode === "C") {
+          input.hidden =
+            !!row && innerWidth < 850 && document.activeElement !== input;
+          $("nav")
+            .querySelectorAll("button")
+            .forEach((b, j) =>
+              b.setAttribute("aria-pressed", String(j === selected)),
+            );
+        }
+        if (!row) {
+          note.textContent = q ? "仅供动线试用，收录两种。" : "试查　";
+          data.forEach((r) =>
+            button(note, r[1], () => {
+              input.value = r[1];
+              render();
+            }),
+          );
+          return;
+        }
+        row.forEach((t, j) => {
+          if (mode === "C" && selected !== j) return;
+          const s = document.createElement("section");
+          s.innerHTML = '<small></small><h2></h2><div class="actions"></div>';
+          const h = s.querySelector("h2");
+          h.lang = codes[j];
+          h.textContent = t;
+          s.querySelector("small").textContent =
+            langs[j] +
+            (j === 0
+              ? " · IOC 等范围补名，地区未分"
+              : j === 1
+                ? " · IOC 等范围补名"
+                : "");
+          const actions = s.lastChild;
+          button(actions, "复制", async () => {
+            try {
+              await navigator.clipboard.writeText(t);
+              note.textContent = "已复制 " + langs[j];
+            } catch {
+              note.textContent = "请选中原文复制";
+            }
+          }).setAttribute("aria-label", "复制" + langs[j]);
+          button(actions, "放大", () => {
+            $("dialog h2").textContent = t;
+            $("dialog h2").lang = codes[j];
+            $("dialog").showModal();
+          }).setAttribute("aria-label", "放大" + langs[j]);
+          answer.append(s);
+        });
+        note.innerHTML =
+          '<a href="../../apps/web/public/DATA-NOTICE.txt">名称与范围依据</a> · 双物种动线试验';
+      }
+      input.oninput = (e) => {
+        if (!e.isComposing) render();
+      };
+      input.oncompositionend = render;
+      input.onkeydown = (e) => {
+        if (e.key === "Enter" && !e.isComposing && mode === "C") {
+          input.blur();
+          render();
+        }
+      };
+      render();
+    </script>
+  </body>
+</html>
