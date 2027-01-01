@@ -1,14 +1,15 @@
+import { button, deskURL, readyDesk, settingsDesk } from "./desk";
 import { test, expect } from "@playwright/test";
 test("field reflow, accessible controls and keyboard return", async ({
   page: p,
   context,
   browserName,
-}) => {
+}, info) => {
   test.setTimeout(120000);
   const chromium = browserName === "chromium";
   await p.setViewportSize({ width: 390, height: 844 });
-  await p.goto("/");
-  await expect(p.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
+  await p.goto(deskURL);
+  await readyDesk(p);
   await context.setOffline(true);
   await p.addScriptTag({ path: "node_modules/axe-core/axe.min.js" });
   const audit = async (name: string) => {
@@ -68,7 +69,7 @@ test("field reflow, accessible controls and keyboard return", async ({
     await layout();
     if (chromium)
       await p.screenshot({
-        path: "docs/field-" + width + ".png",
+        path: info.outputPath("field-" + width + ".png"),
         fullPage: true,
       });
     expect
@@ -77,17 +78,25 @@ test("field reflow, accessible controls and keyboard return", async ({
     await p.evaluate(() => (document.documentElement.style.fontSize = "200%"));
     await layout();
     if (chromium && width === 360)
-      await p.screenshot({ path: "docs/large-360.png", fullPage: true });
+      await p.screenshot({
+        path: info.outputPath("large-360.png"),
+        fullPage: true,
+      });
     await p.evaluate(() => (document.documentElement.style.fontSize = ""));
   }
   await p.setViewportSize({ width: 390, height: 844 });
-  await p.getByText(/搜索范围/).click();
+  await settingsDesk(p, "分类体系与名录");
   await layout();
   await p.getByLabel("目标名录").focus();
   await p.keyboard.press("Tab");
-  await p.getByLabel(/严格模式/).focus();
   await p.keyboard.press("Escape");
   await expect(p.getByLabel("目标名录")).toBeHidden();
+  await expect(button(p, "设置")).toBeFocused();
+  await settingsDesk(p, "来源、地区与匹配");
+  await p.getByLabel(/严格模式/).focus();
+  await p.keyboard.press("Escape");
+  await expect(p.getByLabel(/严格模式/)).toBeHidden();
+  await expect(button(p, "设置")).toBeFocused();
   await zoom.click();
   const d = p.getByRole("dialog", { name: "大字交流" });
   await expect(d.locator("h1")).toHaveText("カワビタキ");
@@ -109,7 +118,7 @@ test("field reflow, accessible controls and keyboard return", async ({
   await expect(input).toBeFocused();
   await input.fill("红尾水鸲");
   await expect(zoom).toBeVisible();
-  await p.getByText("批量查名", { exact: true }).click();
+  await button(p, "批量").click();
   await p.getByLabel("批量原文").fill("かわびたき\nMallard\n未知");
   await p.getByText("查询鸟单").click();
   await expect(p.locator("tbody tr")).toHaveCount(3);

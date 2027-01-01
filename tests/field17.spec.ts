@@ -1,24 +1,27 @@
+import {
+  button,
+  closeDesk,
+  deskURL,
+  listDesk,
+  readyDesk,
+  settingsDesk,
+} from "./desk";
 import { test, expect } from "@playwright/test";
 test("real session examples, palettes and field controls", async ({
   page: p,
   context,
 }, info) => {
   test.setTimeout(125000);
-  const url = process.env.PAGES_TEST
-    ? (process.env.BIRDLATE_TEST_URL ?? "http://127.0.0.1:4189/birdlate/")
-    : "/";
-  await p.goto(url);
+  await p.goto(deskURL);
   const icon = await p.locator('link[rel="icon"]').getAttribute("href");
   expect(icon).toBe(new URL("tab.png", p.url()).pathname);
   const response = await p.request.get(new URL(icon!, p.url()).href);
   expect(response.ok()).toBeTruthy();
   expect(response.headers()["content-type"]).toContain("image/png");
-  await expect(p.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
+  await readyDesk(p);
   await context.setOffline(true);
   const input = p.getByRole("searchbox", { name: "搜索鸟名" }),
-    examples = p.locator("article button"),
-    list = p.getByLabel("查询名录"),
-    group = p.getByRole("group", { name: "显示名称" });
+    examples = p.locator("article button");
   const get = async () => {
     await expect(examples).toHaveCount(3, { timeout: 15000 });
     return [
@@ -36,33 +39,37 @@ test("real session examples, palettes and field controls", async ({
       expect(
         await p.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(width);
+      await expect(
+        p.getByRole("button", { name: "显示语言与顺序" }),
+      ).toBeHidden();
+      await expect(
+        p.getByRole("button", { name: /本机中日名称/ }),
+      ).toBeHidden();
+      await settingsDesk(p, "显示语言与顺序");
+      const targets = p.getByRole("dialog").getByRole("button");
       expect(
-        await group
-          .locator("button")
-          .evaluateAll((bs) =>
-            bs.every(
-              (b) =>
-                b.getBoundingClientRect().width >= 44 &&
-                b.getBoundingClientRect().height >= 44,
-            ),
-          ),
+        await targets.evaluateAll((buttons) =>
+          buttons.every((b) => {
+            const rect = b.getBoundingClientRect();
+            return rect.width >= 44 && rect.height >= 44;
+          }),
+        ),
       ).toBe(true);
-      const bottom = await p.getByText(/本机中日名称 · 未安装/).boundingBox();
-      expect(bottom!.y + bottom!.height).toBeGreaterThan(790);
+      await closeDesk(p);
       await p.screenshot({
         path: info.outputPath(width + colorScheme + ".png"),
       });
     }
   }
-  const fold = group.locator("button").first();
-  await fold.focus();
-  await fold.press("Space");
-  await expect(group.locator("button")).toHaveCount(1);
-  await fold.press("Enter");
-  const en = group.getByRole("button", { name: "English" });
-  await en.click();
-  await expect(en).toHaveAttribute("aria-pressed", "false");
-  await en.click();
+  await settingsDesk(p, "显示语言与顺序");
+  await expect(button(p, "＋ English")).toBeHidden();
+  await button(p, "移除English").press("Space");
+  const add = button(p, "＋ 添加语言");
+  await expect(add).toHaveAttribute("aria-expanded", "false");
+  await add.press("Enter");
+  await button(p, "＋ English").click();
+  await expect(button(p, "移除English")).toBeVisible();
+  await closeDesk(p);
   expect(await get()).toEqual(start);
   await p.keyboard.press("Control+k");
   await expect(input).toBeFocused();
@@ -72,13 +79,13 @@ test("real session examples, palettes and field controls", async ({
     await input.clear();
     expect(await get()).toEqual(start);
   }
-  await list.selectOption("ioc");
+  await listDesk(p, "ioc");
   const other = await get();
   expect(other).not.toEqual(start);
   await examples.first().click();
   await expect(p.locator("article h2[lang=la]")).toBeVisible();
   await input.clear();
-  await list.selectOption("av");
+  await listDesk(p, "av");
   await expect(input).toHaveAttribute("placeholder", start[0]!);
   await p.reload();
   expect(await get()).toEqual(start);

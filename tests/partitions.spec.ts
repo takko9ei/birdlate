@@ -1,3 +1,4 @@
+import { button, closeDesk, deskURL, readyDesk, settingsDesk } from "./desk";
 import { test, expect } from "@playwright/test";
 test("offline reference records, containment, overlap, no automatic translation", async ({
   page,
@@ -5,18 +6,18 @@ test("offline reference records, containment, overlap, no automatic translation"
   browserName,
 }) => {
   test.setTimeout(125000);
-  const url = process.env.PAGES_TEST ? "http://127.0.0.1:4189/birdlate/" : "/";
+  const url = deskURL;
   await page.setViewportSize({
     width: browserName === "webkit" ? 390 : 1280,
     height: 844,
   });
   await page.goto(url);
-  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
+  await readyDesk(page);
   await context.setOffline(true);
   await page.close();
   const p = await context.newPage();
   await p.goto(url);
-  await expect(p.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 30000 });
+  await readyDesk(p, 30000);
   const input = p.getByRole("searchbox"),
     card = p.locator("article"),
     aside = card.locator("aside");
@@ -55,11 +56,12 @@ test("offline reference records, containment, overlap, no automatic translation"
   await input.fill("クロジュウイチ");
   await expect(aside).toContainText("目标范围待核");
   await expect(aside).toContainText("Hierococcyx bocki");
-  await p.getByText(/搜索范围/).click();
+  await settingsDesk(p, "来源、地区与匹配");
   await p.getByLabel(/严格模式/).check();
+  await closeDesk(p);
   await input.fill("大嘴乌鸦");
   await expect(aside).toContainText("严格模式下等价译名留空");
-  await p.getByText("批量查名", { exact: true }).click();
+  await button(p, "批量").click();
   await p
     .getByLabel("批量原文")
     .fill("大嘴乌鸦\nハシボソガラス\nクロジュウイチ");

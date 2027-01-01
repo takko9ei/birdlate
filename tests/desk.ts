@@ -30,3 +30,10 @@ export async function settingsDesk(p: Page, name: string) {
     .getByRole("button", { name, exact: true })
     .click();
 }
+
+export async function readyPack(p: Page, version: number, timeout = 60000) {
+  await readyDesk(p, timeout);
+  await expect(
+    p.getByText("当前数据包 · dual-" + version, { exact: true }),
+  ).toBeAttached({ timeout });
+}

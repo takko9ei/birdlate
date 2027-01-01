@@ -1,14 +1,15 @@
+import { deskURL, readyDesk, settingsDesk } from "./desk";
 import { observe, diagnose } from "./trace";
 import { test, expect } from "@playwright/test";
 test("offline global index, pagination and latency", async ({
   page,
   context,
 }) => {
-  await page.goto("/");
-  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
+  await page.goto(deskURL);
+  await readyDesk(page);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible();
+  await readyDesk(page);
   const box = page.getByRole("searchbox");
   await box.fill("a");
   const choices = page.locator("[data-candidate]");
@@ -60,28 +61,28 @@ test("corrupt block fails closed and recovers", async ({ page }) => {
   await page.route("**/data/av26-*.json", (route) =>
     route.fulfill({ body: "[]" }),
   );
-  await page.goto("/");
+  await page.goto(deskURL);
   await expect(page.getByText(/本地数据不可用/)).toBeVisible();
-  await expect(page.getByText(/✓ 离线就绪/)).toHaveCount(0);
+  await expect(page.locator("[data-offline-status]")).toHaveText("离线未就绪");
   await page.unrouteAll();
   await page.reload();
   try {
-    await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
+    await readyDesk(page);
   } finally {
     await diagnose(page);
   }
   await page.context().setOffline(true);
   await page.reload();
-  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible();
+  await readyDesk(page);
 });
 
 test("stale activating snapshot and lost verification replies", async ({
   page,
 }) => {
-  await page.goto("/");
-  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
+  await page.goto(deskURL);
+  await readyDesk(page);
   await page.context().setOffline(true);
-  await page.locator("footer summary").click();
+  await settingsDesk(page, "数据与离线");
   await page.evaluate(() => {
     const proto = ServiceWorker.prototype;
     Object.defineProperty(proto, "state", { get: () => "activating" });
@@ -100,8 +101,8 @@ test("stale activating snapshot and lost verification replies", async ({
   await expect(page.locator("[data-shell]")).toContainText("未收到回复", {
     timeout: 14000,
   });
-  await expect(page.getByText(/✓ 离线就绪/)).toHaveCount(0);
+  await expect(page.locator("[data-offline-status]")).toHaveText("离线未就绪");
   await page.evaluate(() => delete document.body.dataset.drop);
   await page.getByText("重试应用自检").click();
-  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 10000 });
+  await readyDesk(page, 10000);
 });

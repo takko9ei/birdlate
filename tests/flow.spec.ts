@@ -1,11 +1,12 @@
+import { button, closeDesk, deskURL, readyDesk, settingsDesk } from "./desk";
 import { test, expect } from "@playwright/test";
 for (const width of [390, 1280]) {
-  test("field " + width, async ({ context, page, browserName }) => {
+  test("field " + width, async ({ context, page, browserName }, info) => {
     await page.setViewportSize({ width, height: 900 });
     page.on("pageerror", console.log);
     const t = Date.now();
-    await page.goto("/");
-    await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
+    await page.goto(deskURL);
+    await readyDesk(page);
     console.log("first ready ms", Date.now() - t);
     const input = page.getByRole("searchbox");
     const ja = page.locator("article h2[lang=ja]");
@@ -19,7 +20,10 @@ for (const width of [390, 1280]) {
       expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
         "普通翠鸟 ／ 普通翠鳥\nカワセミ\nCommon Kingfisher\nAlcedo atthis",
       );
-      await page.screenshot({ path: "docs/" + width + ".png", fullPage: true });
+      await page.screenshot({
+        path: info.outputPath(width + ".png"),
+        fullPage: true,
+      });
     }
     await page.getByRole("button", { name: "放大日本語" }).click();
     await expect(page.locator("dialog h1")).toHaveText("カワセミ");
@@ -32,8 +36,10 @@ for (const width of [390, 1280]) {
       await input.fill(s);
       await expect(page.locator("[data-candidate]").first()).toContainText(s);
     }
-    await page.getByRole("button", { name: "English", exact: true }).click();
-    await page.getByRole("button", { name: "学名", exact: true }).click();
+    await settingsDesk(page, "显示语言与顺序");
+    await button(page, "移除English").click();
+    await button(page, "移除学名").click();
+    await closeDesk(page);
     await input.fill("Common Kingfisher");
 
     await expect(ja).toHaveText("カワセミ");
@@ -42,8 +48,8 @@ for (const width of [390, 1280]) {
     await page.close();
     const p = await context.newPage();
     const start = Date.now();
-    await p.goto("/");
-    await expect(p.getByText(/✓ 离线就绪/)).toBeVisible();
+    await p.goto(deskURL);
+    await readyDesk(p);
     console.log("offline reopen ms", Date.now() - start);
     await p.getByRole("searchbox").fill("かわせみ");
     await expect(p.locator("article h2")).toHaveCount(2);

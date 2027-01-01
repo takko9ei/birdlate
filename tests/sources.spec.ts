@@ -1,10 +1,13 @@
-import { test, expect, type Page } from "@playwright/test";
+import {
+  button,
+  closeDesk,
+  deskURL,
+  listDesk,
+  readyPack,
+  settingsDesk,
+} from "./desk";
+import { test, expect } from "@playwright/test";
 import { site } from "./local-site";
-const ready = (p: Page, v: number) =>
-  expect(p.locator("footer summary")).toContainText(
-    new RegExp("✓ 离线就绪.*dual-" + v + "\\b"),
-    { timeout: 50000 },
-  );
 test("published package upgrade, bad block, offline rollback", async ({
   page: p,
   context,
@@ -15,7 +18,10 @@ test("published package upgrade, bad block, offline rollback", async ({
   const href = url + "birdlate/";
   try {
     await p.goto(href);
-    await ready(p, 4);
+    await expect(p.locator("footer summary")).toContainText(
+      /✓ 离线就绪.*dual-4\b/,
+      { timeout: 50000 },
+    );
     await p.getByRole("searchbox").fill("Mallard");
     await p.getByText("收藏此鸟").click();
     await expect(p.getByText("已收藏 · 取消")).toBeVisible();
@@ -33,30 +39,34 @@ test("published package upgrade, bad block, offline rollback", async ({
       await handoff;
     });
     await p.reload();
-    await ready(p, 4);
-    await p.locator("footer summary").click();
+    await readyPack(p, 4);
+    await settingsDesk(p, "数据与离线");
+    await button(p, "恢复与回退").click();
     const update = p.getByRole("button", { name: /安装更新/ });
     config.mode = "broken";
     await update.click();
     await expect(p.getByText(/当前包仍可查询/)).toBeVisible({ timeout: 25000 });
-    await ready(p, 4);
+    await readyPack(p, 4);
     config.mode = "normal";
     await update.click();
-    await ready(p, 6);
+    await readyPack(p, 6);
     await context.setOffline(true);
     await p.close();
     const fresh = await context.newPage();
     await fresh.goto(href);
-    await ready(fresh, 6);
+    await readyPack(fresh, 6);
     await fresh.getByRole("searchbox").fill("鹊鸲");
     await expect(fresh.locator("article h2[lang=ja]")).toHaveText("シキチョウ");
-    await fresh.getByText("收藏与历史").click();
+    await button(fresh, "收藏").click();
     await expect(fresh.getByRole("dialog")).toContainText("待复核");
     await expect(fresh.getByRole("dialog")).toContainText("Mallard");
     await fresh.getByLabel("关闭个人记录").click();
-    await fresh.locator("footer summary").click();
+    await settingsDesk(fresh, "数据与离线");
+    await button(fresh, "恢复与回退").click();
     await fresh.getByRole("button", { name: /回退到 dual-4/ }).click();
-    await ready(fresh, 4);
+    await button(fresh, "确认回退").click();
+    await readyPack(fresh, 4);
+    await closeDesk(fresh);
     const box = fresh.getByRole("searchbox");
     await box.clear();
     const samples = fresh.locator("article button");
@@ -86,16 +96,17 @@ test("audited families, unknown scope, omission and strict mode", async ({
     width: browserName === "webkit" ? 390 : 1280,
     height: 844,
   });
-  await p.goto(
-    process.env.PAGES_TEST ? "http://127.0.0.1:4189/birdlate/" : "/",
-  );
-  await ready(p, 6);
+  await p.goto(deskURL);
+  await readyPack(p, 6);
+  await expect(button(p, "AviList v2026")).toBeVisible();
+  await button(p, "AviList v2026").click();
   await expect(p.getByLabel("查询名录")).toHaveValue("av");
+  await closeDesk(p);
   await context.setOffline(true);
   const input = p.getByRole("searchbox"),
     card = p.locator("article");
   for (const list of ["av", "ioc"]) {
-    await p.getByLabel("查询名录").selectOption(list);
+    await listDesk(p, list);
     for (const [zh, ja, en] of [
       ["绿头鸭", "マガモ", "Mallard"],
       ["普通翠鸟", "カワセミ", "Common Kingfisher"],
@@ -109,7 +120,7 @@ test("audited families, unknown scope, omission and strict mode", async ({
       }
     }
   }
-  await p.getByLabel("查询名录").selectOption("av");
+  await listDesk(p, "av");
   await input.fill("コサギ");
   await expect(card).toContainText("归入较广范围");
   await expect(card.locator("h2")).toHaveCount(0);
@@ -132,7 +143,7 @@ test("audited families, unknown scope, omission and strict mode", async ({
       queries.push(term);
     }
   }
-  await p.getByText("批量查名", { exact: true }).click();
+  await button(p, "批量").click();
   await p.getByLabel("批量原文").fill(queries.join("\n"));
   await p.getByText("查询鸟单").click();
   for (let i = 0; i < queries.length; i++) {
@@ -140,6 +151,7 @@ test("audited families, unknown scope, omission and strict mode", async ({
     await expect(row).toContainText(queries[i - (i % 4) + 3]);
     await expect(row).toContainText(queries[i - (i % 4) + 1]);
   }
+  await closeDesk(p);
   await input.fill("Apus affinis");
   await expect(card).toContainText("Apus nipalensis");
   await expect(card.locator("h2")).toHaveCount(0);
@@ -147,9 +159,11 @@ test("audited families, unknown scope, omission and strict mode", async ({
   await expect(p.locator("[data-candidate]").first()).toContainText("漏词建议");
   await expect(card.locator("h2[lang=en]")).toHaveCount(0);
   await input.fill("マガモ");
-  await expect(card).toContainText("等范围补名");
-  await p.getByText(/搜索范围/).click();
+  await card.getByText("来源信息", { exact: true }).click();
+  await expect(card.getByText(/等范围补名/).first()).toBeVisible();
+  await settingsDesk(p, "来源、地区与匹配");
   await p.getByLabel(/严格模式/).check();
+  await closeDesk(p);
   await expect(card.locator("h2[lang=ja]")).toHaveText("原表缺名");
 });
 test("private Sparse offline lookup", async ({ page: p, context }) => {
@@ -157,10 +171,16 @@ test("private Sparse offline lookup", async ({ page: p, context }) => {
   const { url, close } = await site(process.env.PRIVATE_SITE);
   try {
     await p.goto(url);
-    await ready(p, 106);
+    await expect(p.locator("footer summary")).toContainText(
+      /✓ 离线就绪.*dual-106\b/,
+      { timeout: 50000 },
+    );
     await context.setOffline(true);
     await p.reload();
-    await ready(p, 106);
+    await expect(p.locator("footer summary")).toContainText(
+      /✓ 离线就绪.*dual-106\b/,
+      { timeout: 50000 },
+    );
     await p.getByRole("searchbox").fill("アオサギ");
     await expect(p.locator("article")).toContainText("本地补名");
     await expect(p.locator("h2[lang=la]")).toHaveText("Ardea cinerea");
@@ -175,10 +195,8 @@ test("offline cross-family sample through the default checklist", async ({
   page,
   context,
 }) => {
-  await page.goto(
-    process.env.PAGES_TEST ? "http://127.0.0.1:4189/birdlate/" : "/",
-  );
-  await ready(page, 6);
+  await page.goto(deskURL);
+  await readyPack(page, 6);
   await context.setOffline(true);
   const rows = [
     [
@@ -207,7 +225,7 @@ test("offline cross-family sample through the default checklist", async ({
       "Pelagodroma marina",
     ],
   ];
-  await page.getByText("批量查名", { exact: true }).click();
+  await button(page, "批量").click();
   await page.getByLabel("批量原文").fill(rows.flat().join("\n"));
   await page.getByText("查询鸟单").click();
   const results = page.locator("tbody tr");

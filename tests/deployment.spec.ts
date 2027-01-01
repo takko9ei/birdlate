@@ -1,3 +1,4 @@
+import { deskURL, listDesk, readyPack, settingsDesk } from "./desk";
 import { test, expect } from "@playwright/test";
 test("installed base, update and offline reopen", async ({
   page,
@@ -5,19 +6,11 @@ test("installed base, update and offline reopen", async ({
   baseURL,
 }) => {
   test.setTimeout(120000);
-  const base = new URL(
-    process.env.PAGES_TEST === "1" ? "http://127.0.0.1:4189/birdlate/" : "/",
-    baseURL,
-  );
+  const base = new URL(deskURL, baseURL);
   const requests: string[] = [];
   context.on("request", (r) => requests.push(r.url()));
   await page.goto(base.href);
-  const ready = (p: typeof page, v: number) =>
-    expect(p.locator("footer summary")).toContainText(
-      new RegExp("✓ 离线就绪.*dual-" + v),
-      { timeout: 60000 },
-    );
-  await ready(page, 6);
+  await readyPack(page, 6);
   const manifest = await page.evaluate(async () => {
     const reg = await navigator.serviceWorker.ready;
     const m = await (
@@ -47,13 +40,13 @@ test("installed base, update and offline reopen", async ({
   ]);
   await page.getByRole("searchbox").fill("普通翠鸟");
   await expect(page.locator("article h2[lang=ja]")).toHaveText("カワセミ");
-  await page.getByLabel("查询名录").selectOption("ioc");
+  await listDesk(page, "ioc");
   await page.getByRole("searchbox").fill("红胁蓝尾鸲");
   await expect(page.locator("article h2[lang=ja]")).toHaveText("ルリビタキ");
-  await page.locator("footer summary").click();
+  await settingsDesk(page, "数据与离线");
   await page.getByText("检查数据更新").click();
   await page.getByText("确认下载安装", { exact: true }).click();
-  await ready(page, 7);
+  await readyPack(page, 7);
   expect(requests).toContain(base.href + "data/latest.json");
   expect(requests).toContain(base.href + "data/dual-7.birdlate");
   expect(
@@ -66,7 +59,7 @@ test("installed base, update and offline reopen", async ({
   await page.close();
   const fresh = await context.newPage();
   await fresh.goto(base.href);
-  await ready(fresh, 7);
+  await readyPack(fresh, 7);
   const decoded = await fresh.evaluate(async () => {
     const manifest = await (
       await fetch(
@@ -100,7 +93,7 @@ test("installed base, update and offline reopen", async ({
   await expect(fresh.locator("article h2[lang=la]")).toHaveText(
     "Tarsiger cyanurus",
   );
-  await fresh.getByLabel("查询名录").selectOption("av");
+  await listDesk(fresh, "av");
   await fresh.getByRole("searchbox").fill("かわせみ");
   await expect(fresh.locator("article h2[lang=zh]")).toHaveText(
     "普通翠鸟 ／ 普通翠鳥",
