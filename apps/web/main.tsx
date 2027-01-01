@@ -225,6 +225,14 @@ function App() {
   }, [strict, out, tab, target, region, fallback]);
 
   const relation = resolved?.edge;
+  // Only positive matches may lead with names. Keep scope warnings above them.
+  const namesFirst =
+    !!resolved?.primary &&
+    !picked &&
+    !special &&
+    !strict &&
+    (!cross || relation?.equivalent) &&
+    (!relation?.targets.length || relation.equivalent);
   const names = resolved?.text ?? {};
   const shown = out.filter((l) => names[l]);
   useEffect(() => {
@@ -255,6 +263,26 @@ function App() {
     if (zoom)
       setZoom(shown[(shown.indexOf(zoom) + n + shown.length) % shown.length]);
   }
+  const matchInfo = hit && b && (
+    <>
+      <div className={styles.match}>
+        {picked && <button onClick={back}>返回候选</button>}
+        <small>
+          种 · {b.family} · {hit.b.ioc ? "GBIF IOC" : "AviList v2026"} ·{" "}
+          {labels[hit.via]} · {hit.exact ? "精确命中" : "已选候选"}
+        </small>
+      </div>
+      {relation && (
+        <Scope
+          direct={!!resolved?.primary && !cross}
+          strict={strict}
+          edge={relation}
+          cross={cross}
+          source={b}
+        />
+      )}
+    </>
+  );
   return (
     <div
       className={styles.app}
@@ -328,8 +356,14 @@ function App() {
         <section>
           <h1>鸟名互译</h1>
           <div className={styles.search}>
+            {!raw && samples[0] && (
+              <label htmlFor="bird-search" className={styles.hint}>
+                例如
+              </label>
+            )}
             <input
               ref={field}
+              id="bird-search"
               type="search"
               aria-label="搜索鸟名"
               placeholder={samples[0]?.text ?? "输入鸟名或学名"}
@@ -370,6 +404,7 @@ function App() {
               }}
             />
             <button
+              hidden={!raw && !composing}
               onClick={() => {
                 field.current!.value = "";
                 change("");
@@ -666,27 +701,7 @@ function App() {
             </>
           ) : (
             <>
-              <div className={styles.match}>
-                {!special && resolved?.primary && (
-                  <button disabled={!personal.item} onClick={personal.toggle}>
-                    {personal.saved ? "已收藏 · 取消" : "收藏此鸟"}
-                  </button>
-                )}
-                {picked && <button onClick={back}>返回候选</button>}
-                <small>
-                  种 · {b.family} · {hit.b.ioc ? "GBIF IOC" : "AviList v2026"} ·{" "}
-                  {labels[hit.via]} · {hit.exact ? "精确命中" : "已选候选"}
-                </small>
-              </div>
-              {relation && (
-                <Scope
-                  direct={!!resolved?.primary && !cross}
-                  strict={strict}
-                  edge={relation}
-                  cross={cross}
-                  source={b}
-                />
-              )}
+              {!namesFirst && matchInfo}
               {resolved?.primary && (
                 <>
                   {out.map((l) => (
@@ -698,7 +713,7 @@ function App() {
                             (l === "zh" || l === "ja") &&
                             " · eBird Sparse 2026 本地补名"}
                           {resolved?.origins[l]?.ioc && !resolved?.primary?.ioc
-                            ? " · GBIF IOC 等范围补名"
+                            ? " · IOC 等范围补名"
                             : ""}
                           {l === "zh" && resolved?.origins[l]?.ioc
                             ? " · 未分地区" +
@@ -740,6 +755,35 @@ function App() {
                       )}
                     </div>
                   ))}
+                  <div className={styles.resultActions}>
+                    <button
+                      disabled={!shown.length}
+                      className={styles.copyGroup}
+                      onClick={() =>
+                        copy(shown.map((l) => names[l]).join(tab ? "\t" : "\n"))
+                      }
+                    >
+                      复制整组{shown.length < out.length ? "（跳过缺名）" : ""}
+                    </button>{" "}
+                    {!special && resolved?.primary && (
+                      <button
+                        disabled={!personal.item}
+                        onClick={personal.toggle}
+                      >
+                        {personal.saved ? "已收藏 · 取消" : "收藏此鸟"}
+                      </button>
+                    )}
+                    <span role="status">{notice}</span>
+                  </div>
+                  {manual && (
+                    <textarea
+                      readOnly
+                      aria-label="手动复制名称"
+                      value={manual}
+                      onFocus={(e) => e.target.select()}
+                    />
+                  )}
+                  {namesFirst && matchInfo}
                   <details>
                     <summary>跨名录核对</summary>
                     {relation?.from} ·{" "}
@@ -754,24 +798,6 @@ function App() {
                     )}
                     切换名录会用原输入独立查找。
                   </details>
-                  <button
-                    disabled={!shown.length}
-                    aria-pressed="true"
-                    onClick={() =>
-                      copy(shown.map((l) => names[l]).join(tab ? "\t" : "\n"))
-                    }
-                  >
-                    复制整组{shown.length < out.length ? "（跳过缺名）" : ""}
-                  </button>{" "}
-                  <span role="status">{notice}</span>
-                  {manual && (
-                    <textarea
-                      readOnly
-                      aria-label="手动复制名称"
-                      value={manual}
-                      onFocus={(e) => e.target.select()}
-                    />
-                  )}
                 </>
               )}
             </>

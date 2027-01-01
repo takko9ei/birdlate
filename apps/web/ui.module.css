@@ -59,9 +59,8 @@
   background: var(--surface);
   border: 1px solid var(--line);
   padding: clamp(14px, 2vw, 24px);
-  border-radius: 20px;
+  border-radius: 14px;
   align-self: start;
-  box-shadow: 0 8px 32px #153f3007;
 }
 .app h1 {
   margin: 0 0 18px;
@@ -168,7 +167,7 @@
   width: min(94vw, 900px);
   text-align: center;
   border: 0;
-  border-radius: 20px;
+  border-radius: 14px;
 }
 .app dialog::backdrop {
   background: #102d25da;
@@ -657,7 +656,7 @@
     width: 30px;
   }
   .app .languages button {
-    padding-inline: 6px;
+    padding-inline: 4px;
   }
 }
 @media (max-width: 24rem) {
@@ -830,4 +829,78 @@
   .app dialog {
     background: var(--surface);
   }
+}
+
+.app .hint {
+  color: var(--sub);
+  padding-left: 6px;
+  margin: 0 -8px 0 0;
+}
+.search button[hidden] {
+  display: none;
+}
+.app header > button,
+.app .search button,
+.app .row button {
+  background: transparent;
+  border-radius: 7px;
+  color: var(--green);
+  padding-inline: 7px;
+}
+.app header > button {
+  color: var(--sub);
+  font-size: 0.9rem;
+}
+.app header > button:hover,
+.app .search button:hover,
+.app .row button:hover {
+  background: var(--tint);
+}
+.app .languages button[aria-pressed="true"] {
+  background: transparent;
+}
+.app .languages button:hover {
+  background: var(--tint);
+}
+.app .row h2 {
+  text-wrap: pretty;
+}
+.app .match {
+  margin-block: 6px;
+}
+@media (max-width: 500px) {
+  .app .languages {
+    gap: 0 1px;
+  }
+  .app .languages button {
+    padding-inline: 3px;
+  }
+  .app header {
+    padding-bottom: 6px;
+    row-gap: 2px;
+  }
+  .app main {
+    margin-top: 8px;
+    gap: 6px;
+  }
+  .app .settings {
+    margin-top: 0;
+  }
+  .app .settings summary {
+    font-size: 0.875rem;
+  }
+}
+.resultActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 6px;
+}
+.app .copyGroup {
+  background: var(--green);
+  color: var(--surface);
+}
+.row small {
+  text-wrap: balance;
 }
