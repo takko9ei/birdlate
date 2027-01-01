@@ -46,8 +46,9 @@ test("independent rank, hybrid and historical label risks offline", async ({
       await expect(card.getByRole("button", { name: /复制/ })).toHaveCount(0);
     }
     const input = page.getByLabel("批量原文");
-    if (!(await input.isVisible()))
+    if (list === "av")
       await page.getByText("批量查名", { exact: true }).click();
+    await expect(input).toBeVisible();
     const raw = [...names, ...pairs];
     await input.fill(raw.join("\n"));
     await page.getByText("查询鸟单").click();

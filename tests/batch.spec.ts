@@ -52,8 +52,9 @@ test("offline exact batch, resolution, undo and 1000 distinct names", async ({
   const undo = page.getByText("撤销", { exact: true });
   await undo.click();
   await expect(rows.nth(1)).toContainText("待选择");
-  page.once("dialog", (d) => d.accept("ルリビタキ"));
   await page.getByLabel("校正 6").click();
+  await page.getByLabel("第 6 行改查").fill("ルリビタキ");
+  await page.getByRole("button", { name: "应用", exact: true }).click();
   await expect(rows.nth(5)).toContainText("Tarsiger cyanurus");
   await undo.click();
   await page.getByText(/只看异常/).click();
@@ -78,6 +79,7 @@ test("offline exact batch, resolution, undo and 1000 distinct names", async ({
         .map((r: { la: string }) => r.la),
     );
   expect(new Set(names).size).toBe(1000);
+  await page.getByText("编辑原文", { exact: true }).click();
   await input.fill(names.join("\n"));
   const t = Date.now();
   await start.click();

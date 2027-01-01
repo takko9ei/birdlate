@@ -1269,3 +1269,137 @@
     gap: 2px;
   }
 }
+
+/* Keep the current checklist and original input available while reviewing. */
+.batch .return {
+  display: none;
+}
+.batch[open] .return {
+  display: inline;
+  margin-left: auto;
+  color: var(--green);
+}
+.batch[open] > summary {
+  font-weight: 600;
+  color: var(--ink);
+}
+.batch .context {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.context .batchScope {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.875rem;
+}
+.batch .context button,
+.batch .flex button,
+.batch .grid button {
+  font-size: 0.875rem;
+  border-radius: 6px;
+  padding-inline: 8px;
+}
+.batch .context button {
+  background: transparent;
+  color: var(--green);
+}
+.batch .feedback {
+  margin: 6px 0;
+  color: var(--sub);
+  font-size: 0.875rem;
+}
+.batch .feedback:empty {
+  margin: 0;
+}
+.grid .evidence,
+.grid .evidence summary {
+  font-size: 0.875rem;
+}
+.grid .evidence > div {
+  margin-block: 8px;
+  color: var(--ink);
+  font-weight: 400;
+}
+.grid .correction {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.grid .correction label {
+  width: 100%;
+  display: block;
+  color: var(--sub);
+  font-size: 0.875rem;
+  margin: 0;
+}
+.grid .correction input {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  margin-top: 4px;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+}
+.grid .correction button[type="submit"] {
+  background: var(--green);
+  color: var(--surface);
+}
+.grid th {
+  z-index: 1;
+}
+@media (max-width: 800px) {
+  .batch[open] {
+    padding-bottom: 0;
+  }
+  .batch .grid {
+    padding: 0;
+    scroll-padding: 4px;
+  }
+  .batch .grid tr {
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    margin: 0;
+    padding: 8px 0;
+  }
+  .batch .grid td {
+    padding: 3px 2px;
+  }
+  .batch .grid td:first-child {
+    margin: 0;
+    border: 0;
+  }
+  .batch .grid tr[data-empty] td[lang] {
+    display: none;
+  }
+  .batch .grid tr[data-issue] {
+    display: flex;
+    flex-direction: column;
+  }
+  .batch .grid tr[data-issue] td:first-child {
+    order: -2;
+  }
+  .batch .grid tr[data-issue] td[data-label="状态"] {
+    order: -1;
+    display: block;
+  }
+  .batch .grid tr[data-issue] td[data-label="状态"]:before {
+    display: none;
+  }
+  .batch .grid tr[data-issue] td:last-child {
+    justify-content: flex-start;
+  }
+  .batch .flex {
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .batch .grid select {
+    max-width: 100%;
+    width: 0;
+  }
+}

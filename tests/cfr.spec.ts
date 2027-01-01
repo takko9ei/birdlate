@@ -25,11 +25,13 @@ test("CFR independent pair audit through offline TSV", async ({
   for (const source of ["av", "ioc"]) {
     await page.getByLabel("查询名录").selectOption(source);
     const input = page.getByLabel("批量原文");
-    if (!(await input.isVisible()))
+    if (source === "av")
       await page.getByText("批量查名", { exact: true }).click();
+    await expect(input).toBeVisible();
     const exact: string[] = [];
     for (let i = 0; i < pairs.length; i += 600) {
       const batch = pairs.slice(i, i + 600);
+      if (i > 0) await page.getByText("编辑原文", { exact: true }).click();
       await input.fill(batch.map((r) => r[2]).join("\n"));
       await page.getByText("查询鸟单").click();
       await page.getByText("复制全部 TSV").click();
