@@ -31,6 +31,8 @@ export function Updates({
     [reading, wait] = useState(false);
   const auto = !!usePrefs().options.checkUpdates;
   const controller = useRef<AbortController | undefined>(undefined);
+  const checkButton = useRef<HTMLButtonElement>(null);
+  const localInput = useRef<HTMLInputElement>(null);
   function reset() {
     controller.current?.abort();
     set(undefined);
@@ -101,12 +103,17 @@ export function Updates({
     <section className={s.updates}>
       <h3>安装与更新</h3>
       <div className={s.offlineActions}>
-        <button disabled={busy || reading} onClick={() => void read()}>
+        <button
+          ref={checkButton}
+          disabled={busy || reading}
+          onClick={() => void read()}
+        >
           检查数据更新
         </button>
         <label>
           导入本地包{" "}
           <input
+            ref={localInput}
             disabled={busy || reading}
             type="file"
             accept=".birdlate"
@@ -164,7 +171,14 @@ export function Updates({
             <button data-confirm disabled={busy || low} onClick={install}>
               {preview.file ? "确认导入" : "确认下载安装"}
             </button>
-            <button onClick={reset}>关闭预览</button>
+            <button
+              onClick={() => {
+                reset();
+                (preview.file ? localInput : checkButton).current?.focus();
+              }}
+            >
+              关闭预览
+            </button>
           </div>
         </div>
       )}
