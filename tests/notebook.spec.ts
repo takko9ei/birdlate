@@ -20,7 +20,7 @@ test("offline notebook: long names, zoom, keyboard replay and a stale restore", 
   await expect(input).toBeFocused();
   await btn("收藏此鸟").click();
   await expect(
-    p.getByRole("button", { name: "收藏此鸟", exact: true, pressed: true }),
+    page.getByRole("button", { name: "收藏此鸟", exact: true, pressed: true }),
   ).toBeVisible();
   await btn("收藏").click();
   await expect(dialog.getByRole("heading", { name: long })).toBeVisible();
