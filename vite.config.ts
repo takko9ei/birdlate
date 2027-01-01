@@ -21,8 +21,8 @@ export default defineConfig(({ mode }) => {
           start_url: base,
           scope: base,
           short_name: "BirdLate",
-          theme_color: "#174f41",
-          background_color: "#f8f8f2",
+          theme_color: "#185343",
+          background_color: "#f7f7f0",
           display: "standalone",
           icons: [192, 512].map((n) => ({
             src: base + n + ".png",
