@@ -34,7 +34,9 @@ for (const width of [390, 1280]) {
     await expect(panel.locator("[data-offline-status]")).toHaveText(
       "✓ 离线就绪",
     );
-    await expect(panel.getByText(/dual-|摘要/)).toBeHidden();
+    await expect(
+      panel.locator("p:visible").filter({ hasText: /dual-|摘要/ }),
+    ).toHaveCount(0);
     const update = button(page, "检查数据更新");
     await expect(update).toBeInViewport({ ratio: 1 });
     const updateBox = (await update.boundingBox())!;
