@@ -2,8 +2,6 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { button, deskURL, listDesk, readyDesk } from "./desk";
 
-const baseline = process.env.OVERLAY_BASELINE === "1";
-
 async function enter(page: Page, browser: string) {
   await page.setViewportSize(
     browser === "webkit"
@@ -77,7 +75,7 @@ test("candidate, comparison and full-screen name return focus by level", async (
   await expect(zoom.getByRole("heading")).toContainText("Prigogine");
   await p.screenshot({ path: info.outputPath("zoom.png") });
   const close = zoom.getByRole("button", { name: "关闭", exact: true });
-  if (!baseline) await expect(close).toBeFocused();
+  await expect(close).toBeFocused();
   const size = (await close.boundingBox())!;
   expect(size.height).toBeGreaterThanOrEqual(44);
   expect(
@@ -103,6 +101,16 @@ test("batch correction and backup preview cancel one level at a time", async ({
   await button(p, "查询鸟单").click();
   const rows = p.locator("tbody tr");
   await expect(rows).toHaveCount(3);
+  const options = rows.first().locator("summary").first();
+  await options.press("Enter");
+  const choice = rows
+    .first()
+    .getByRole("button", { name: /选此记录/ })
+    .first();
+  await expect(choice).toBeVisible();
+  await choice.press("Escape");
+  await expect(options).toBeFocused();
+  await expect(choice).toBeHidden();
   const fix = p.getByLabel("校正 2");
   await fix.click();
   await expect(p.getByLabel("改查名称")).toBeFocused();
@@ -113,24 +121,22 @@ test("batch correction and backup preview cancel one level at a time", async ({
   const close = batch.getByRole("button", { name: "关闭", exact: true });
   await close.focus();
   await p.keyboard.press("Escape");
-  if (!baseline) {
-    await expect(batch).toBeVisible();
-    await expect(fix).toBeFocused();
-    await expect(p.getByLabel("改查名称")).toBeHidden();
-    await expect(rows.nth(1)).toContainText("wrong");
-    await p.keyboard.press("Escape");
-    await expect(launch).toBeFocused();
-    await launch.click();
-    await expect(rows).toHaveCount(3);
-    await close.click();
-    await expect(launch).toBeFocused();
-  } else {
-    console.log(
-      "baseline batch open after Esc on header",
-      await batch.isVisible(),
-    );
-    if (await batch.isVisible()) await close.click();
-  }
+  await expect(batch).toBeVisible();
+  await expect(fix).toBeFocused();
+  await expect(p.getByLabel("改查名称")).toBeHidden();
+  await expect(rows.nth(1)).toContainText("wrong");
+  await p.keyboard.press("Escape");
+  await expect(launch).toBeFocused();
+  await launch.click();
+  await expect(rows).toHaveCount(3);
+  await fix.click();
+  await p.getByLabel("改查名称").fill("Mallard");
+  await close.click();
+  await expect(launch).toBeFocused();
+  await launch.click();
+  await expect(p.getByLabel("改查名称")).toBeHidden();
+  await expect(rows.nth(1)).toContainText("wrong");
+  await close.click();
 
   const notebook = button(p, "收藏");
   await notebook.click();
@@ -150,20 +156,11 @@ test("batch correction and backup preview cancel one level at a time", async ({
   });
   const preview = book.getByRole("heading", { name: /恢复预览/ });
   await expect(preview).toBeVisible();
-  if (!baseline) {
-    await expect(preview).toBeFocused();
-    await expect(preview).toBeInViewport();
-  }
+  await expect(preview).toBeFocused();
+  await expect(preview).toBeInViewport();
   await p.screenshot({ path: info.outputPath("backup-preview.png") });
   await book.getByLabel(/覆盖全部/).check();
   await p.keyboard.press("Escape");
-  if (baseline) {
-    console.log(
-      "baseline notebook open after Esc on preview",
-      await book.isVisible(),
-    );
-    return;
-  }
   await expect(book).toBeVisible();
   await expect(file).toBeFocused();
   await expect(preview).toBeHidden();

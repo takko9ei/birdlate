@@ -27,7 +27,9 @@ for (const width of [390, 1280])
     await expect(book).toContainText("ルリビタキ");
     await expect(book).toContainText("保存时快照");
     if (info.project.name === "chromium")
-      await page.screenshot({ path: "docs/personal-" + width + ".png" });
+      await page.screenshot({
+        path: info.outputPath("personal-" + width + ".png"),
+      });
     await button("历史").click();
     await book.getByText(/历史设置/).click();
     await expect(book).toContainText("红胁蓝尾鸲");
