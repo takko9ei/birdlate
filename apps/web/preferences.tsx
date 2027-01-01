@@ -96,7 +96,7 @@ export function Combinations() {
   }
   return (
     <details>
-      <summary>组合与顺序 · {out.length} 项</summary>
+      <summary>组合与顺序</summary>
       <div className={s.flex}>
         {builtins.map((p) => (
           <button key={p.name} onClick={() => save({ out: p.out })}>
