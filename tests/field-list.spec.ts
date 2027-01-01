@@ -50,8 +50,16 @@ test("private field copy fallback and mixed 1000-row TSV", async ({
   await candidates.getByText("候选 2 · 核对", { exact: true }).click();
   const choose = candidates.getByRole("button", { name: /选此记录/ }).first();
   await choose.click();
-  await expect(choose).toHaveAttribute("aria-pressed", "true");
+  // A resolved row leaves the issues filter. Reopen it by original row number
+  // to check the selected candidate before restoring the filtered export path.
+  await issues.click();
+  const corrected = page.locator("tbody tr").nth(1);
+  await corrected.getByText("候选 2 · 核对", { exact: true }).click();
+  await expect(
+    corrected.getByRole("button", { name: /选此记录/, pressed: true }),
+  ).toHaveCount(1);
   await page.getByText("撤销", { exact: true }).click();
+  await issues.click();
   await expect(issues).toContainText("375");
   await page.getByText("复制全部 TSV").click();
   const lines = (await page.getByLabel("鸟单 TSV").inputValue())
