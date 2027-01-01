@@ -409,7 +409,7 @@ async function manage(action: string, request?: Transfer) {
         before,
         staged,
         active?.gen ?? previous,
-        "安装完成，完整校验通过",
+        action === "boot" ? "" : "安装完成，完整校验通过",
       );
     });
   } catch (e) {

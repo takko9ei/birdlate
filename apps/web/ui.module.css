@@ -1987,29 +1987,37 @@
   color: var(--surface);
 }
 
-.field .offlineSettings input[type="file"] {
-  display: block;
-  min-height: 44px;
-  max-width: 100%;
+.field .offlineSettings .offlineFile {
+  position: relative;
+  display: inline-flex;
+  inline-size: fit-content;
+  min-inline-size: 44px;
+  padding: 6px 11px;
+  color: var(--green);
+  border: 1px solid transparent;
+  border-radius: var(--curve-control);
 }
 
-.field .offlineSettings input::file-selector-button {
-  font: inherit;
-  color: var(--green);
-  background: var(--surface);
-  border: 1px solid var(--edge);
-  border-radius: var(--curve-control);
-  min-height: 44px;
-  padding-inline: 10px;
-  margin-inline-end: 8px;
+.field .offlineFile input[type="file"] {
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   cursor: pointer;
 }
 
-.field .offlineSettings label:has(input[type="file"]) {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-  margin-block: 6px;
+.field .offlineFile:has(input:disabled) {
+  opacity: 0.55;
+}
+
+.field .offlineFile:focus-within {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.field .offlineFile:hover:not(:has(input:disabled)) {
+  border-color: var(--green);
 }
 
 .field .offlineActions {

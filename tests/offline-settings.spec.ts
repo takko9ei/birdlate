@@ -56,9 +56,9 @@ for (const width of [390, 1280]) {
     await panel.getByText("恢复与回退", { exact: true }).press("Enter");
     await expect(panel.getByText("重新下载 · 20.76 MB")).toBeVisible();
     await button(page, "完整校验").click();
-    await expect(
-      panel.getByText("完整校验通过", { exact: true }),
-    ).toBeVisible({ timeout: 30000 });
+    await expect(panel.getByText("完整校验通过", { exact: true })).toBeVisible({
+      timeout: 30000,
+    });
     await panel.getByText("恢复与回退", { exact: true }).press("Enter");
 
     const choose = panel.getByLabel("导入本地包");
@@ -104,4 +104,77 @@ for (const width of [390, 1280]) {
     await input.fill("マガモ");
     await expect(species).toHaveText("Anas platyrhynchos");
   });
+}
+
+for (const timedOut of [false, true]) {
+  test(
+    timedOut ? "manifest timeout with retry" : "keyboard stop with retry",
+    async ({ page }, info) => {
+      await page.goto(deskURL);
+      await readyDesk(page);
+      const input = page.getByRole("searchbox");
+      const species = page.locator("article h2[lang=la]");
+      await input.fill("マガモ");
+      await expect(species).toHaveText("Anas platyrhynchos");
+      await button(page, "设置").click();
+      await button(page, "数据与离线").click();
+      const panel = page.getByRole("dialog", { name: "数据与离线" });
+      const update = button(page, "检查数据更新");
+      const stop = button(page, "停止读取");
+      const confirm = button(page, "确认下载安装");
+      const packages: string[] = [];
+      page.on("request", (req) => {
+        if (req.url().endsWith(".birdlate")) packages.push(req.url());
+      });
+      let releaseFirst!: () => void;
+      const gate = new Promise<void>((resolve) => (releaseFirst = resolve));
+      let requests = 0;
+      await page.route("**/data/latest.json", async (route) => {
+        if (++requests === 1) await gate;
+        // The browser may already have discarded the aborted request.
+        await route.continue().catch(() => {});
+      });
+      if (timedOut) await page.clock.install();
+      const started = page.waitForRequest("**/data/latest.json");
+      await update.press("Enter");
+      await started;
+      await expect(stop).toBeVisible();
+      try {
+        if (timedOut) {
+          await page.clock.runFor(15_001);
+          await expect(panel.getByRole("alert")).toContainText("检查更新超时");
+        } else {
+          await stop.press("Enter");
+          await expect(panel.getByRole("alert")).toHaveCount(0);
+          await expect(
+            panel.getByRole("status").filter({ hasText: "已停止检查更新" }),
+          ).toBeVisible();
+        }
+        await expect(update).toBeEnabled();
+        await expect(update).toBeFocused();
+        await expect(confirm).toHaveCount(0);
+        expect(packages).toEqual([]);
+        await expect(panel.getByText("当前数据包 · dual-6")).toBeVisible();
+        await expect(panel.locator("[data-offline-status]")).toHaveText(
+          "✓ 离线就绪",
+        );
+        await page.screenshot({
+          path: info.outputPath(timedOut ? "timeout.png" : "stopped.png"),
+        });
+        await update.press("Enter");
+        await expect(confirm).toBeEnabled();
+        releaseFirst();
+        await expect(panel.getByText("同源清单 · dual-6 → dual-7")).toHaveCount(
+          1,
+        );
+        expect(requests).toBe(2);
+        expect(packages).toEqual([]);
+        await page.keyboard.press("Escape");
+        await expect(input).toHaveValue("マガモ");
+        await expect(species).toHaveText("Anas platyrhynchos");
+      } finally {
+        releaseFirst();
+      }
+    },
+  );
 }

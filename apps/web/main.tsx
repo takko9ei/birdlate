@@ -1090,7 +1090,7 @@ function App() {
               <p>
                 个人备份会包含已保存的名称快照，不包含整份名称表。请勿公开分享。
               </p>
-              <label>
+              <label className={styles.offlineFile}>
                 选择 eBird 工作簿
                 <input
                   type="file"
