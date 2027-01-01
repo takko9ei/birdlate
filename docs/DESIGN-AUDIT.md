@@ -1,7 +1,63 @@
-# BirdLate 0.14 设计基线
+# BirdLate 设计审计
 
-## 观察与下一轮验收
+## 当前待验 · 2027-01-01，R24 / 5ba0b94
+- 首页优先。测试首次使用者能否发现无框输入，检查长名下的行尾动作和收藏可达性。R24 已取代双栏；R21 的 336/336/176 仅作历史对照。
+- 移动批量异常定位和纠错上下文仍待改善，另复查本机文件导入与损坏后重选。R23 已改收藏回看。
+- 真机软键盘、日光触控、读屏与 Firefox 待测。以下按提交时间列证据，旧建议、评分和故障不代表现状。界面代码在 apps/web，即使 context 返回 hasVisualImplementation=false 也应实查。
 
+## 2027-01-01
+### R24 · 首页词条
+项目 Impeccable 4.13.22，运行 tools/design context，手动使用 critique、audit、distill、quieter、clarify、adapt、polish 参考。measure align 启动 Chromium 时遇宿主 SUID sandbox 错误，改用 Playwright 截图和 DOM 坐标。单人审查，未作独立用户测试。
+
+- 268412b 的空态与部分命中仍并排保留白卡，输入「鸲」后右侧整块仅写等待选择。改成上下连续，一个候选一行，先读名字，再看物种等级、学名、科和来源。去掉重复等待标题。大嘴乌鸦等非等范围保留原记录、警告与参考边界。
+- 初稿里关闭的设置内的说明文字仍触发换行，桌面首答案到了 259px。改为仅直接子级提示或展开设置才独占一行。第二稿窄屏将来源说明按词换行，避免尾部两字孤立。
+- 空态保留真实试查和底部管理，允许中间留白。不要为填空加卡片。行尾仍重复复制、放大和出处，文字便于发现，不能以悬停替代触控。下一步可验证是否能进一步降低动作列的视觉权重，同时测试新用户能否辨认无外框搜索入口。
+
+离线 /birdlate/，Chromium，マガモ，844px 高，默认字号。记录 article 首个 h2 顶边与日本語 h2 顶边。沿用 R23 计数，统计有可见布局且顶边高于首 h2 的 button、summary、input、select，包括同排但顶边略高的动作。旧两栏的左侧设置可能低于右栏首个答案，因此数值不等于操作步数。
+
+|宽度|首答案 y|日文 y|前置控件|
+|---|---|---|---|
+|360、390|336 → 259|437 → 360|15 → 14|
+|1280、1440|176 → 193|277 → 282|8 → 15|
+
+桌面首行下移 17px，接受这一代价以保持从输入到词条的视线连续。复制日文、放大各一次，Esc 返回焦点。360/390 × 420 模拟短屏，另测桌面、100% 与 200% 字号逐行展开出处。真机软键盘、读屏与阅读速度未测。
+
+### R23 · 个人记录与恢复
+沿用项目 Impeccable context，按 critique / audit 对照实际手机与桌面截图。旧版把内部编号放在译名前，重复原文，备份条数难以推断去重后的结果。用 distill / quieter / clarify 将记录改为平铺分隔，原查询做标题，日期与译名紧随，完全相同的同语种名称只读一次。保留名录版本、包与待复核警示，展开可读精确时间、输入输出条件与版内 ID。快照没有逐行出处字段，不推造来源。恢复预览明确展示合并结果、覆盖风险和取消入口。用 adapt / polish 处理长词换行、短屏滚动和键盘焦点。
+
+离线 Chromium 生产 /birdlate/，高度 844 CSS px。依次收藏 Common Kingfisher、マガモ、Prigogine's Double-collared Sunbird，固定同组记录从新到旧。与 0e5436f 对照：
+
+| 宽度 | 完整可见记录 | 面板 scrollHeight | 查名首答案 y / 前置控件数 |
+|---|---|---|---|
+|360|1 → 2|1144 → 800|336 / 15|
+|390|1 → 3|1048 → 752|336 / 15|
+|1280|2 → 3|976 → 729|176 / 8|
+
+从记录重查仍一步，结果复制和放大各一步。数字衡量可见性，不推算阅读耗时。360×420 和 390×420 配合焦点测试模拟键盘挤压，另测根字号 200%。真机输入法、读屏和浏览器工具栏待测。
+
+当时建议先测批量异常卡片。窄屏重复空列把纠错推向屏外，通用编辑提示缺少上下文。优先让原行号、原文、状态和纠错同屏，保留候选证据、撤销和原始 TSV 顺序。此轮维持批量行为与科学判定。
+
+### R22 · 710e0df
+四份栖声标志与八份功能原件已接入。普通图标最大前景半径 43.2%，安全版 38.47%。标签页使用 tab.png，旧 favicon.ico 404 不能说明现用图标失效。
+
+### R21 · 24b7763
+手动按 Impeccable 4.13.22 的 critique、audit、distill、quieter、clarify、adapt、polish 流程复核。对照 232c19e，Chromium 本地生产 /birdlate/，默认设置、离线输入マガモ，视口高 844 CSS px。位置取第一个名称及日文 h2 上缘，控件数为上缘高于第一个名称的可见 button、summary、input、select，含桌面左栏，不能视作操作步数。
+
+|宽度|首名 px|日文 px|控件数|
+|---|---|---|---|
+|360|501 → 336|602 → 437|17 → 15|
+|390|457 → 336|558 → 437|17 → 15|
+|1280|276 → 176|377 → 277|17 → 8|
+
+唯一命中不必确认。复制或放大各一次点击。窄屏原有语言换行和重复等范围说明占用了两行以上。改版用紧凑选择和证据后置减少滚动。代价是长名称可能把收藏推到视口下方。当时建议测软键盘展开后的可见行数、批量异常定位、个人记录导出与恢复预览、包损坏后的重试路径。上述数据不代表手机实测。
+
+## 2026-12-31
+### 0.17 · 40e8305
+0.17 云端生产构建检查。tests/field17.spec.ts 在 Chromium 和 WebKit 的 /birdlate/ 入口覆盖360/390/768/1280/1440及亮暗模式、语言按钮尺寸、折叠键盘操作、实际查询、长英文名和离线刷新。360px 下允许语言栏自然换行。示例只抽查活动包的小窗口，用实际查询验证，数量不足时少显示。关闭会话存储后刷新可能重抽。
+
+本轮另测 Chromium 的 access / settings，以及两引擎 deployment / partitions。未重跑完整套件，Firefox、真机软键盘、读屏和真实触控仍待验证。截图仅供本地复查。
+
+### 0.14 · 初始观察（历史）
 基于 cbbc20b 的 /birdlate/ 生产构建，Playwright Chromium，1280×844 与 390×844 CSS px，截图缩放因子 0.5。清洁上下文等离线就绪后断网。查 マガモ、收藏并打开记录、展开搜索范围、提交含未知与范围变化的四行鸟单、清空后打开本机导入。两宽度无页面横向溢出。只测到导入入口，未选私人文件。观察到根 favicon.ico 404。未测真机、软键盘、读屏、放大及其他引擎。未重跑业务全套。
 
 *本次为单人审查，按官方 init、critique、audit 参考流程手动执行，未做两次独立评审。*
@@ -11,30 +67,11 @@
 3. **优先二 · 导入步骤。** 手机文件标签被挤成多行，桌面说明与选择器分散。改为连续的下载、选择、确认步骤。显示 47.36 MB、本机使用、范围和备份限制。拒绝损坏文件后就地重选，旧包保持可查。
 4. **优先二 · 收藏回看。** 快照原文、版号、时间和重查参数密排。首行保留鸟名、版本变化与待复核，时间和完整参数渐进展开。测 Esc、焦点归还、长名称、200% 字号与单手撤销。
 
-下一轮在 360/390/768/1280/1440 下复测，分别记录键盘打开与关闭的可见操作。桌面保留稳定双栏、直接复制和放大。移动批量保留行号与异常筛选。
+当时计划在 360/390/768/1280/1440 下复测，分别记录键盘打开与关闭的可见操作。桌面保留稳定双栏、直接复制和放大。移动批量保留行号与异常筛选。
 
 审查暂评（每项 0–4）可访问性 2、性能 2、视觉一致性 3、响应布局 2、信息完整性 3，共 12/20。性能仅观察断网交互，未跑计时基准。tools/design detect --json apps/web 返回空列表，context 在根目录报告 hasVisualImplementation=false，须主动定位 apps/web。分数是人工判断，不能作为 WCAG、性能或科学验收。
 
-## 内部界面参考
-
-- [Granola 50%](https://docs.granola.ai/help-center/taking-notes/ai-enhanced-notes) · [操作说明](https://docs.granola.ai/help-center/getting-started/granola-101) 保留原始输入与解释分层，引用按需查看，移动端收敛导航。
-- [Things 3 20%](https://culturedcode.com/things/support/articles/2803584/) · [操作说明](https://culturedcode.com/things/support/articles/2785159/) 快速查找，键盘选取，当前任务始终清楚。
-- [Linear 20%](https://linear.app/docs/filters) · [操作说明](https://linear.app/docs/creating-issues) 筛选作用于当前视图，临时编辑后恢复原上下文。
-- [Raycast 10%](https://manual.raycast.com/search-bar) · [操作说明](https://manual.raycast.com/action-panel) 输入优先，常用动作就地提供，更多动作随选中项变化。
-
-## 安装与复现
-
+### 0.14 · 安装记录
 [入门](https://impeccable.style/tutorials/getting-started/) · [CLI](https://impeccable.style/docs/cli/) · [上下文](https://impeccable.style/docs/context/) · [FAQ](https://impeccable.style/faq/)
 
-[上游](https://github.com/pbakaus/impeccable) 的 [固定版本](https://github.com/pbakaus/impeccable/releases/tag/skill-v4.13.22) 只取 universal.zip 中的 Codex 技能目录。保留同标签 LICENSE、NOTICE.md 与 [平台参考 MIT 文本](https://github.com/ehmo/platform-design-skills/blob/main/LICENSE)。未执行 npm 生命周期或安装钩子。Git 检出即有技能，Linux/macOS 在根目录运行以下命令。下载归档仅用于比对，可跳过前两行。
-
-~~~sh
-curl -fL https://github.com/pbakaus/impeccable/releases/download/skill-v4.13.22/universal.zip -o /tmp/impeccable-4.13.22.zip
-python3 tools/design_setup.py --archive /tmp/impeccable-4.13.22.zip
-python3 tools/design_setup.py
-python3 tools/design_setup.py --engine
-tools/design telemetry status
-tools/design context
-~~~
-
-引擎 0.1.57 首次下载核对上游固定 SHA-256。仅在 Linux x64 实测。包装器隔离 HOME 与缓存，设置 IMPECCABLE_OFFLINE=1、IMPECCABLE_NO_UPDATE_CHECK=1、DO_NOT_TRACK=1，项目本地 telemetry=false。不要提交 .impeccable/。当前会话未原生注册技能，新会话发现仍待验证。安装与运行不影响 Pages 构建。
+[上游](https://github.com/pbakaus/impeccable) 的 [固定版本](https://github.com/pbakaus/impeccable/releases/tag/skill-v4.13.22) 只取 universal.zip 中的 Codex 技能目录。保留同标签 LICENSE、NOTICE.md 与 [平台参考 MIT 文本](https://github.com/ehmo/platform-design-skills/blob/main/LICENSE)。未执行 npm 生命周期或安装钩子。初次 Linux x64 引擎 0.1.57，未验证新会话自动发现。现行入口见 AGENTS.md，旧启动链已替换。可选原件比对用 python3 tools/design_setup.py --archive /path/to/universal.zip。
