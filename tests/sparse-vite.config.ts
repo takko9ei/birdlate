@@ -9,15 +9,17 @@ export default defineConfig(async (env) => {
   const sources = JSON.parse(readFileSync(fixtures + "/sources.json", "utf8"));
   return mergeConfig(await base(env), {
     publicDir: process.env.TEST_PUBLIC_DIR || "public",
-    worker: { plugins: () => [
-      {
-        name: "synthetic-sparse-trust-anchor",
-        enforce: "pre",
-        load(id: string) {
-          if (id.endsWith("/packages/storage/sparse-source.ts"))
-            return "export const sparseSources = " + JSON.stringify(sources);
+    worker: {
+      plugins: () => [
+        {
+          name: "synthetic-sparse-trust-anchor",
+          enforce: "pre",
+          load(id: string) {
+            if (id.endsWith("/packages/storage/sparse-source.ts"))
+              return "export const sparseSources = " + JSON.stringify(sources);
+          },
         },
-      },
-    ] },
+      ],
+    },
   });
 });

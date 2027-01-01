@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { button, closeDesk, deskURL, readyDesk, settingsDesk } from "./desk";
 import { entryPath } from "./local-site";
@@ -44,9 +44,11 @@ test("offline local import validates trust, quota, payload, snapshot and rollbac
   async function invalid(i: number, why: RegExp) {
     const bad = Buffer.from(buf);
     bad[i] ^= 1;
-    const path = info.outputPath(i + ".birdlate");
-    writeFileSync(path, bad);
-    await choose.setInputFiles(path);
+    await choose.setInputFiles({
+      name: "invalid-" + i + ".birdlate",
+      mimeType: "application/octet-stream",
+      buffer: bad,
+    });
     await expect(p.getByText(why)).toBeVisible({ timeout: 15000 });
   }
   await invalid(0, /包格式不支持/);

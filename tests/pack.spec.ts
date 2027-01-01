@@ -46,7 +46,7 @@ test("early refresh and cancel leave only a complete active generation", async (
       .getByRole("button", { name: "取消", exact: true })
       .first()
       .click();
-    await expect(page.getByText(/已取消/)).toBeVisible();
+    await expect(page.getByRole("article").getByText(/已取消/)).toBeVisible();
     await expect(summary(page)).toContainText("未就绪");
     retrying = true;
     await page.getByRole("button", { name: "联网重试" }).click();
