@@ -33,7 +33,7 @@ test("local Sparse import, offline search, replacement, strict and removal", asy
       ) && requests.push(r.method()),
   );
   await settingsDesk(p, "数据与离线");
-  await p.getByText(/本机中日名称 · 未安装/).click();
+  await button(p, "本机中日名称 · 未安装").click();
   const choose = p.getByLabel("选择 eBird 工作簿");
   const consent = p.getByLabel("我有权在本机使用此文件");
   const load = async (replace = false) => {
@@ -53,6 +53,10 @@ test("local Sparse import, offline search, replacement, strict and removal", asy
     console.log(browserName, "import ms", Date.now() - t);
     await ready();
   };
+  await choose.setInputFiles(process.env.SPARSE_FILE!);
+  await button(p, "取消选择").press("Enter");
+  await expect(choose).toBeFocused();
+  await expect(button(p, "确认导入名称")).toHaveCount(0);
   await load();
   expect(requests).toEqual([]);
   await closeDesk(p);
@@ -68,6 +72,7 @@ test("local Sparse import, offline search, replacement, strict and removal", asy
     await expect(p.locator("article h2[lang=ja]")).toHaveText("試験サギ甲");
   }
   await settingsDesk(p, "数据与离线");
+  await button(p, "本机中日名称 · 已安装").click();
   await choose.setInputFiles({
     name: "invalid.xlsx",
     mimeType: "application/octet-stream",
@@ -111,11 +116,16 @@ test("local Sparse import, offline search, replacement, strict and removal", asy
   await q.getByLabel(/严格模式/).uncheck();
   await closeDesk(q);
   await settingsDesk(q, "数据与离线");
-  const localNames = q.getByText(/本机中日名称 · 已安装/);
-  if (!(await q.getByLabel("选择 eBird 工作簿").isVisible()))
-    await localNames.click();
-  await q.getByText("移除本机名称").click();
-  await q.getByText("确认移除名称").click();
+  await button(q, "本机中日名称 · 已安装").click();
+  const remove = button(q, "移除本机名称");
+  const cancel = button(q, "取消移除");
+  await remove.click();
+  await expect(cancel).toBeFocused();
+  await expect(q.getByText(/个人快照会保留/)).toBeVisible();
+  await cancel.press("Enter");
+  await expect(remove).toBeFocused();
+  await remove.click();
+  await button(q, "确认移除名称").click();
   await expect(q.getByText("本地名称已移除")).toBeVisible();
   await closeDesk(q);
   await q.getByText("来源信息", { exact: true }).click();

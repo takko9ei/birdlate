@@ -37,6 +37,7 @@ for (const width of [390, 1280]) {
     await expect(
       panel.locator("p:visible").filter({ hasText: /dual-|摘要/ }),
     ).toHaveCount(0);
+    await expect(panel.getByText(/浏览器可能回收离线数据/)).toBeVisible();
     const update = button(page, "检查数据更新");
     await expect(update).toBeInViewport({ ratio: 1 });
     const updateBox = (await update.boundingBox())!;
@@ -77,13 +78,21 @@ for (const width of [390, 1280]) {
       .press("Enter");
     await expect(button(page, "数据与离线")).toBeFocused();
     await button(page, "数据与离线").press("Enter");
-    await panel.getByText("恢复与回退", { exact: true }).press("Enter");
-    await expect(panel.getByText("重新下载 · 20.76 MB")).toBeVisible();
+    await button(page, "恢复与回退").press("Enter");
+    const recovery = page.getByRole("dialog", { name: "恢复与回退" });
+    await expect(
+      recovery.getByRole("heading", { name: "恢复与回退", exact: true }),
+    ).toBeFocused();
+    await expect(recovery.getByText("重新下载 · 20.76 MB")).toBeVisible();
     await button(page, "完整校验").click();
-    await expect(panel.getByText("完整校验通过", { exact: true })).toBeVisible({
+    await expect(
+      recovery.getByText("完整校验通过", { exact: true }),
+    ).toBeVisible({
       timeout: 30000,
     });
-    await panel.getByText("恢复与回退", { exact: true }).press("Enter");
+    await page.screenshot({ path: info.outputPath("recovery.png") });
+    await button(page, "返回数据与离线").press("Enter");
+    await expect(button(page, "恢复与回退")).toBeFocused();
 
     const choose = panel.getByLabel("导入本地包");
     await choose.focus();
@@ -111,15 +120,24 @@ for (const width of [390, 1280]) {
     await button(page, "关闭预览").click();
     await expect(update).toBeFocused();
 
-    await panel
-      .getByText("本机中日名称 · 未安装", { exact: true })
-      .press("Enter");
-    await expect(panel.getByLabel("选择 eBird 工作簿")).toBeVisible();
-    await expect(panel.getByText(/文件留在本机/)).toBeVisible();
-    await expect(panel.getByText(/严格模式只用于检索/)).toBeVisible();
-    await panel
-      .getByText("本机中日名称 · 未安装", { exact: true })
-      .press("Enter");
+    if (width === 390) await page.setViewportSize({ width, height: 500 });
+    const localRow = button(page, "本机中日名称 · 未安装");
+    await localRow.press("Enter");
+    const local = page.getByRole("dialog", { name: "本机中日名称" });
+    await expect(
+      local.getByRole("heading", { name: "本机中日名称", exact: true }),
+    ).toBeFocused();
+    const workBook = local.getByLabel("选择 eBird 工作簿");
+    await expect(workBook).toBeVisible();
+    expect((await workBook.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await expect(local.getByText(/文件留在本机/)).toBeVisible();
+    await expect(local.getByText(/严格模式仅用于检索/)).toBeVisible();
+    const localPicker = page.waitForEvent("filechooser");
+    await workBook.press("Enter");
+    await (await localPicker).setFiles([]);
+    await page.screenshot({ path: info.outputPath("local.png") });
+    await button(page, "返回数据与离线").press("Enter");
+    await expect(localRow).toBeFocused();
     expect(
       await panel.evaluate(
         (element) => element.scrollWidth - element.clientWidth,

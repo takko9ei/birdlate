@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { button, closeDesk, deskURL, readyDesk, settingsDesk } from "./desk";
 import { entryPath } from "./local-site";
@@ -54,6 +54,8 @@ test("offline local import validates trust, quota, payload, snapshot and rollbac
     writeFileSync(path, bad);
     await choose.setInputFiles(path);
     await expect(p.getByText(why)).toBeVisible({ timeout: 15000 });
+    if (i < headerEnd) unlinkSync(path);
+    return path;
   }
   await invalid(0, /包格式不支持/);
   await invalid(35, /未批准或不兼容/);
@@ -69,9 +71,10 @@ test("offline local import validates trust, quota, payload, snapshot and rollbac
   await expect(install).toBeDisabled();
   await expect(p.getByText(/空间不足/)).toBeVisible();
   await p.evaluate(() => Reflect.deleteProperty(navigator.storage, "estimate"));
-  await invalid(buf.length - 1, /本地文件 · dual-6 → dual-7/);
+  const damaged = await invalid(buf.length - 1, /本地文件 · dual-6 → dual-7/);
   await install.click();
   await expect(p.getByText(/分块校验失败/)).toBeVisible({ timeout: 30000 });
+  unlinkSync(damaged);
   await ready(p, 6);
   await choose.setInputFiles(file);
   await expect(p.getByText(/安装后待复核收藏/)).toContainText("1 条");
@@ -90,6 +93,7 @@ test("offline local import validates trust, quota, payload, snapshot and rollbac
   await openData(p);
   await p.getByText("恢复与回退", { exact: true }).click();
   await p.getByText(/回退到 dual-6/).click();
+  await button(p, "确认回退").click();
   await ready(p, 6);
   await closeDesk(p);
   await button(p, "收藏").click();
@@ -175,6 +179,7 @@ test("evicted pack only: offline snapshot and recovery from file", async ({
   await expect(p.getByText("按原输入重查")).toHaveCount(0);
   await p.getByLabel("关闭个人记录").click();
   await openData(p);
+  await expect(p.getByText(/浏览器可能回收离线数据/)).toBeHidden();
   await p
     .getByLabel("导入本地包")
     .setInputFiles(resolve(file, "../dual-6.birdlate"));

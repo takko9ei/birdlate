@@ -1,6 +1,6 @@
 import { entryPath, site } from "./local-site";
 import { test, expect, type Page } from "@playwright/test";
-import { listDesk, readyDesk, settingsDesk } from "./desk";
+import { button, listDesk, readyDesk, settingsDesk } from "./desk";
 const ready = readyDesk;
 const summary = (p: Page) => p.locator("[data-offline-status]");
 async function recovery(p: Page) {
@@ -115,6 +115,12 @@ test("update interrupted, bad block, retry, offline rollback and automatic recov
     expect(fresh).not.toBe(original);
     await context.setOffline(true);
     await undo.click();
+    await expect(button(page, "取消回退")).toBeFocused();
+    expect((await read(page)).active.id).toBe(fresh);
+    await button(page, "取消回退").press("Enter");
+    await expect(undo).toBeFocused();
+    await undo.click();
+    await button(page, "确认回退").click();
     await expect(page.getByText("已回退并完整校验")).toBeVisible({
       timeout: 20000,
     });
