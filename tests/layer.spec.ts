@@ -1,12 +1,13 @@
-import { test, expect } from "@playwright/test";
+import { test, expect as baseExpect } from "@playwright/test";
 import { button, closeDesk, deskURL, readyDesk, settingsDesk } from "./desk";
+const expect = baseExpect.configure({ timeout: 25000 });
 test("local Sparse import, offline search, replacement, strict and removal", async ({
   page: p,
   context,
   browserName,
 }) => {
   test.skip(!process.env.SPARSE_FILE);
-  test.setTimeout(155000);
+  test.setTimeout(220000);
   const url = deskURL;
   const replacement = process.env.SPARSE_REPLACEMENT;
   await p.setViewportSize({

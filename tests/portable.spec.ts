@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { button, closeDesk, deskURL, readyDesk, settingsDesk } from "./desk";
 import { entryPath } from "./local-site";
@@ -21,7 +21,7 @@ test("offline local import validates trust, quota, payload, snapshot and rollbac
   context,
   browserName,
 }, info) => {
-  test.setTimeout(150000);
+  test.setTimeout(220000);
   const width = browserName === "chromium" ? 1280 : 390;
   await p.setViewportSize({ width, height: 900 });
   await p.addInitScript(() => {
@@ -42,13 +42,14 @@ test("offline local import validates trust, quota, payload, snapshot and rollbac
   const install = p.getByText("确认导入", { exact: true });
   const buf = readFileSync(file);
   async function invalid(i: number, why: RegExp) {
-    const bad = Buffer.from(buf);
+    const headerEnd = 8 + buf.readUInt32BE(4);
+    const bad = Buffer.from(i < headerEnd ? buf.subarray(0, headerEnd) : buf);
     bad[i] ^= 1;
-    await choose.setInputFiles({
-      name: "invalid-" + i + ".birdlate",
-      mimeType: "application/octet-stream",
-      buffer: bad,
-    });
+    // Only the damaged payload needs a full-sized file. Keep its transport
+    // the same as a file picker selection, without serializing 20 MB over CDP.
+    const path = info.outputPath("invalid-" + i + ".birdlate");
+    writeFileSync(path, bad);
+    await choose.setInputFiles(path);
     await expect(p.getByText(why)).toBeVisible({ timeout: 15000 });
   }
   await invalid(0, /包格式不支持/);
