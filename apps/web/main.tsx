@@ -52,6 +52,16 @@ function useExamples(
   }, [key]);
   return sample?.key === key ? sample.rows : [];
 }
+function PendingSearch() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    // Announce a slow lookup, never delay the lookup itself.
+    const timer = window.setTimeout(() => setSlow(true), 180);
+    return () => clearTimeout(timer);
+  }, []);
+  return slow ? <small role="status">正在本机查询…</small> : null;
+}
+
 function App() {
   const [sparse, setSparse] = useState(false),
     [layerError, setLayerError] = useState(false),
@@ -86,7 +96,9 @@ function App() {
     [composing, setComposing] = useState(false),
     [next, setNext] = useState<number>(),
     [loaded, setLoaded] = useState(0),
-    [hits, setHits] = useState<Hits>([]),
+    // Only a completed search may return an empty array.
+    [reply, setReply] = useState<Hits>(),
+    [revision, refresh] = useState(0),
     [picked, pick] = useState<number>(),
     [zoom, setZoom] = useState<Lang>(),
     [ready, setReady] = useState(false),
@@ -102,7 +114,8 @@ function App() {
   function reset() {
     seq.current++;
     setNext(undefined);
-    setHits([]);
+    setReply(undefined);
+    refresh((n) => n + 1);
     pick(undefined);
     msg("");
     setManual("");
@@ -175,7 +188,7 @@ function App() {
         setReady(true);
         check();
       } else {
-        setHits((prev) => (d.cursor ? [...prev, ...d.hits] : d.hits));
+        setReply((prev) => (d.cursor && prev ? [...prev, ...d.hits] : d.hits));
         setNext(d.next);
       }
     };
@@ -201,7 +214,9 @@ function App() {
   useEffect(() => {
     if (!composing && ready && raw.trim())
       worker.postMessage({ id: ++seq.current, raw, input, ioc });
-  }, [raw, input, ready, composing, ioc, state]);
+  }, [raw, input, ready, composing, ioc, state, revision]);
+  const hits = reply ?? [];
+  const pending = ready && !!raw.trim() && reply === undefined;
   const hit = hits.find((h) => h.b.id === picked) ?? unique(hits),
     b = hit ? official(hit.b, strict) : undefined;
   const cross = hit ? !!hit.b.ioc !== targetIOC : targetIOC !== ioc;
@@ -360,53 +375,55 @@ function App() {
         <section>
           <h1>鸟名互译</h1>
           <div className={styles.search}>
-            {!raw && samples[0] && (
-              <label htmlFor="bird-search" className={styles.hint}>
-                例如
-              </label>
-            )}
-            <input
-              ref={field}
-              id="bird-search"
-              type="search"
-              aria-label="搜索鸟名"
-              placeholder={samples[0]?.text ?? "输入鸟名或学名"}
-              maxLength={180}
-              defaultValue=""
-              onCompositionStart={() => {
-                ime.current = true;
-                seq.current++;
-                setComposing(true);
-              }}
-              onCompositionEnd={(e) => {
-                ime.current = false;
-                setComposing(false);
-                change(e.currentTarget.value);
-              }}
-              onChange={(e) => {
-                if (!ime.current) change(e.target.value);
-              }}
-              onKeyDown={(e) => {
-                if (e.nativeEvent.isComposing || ime.current) return;
-                if (e.key === "Escape") {
-                  e.preventDefault();
-                  if (picked) pick(undefined);
-                  else {
-                    e.currentTarget.value = "";
-                    change("");
+            <label className={styles.entry} htmlFor="bird-search">
+              {!raw && !composing && samples[0] && (
+                <span className={styles.hint}>
+                  查鸟名<span>例如</span>
+                </span>
+              )}
+              <input
+                ref={field}
+                id="bird-search"
+                type="search"
+                aria-label="搜索鸟名"
+                placeholder={samples[0]?.text ?? "输入鸟名或学名"}
+                maxLength={180}
+                defaultValue=""
+                onCompositionStart={() => {
+                  ime.current = true;
+                  reset();
+                  setComposing(true);
+                }}
+                onCompositionEnd={(e) => {
+                  ime.current = false;
+                  setComposing(false);
+                  change(e.currentTarget.value);
+                }}
+                onChange={(e) => {
+                  if (!ime.current) change(e.target.value);
+                }}
+                onKeyDown={(e) => {
+                  if (e.nativeEvent.isComposing || ime.current) return;
+                  if (e.key === "Escape") {
+                    e.preventDefault();
+                    if (picked) pick(undefined);
+                    else {
+                      e.currentTarget.value = "";
+                      change("");
+                    }
                   }
-                }
-                if (
-                  e.key === "ArrowDown" &&
-                  document.querySelector("[data-candidate]")
-                ) {
-                  e.preventDefault();
-                  document
-                    .querySelector<HTMLButtonElement>("[data-candidate]")
-                    ?.focus();
-                }
-              }}
-            />
+                  if (
+                    e.key === "ArrowDown" &&
+                    document.querySelector("[data-candidate]")
+                  ) {
+                    e.preventDefault();
+                    document
+                      .querySelector<HTMLButtonElement>("[data-candidate]")
+                      ?.focus();
+                  }
+                }}
+              />
+            </label>
             <button
               hidden={!raw && !composing}
               onClick={() => {
@@ -547,6 +564,7 @@ function App() {
               </details>
             </div>
           </div>
+          {pending && !composing && <PendingSearch key={raw} />}
           {special && (
             <p>
               单条核对 · {ioc ? "GBIF IOC" : "AviList v2026"} →{" "}
@@ -633,6 +651,7 @@ function App() {
         </section>
         <article
           id="result"
+          aria-busy={pending}
           aria-label="查询结果"
           tabIndex={-1}
           aria-live="polite"
@@ -662,7 +681,7 @@ function App() {
                 取消
               </button>
             </p>
-          ) : !b || !hit ? (
+          ) : pending || composing ? null : !b || !hit ? (
             <>
               {!hits.length && rankHint(raw, input) && (
                 <p>
@@ -743,7 +762,7 @@ function App() {
                               "原表并列",
                           ]
                             .filter(Boolean)
-                            .join(" · ")}
+                            .join("\u00a0· ")}
                         </span>
                       </small>
 
