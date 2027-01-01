@@ -122,7 +122,12 @@ export function Notebook({ personal, pack, clear }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <div>
-      <button onClick={() => dialog.current?.showModal()}>收藏与历史</button>
+      <button
+        className={s.notebook}
+        onClick={() => dialog.current?.showModal()}
+      >
+        收藏与历史
+      </button>
       {error && <small role="alert">{error}</small>}
       <dialog
         onClose={() => show("favorites")}

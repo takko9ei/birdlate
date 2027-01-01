@@ -42,7 +42,8 @@ test("installed base, update and offline reopen", async ({
     base.pathname,
     base.pathname + "192.png",
     base.pathname + "512.png",
-    base.href + "192.png",
+    base.pathname + "maskable.png",
+    base.href + "apple-touch.png",
   ]);
   await page.getByRole("searchbox").fill("普通翠鸟");
   await expect(page.locator("article h2[lang=ja]")).toHaveText("カワセミ");
@@ -66,6 +67,35 @@ test("installed base, update and offline reopen", async ({
   const fresh = await context.newPage();
   await fresh.goto(base.href);
   await ready(fresh, 7);
+  const decoded = await fresh.evaluate(async () => {
+    const manifest = await (
+      await fetch(
+        document.querySelector<HTMLLinkElement>("link[rel=manifest]")!.href,
+      )
+    ).json();
+    const icons = [
+      ...manifest.icons,
+      ...["apple-touch-icon", "icon"].map((rel) => ({
+        src: document.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`)!
+          .href,
+      })),
+    ];
+    return Promise.all(
+      icons.map(async ({ src, purpose }: { src: string; purpose?: string }) => {
+        const img = new Image();
+        img.src = src;
+        await img.decode();
+        return [img.naturalWidth, img.naturalHeight, purpose ?? "any"];
+      }),
+    );
+  });
+  expect(decoded).toEqual([
+    [192, 192, "any"],
+    [512, 512, "any"],
+    [512, 512, "maskable"],
+    [180, 180, "any"],
+    [32, 32, "any"],
+  ]);
   await fresh.getByRole("searchbox").fill("ルリビタキ");
   await expect(fresh.locator("article h2[lang=la]")).toHaveText(
     "Tarsiger cyanurus",

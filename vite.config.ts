@@ -24,11 +24,19 @@ export default defineConfig(({ mode }) => {
           theme_color: "#185343",
           background_color: "#f7f7f0",
           display: "standalone",
-          icons: [192, 512].map((n) => ({
-            src: base + n + ".png",
-            sizes: n + "x" + n,
-            type: "image/png",
-          })),
+          icons: [
+            ...[192, 512].map((n) => ({
+              src: base + n + ".png",
+              sizes: n + "x" + n,
+              type: "image/png",
+            })),
+            {
+              src: base + "maskable.png",
+              sizes: "512x512",
+              type: "image/png",
+              purpose: "maskable",
+            },
+          ],
         },
       }),
     ],
