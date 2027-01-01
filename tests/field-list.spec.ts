@@ -54,7 +54,16 @@ test("private field copy fallback and mixed 1000-row TSV", async ({
   // to check the selected candidate before restoring the filtered export path.
   await issues.click();
   const corrected = page.locator("tbody tr").nth(1);
-  await corrected.getByText("候选 2 · 核对", { exact: true }).click();
+  const revisedDisclosure = corrected.getByText("候选 2 · 核对", {
+    exact: true,
+  });
+  if (
+    !(await revisedDisclosure.evaluate(
+      (el) => (el.parentElement as HTMLDetailsElement).open,
+    ))
+  )
+    await revisedDisclosure.click();
+  await expect(corrected).toContainText("范围变化 · 待核");
   await expect(
     corrected.getByRole("button", { name: /选此记录/, pressed: true }),
   ).toHaveCount(1);
