@@ -266,7 +266,11 @@ function App() {
   const matchInfo = hit && b && (
     <>
       <div className={styles.match}>
-        {picked && <button onClick={back}>返回候选</button>}
+        {picked && (
+          <button className={styles.back} onClick={back}>
+            返回候选
+          </button>
+        )}
         <small>
           种 · {b.family} · {hit.b.ioc ? "GBIF IOC" : "AviList v2026"} ·{" "}
           {labels[hit.via]} · {hit.exact ? "精确命中" : "已选候选"}
@@ -306,7 +310,7 @@ function App() {
     >
       <header>
         <strong>
-          <img src={import.meta.env.BASE_URL + "192.png"} width="36" alt="" />
+          <span className={styles.mark} aria-hidden="true" />
           BirdLate
         </strong>
         <Notebook
@@ -456,7 +460,7 @@ function App() {
                   : input.map((l) => labels[l]).join("、")}
               </summary>
               <p>
-                输入名录由页顶“查询名录”选择。下列三项仅用于本页单条核对，批量按输入名录查询。
+                输入名录由页顶“查询名录”选择。下列设置也用于批量核对，修改后会清除批量结果。
               </p>
               <label>
                 目标名录
@@ -767,6 +771,7 @@ function App() {
                     </button>{" "}
                     {!special && resolved?.primary && (
                       <button
+                        className={styles.save}
                         disabled={!personal.item}
                         onClick={personal.toggle}
                       >

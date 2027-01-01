@@ -46,8 +46,12 @@
   font: bold 1.65rem Georgia;
   color: var(--green);
 }
-.app img {
-  border-radius: 10px;
+.mark {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  background: currentColor;
+  mask: url("./brand/1.svg") center/contain no-repeat;
 }
 .app main {
   display: grid;
@@ -106,10 +110,15 @@
   gap: 6px;
 }
 .app summary:before {
-  content: "＋";
+  content: "";
+  background: currentColor;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  mask: url("./brand/down.svg") center/contain no-repeat;
 }
 .app details[open] > summary:before {
-  content: "−";
+  mask-image: url("./brand/up.svg");
 }
 .app button {
   background: var(--tint);
@@ -308,8 +317,8 @@
 .batch textarea {
   width: 100%;
   display: block;
-  margin: 12px 0;
-  border: 1px solid var(--line);
+  margin: 8px 0;
+  border: 1px solid var(--edge);
   padding: 12px;
   border-radius: 12px;
 }
@@ -652,8 +661,9 @@
   .app header > strong {
     font-size: 1.35rem;
   }
-  .app header > strong img {
+  .mark {
     width: 30px;
+    height: 30px;
   }
   .app .languages button {
     padding-inline: 4px;
@@ -903,4 +913,68 @@
 }
 .row small {
   text-wrap: balance;
+  word-break: keep-all;
+}
+
+@media (max-width: 380px) {
+  .mark {
+    width: 24px;
+    height: 24px;
+    mask-image: url("./brand/1-small.svg");
+  }
+}
+.app .batch > summary::before {
+  mask-image: url("./brand/batch.svg");
+  width: 19px;
+  height: 19px;
+}
+.app .batch[open] > summary::before {
+  mask-image: url("./brand/up.svg");
+}
+.batchScope {
+  color: var(--sub);
+  font-size: 0.9rem;
+  margin: 4px 0;
+}
+
+.batch > .flex {
+  margin-top: 8px;
+}
+.notebook,
+.save,
+.copyGroup,
+.back {
+  gap: 5px;
+}
+.notebook::before,
+.save::before,
+.copyGroup::before,
+.back::before,
+.search::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  flex: none;
+  background: currentColor;
+  mask: var(--glyph) center/contain no-repeat;
+}
+.notebook {
+  --glyph: url("./brand/history.svg");
+}
+.save {
+  --glyph: url("./brand/save.svg");
+}
+.copyGroup {
+  --glyph: url("./brand/copy.svg");
+}
+.back {
+  --glyph: url("./brand/back.svg");
+}
+.search::before {
+  --glyph: url("./brand/search.svg");
+  width: 21px;
+  height: 21px;
+  color: var(--sub);
+  margin-left: 6px;
+  margin-right: -6px;
 }

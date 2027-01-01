@@ -94,25 +94,30 @@ export function Batch({
   return (
     <details className={s.batch}>
       <summary>批量查名</summary>
-      <p>
-        {opts.targetIOC ? "GBIF IOC" : "AviList v2026"} ·{" "}
-        {strict ? "严格" : "日常"} · 搜索{" "}
-        {input.map((l) => labels[l]).join("、")} →{" "}
-        {out.map((l) => labels[l]).join("、")}
+      <p className={s.batchScope}>
+        {ioc ? "IOC 15.1" : "AviList v2026"}
+        {ioc !== opts.targetIOC &&
+          (opts.targetIOC ? " → IOC 15.1" : " → AviList v2026")}{" "}
+        · {strict ? "严格" : "日常"} ·
+        {input.length === 4
+          ? " 自动识别"
+          : " 搜索" + input.map((l) => labels[l]).join("、")}{" "}
+        → {out.map((l) => labels[l]).join("、")}
       </p>
-      <small>
-        每行一个名称，精确匹配。沿用下方单条设置。改动设置、数据包或原文会清除批量结果。仅本页暂存。
-      </small>
       <textarea
         aria-label="批量原文"
         rows={4}
         value={text}
-        placeholder="从表格粘贴一列鸟名"
+        placeholder="粘贴鸟单，每行一个名称"
+        aria-describedby="batch-note"
         onChange={(e) => {
           clear();
           write(e.target.value);
         }}
       />
+      <small id="batch-note">
+        逐行精确匹配 · 结果仅本页暂存。修改原文、设置或数据包会清除结果。
+      </small>
       <div className={s.flex}>
         {busy ? (
           <button onClick={cancel}>取消查询 · {progress}%</button>

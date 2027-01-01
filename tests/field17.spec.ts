@@ -9,7 +9,7 @@ test("real session examples, palettes and field controls", async ({
     : "/";
   await p.goto(url);
   const icon = await p.locator('link[rel="icon"]').getAttribute("href");
-  expect(icon).toBe(new URL("192.png", p.url()).pathname);
+  expect(icon).toBe(new URL("tab.png", p.url()).pathname);
   const response = await p.request.get(new URL(icon!, p.url()).href);
   expect(response.ok()).toBeTruthy();
   expect(response.headers()["content-type"]).toContain("image/png");
