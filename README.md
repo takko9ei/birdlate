@@ -28,7 +28,7 @@ npm run preview
 
 打开 `http://localhost:4173`。静态产物也可通过本地 HTTP 提供。手机需要可访问的 HTTPS 地址。浏览器、域名、端口和主屏幕入口均需单独验证，清理站点数据前请导出个人备份。
 
-安装浏览器依赖后运行 `npm run e2e`，测试配置会启动 preview。也可用 `CHROME=/usr/bin/chromium npm run e2e -- --project chromium`。历轮证据与未验项见 [设计审计](docs/DESIGN-AUDIT.md) 和 [P0 验收记录](docs/ACCEPTANCE12.md)。
+安装浏览器依赖后，可运行 `npm run e2e -- tests/overlays.spec.ts tests/field2.spec.ts --project chromium --project webkit` 定向检查新版查名和弹层，测试配置会启动 preview。使用系统 Chromium 时可加 `CHROME=/usr/bin/chromium`。全量套件还包含历史入口与升级场景。历轮证据与未验项见 [设计审计](docs/DESIGN-AUDIT.md) 和 [P0 验收记录](docs/ACCEPTANCE12.md)。
 
 ## 来源与构建
 
