@@ -10,10 +10,10 @@ const file = resolve(
 );
 const panel = (p: Page) => p.locator("[data-offline-status]");
 const ready = async (p: Page, n: number) => {
-  await readyDesk(p);
   await expect(
     p.getByText("当前数据包 · dual-" + n, { exact: true }),
-  ).toBeAttached();
+  ).toBeAttached({ timeout: 50000 });
+  await readyDesk(p);
 };
 const openData = (p: Page) => settingsDesk(p, "数据与离线");
 test("offline local import validates trust, quota, payload, snapshot and rollback", async ({

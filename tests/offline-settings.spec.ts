@@ -63,7 +63,14 @@ for (const width of [390, 1280]) {
     await panel.getByText("恢复与回退", { exact: true }).press("Enter");
 
     const choose = panel.getByLabel("导入本地包");
-    await choose.setInputFiles({
+    await choose.focus();
+    await expect(choose).toBeFocused();
+    expect((await choose.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    const chooser = page.waitForEvent("filechooser");
+    await choose.press("Enter");
+    await (
+      await chooser
+    ).setFiles({
       name: "invalid.birdlate",
       mimeType: "application/octet-stream",
       buffer: Buffer.from("not a package"),

@@ -94,7 +94,9 @@ test("local Sparse import, offline search, replacement, strict and removal", asy
   await q.getByRole("searchbox").fill("苍鹭");
   await expect(q.locator("article h2[lang=la]")).toHaveText("Ardea cinerea");
   await button(q, "批量").click();
-  await q.getByLabel("批量原文").fill("アオサギ\n苍鹭\nArdea cinerea");
+  await q
+    .getByLabel("批量原文")
+    .fill((replacement ? "試験サギ乙" : "アオサギ") + "\n苍鹭\nArdea cinerea");
   await q.getByText("查询鸟单").click();
   await expect(
     q.locator("tbody tr").filter({ hasText: "本地 Sparse 补名" }),

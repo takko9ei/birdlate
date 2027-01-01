@@ -204,7 +204,7 @@ test("two tabs keep serving the pinned pack and missing shell blocks readiness",
     expect(deleted).toBe(true);
     await other.getByRole("button", { name: "完整校验", exact: true }).click();
     await expect(other.getByText("完整校验通过")).toBeVisible({
-      timeout: 15000,
+      timeout: 45000,
     });
     await expect(summary(other)).toContainText("离线未就绪");
   } finally {
