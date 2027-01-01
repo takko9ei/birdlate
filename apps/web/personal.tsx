@@ -127,15 +127,19 @@ export function Notebook({ personal, pack, clear }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   return (
     <div>
-      <button
-        className={s.notebook}
-        onClick={() => {
-          dialog.current?.showModal();
-          if (dialog.current) dialog.current.scrollTop = 0;
-        }}
-      >
-        收藏与历史
-      </button>
+      {(["favorites", "history"] as const).map((k) => (
+        <button
+          key={k}
+          onClick={() => {
+            show(k);
+            more(15);
+            dialog.current?.showModal();
+            if (dialog.current) dialog.current.scrollTop = 0;
+          }}
+        >
+          {k === "favorites" ? "收藏" : "记录"}
+        </button>
+      ))}
       {error && <small role="alert">{error}</small>}
       <dialog
         onClose={() => {

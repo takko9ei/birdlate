@@ -92,8 +92,7 @@ export function Batch({
   const issues = lines.filter((l) => result(l, out, strict, input, opts).issue);
   const visible = only ? issues : lines;
   return (
-    <details className={s.batch}>
-      <summary>批量查名</summary>
+    <div className={s.batch}>
       <p className={s.batchScope}>
         {ioc ? "IOC 15.1" : "AviList v2026"}
         {ioc !== opts.targetIOC &&
@@ -279,6 +278,6 @@ export function Batch({
           )}
         </div>
       )}
-    </details>
+    </div>
   );
 }

@@ -88,3 +88,9 @@ R26 生产 /birdlate/ 离线 Chromium，先查マガモ，再批量输入 Mallar
 [入门](https://impeccable.style/tutorials/getting-started/) · [CLI](https://impeccable.style/docs/cli/) · [上下文](https://impeccable.style/docs/context/) · [FAQ](https://impeccable.style/faq/)
 
 [上游](https://github.com/pbakaus/impeccable) 的 [固定版本](https://github.com/pbakaus/impeccable/releases/tag/skill-v4.13.22) 只取 universal.zip 中的 Codex 技能目录。保留同标签 LICENSE、NOTICE.md 与 [平台参考 MIT 文本](https://github.com/ehmo/platform-design-skills/blob/main/LICENSE)。未执行 npm 生命周期或安装钩子。初次 Linux x64 引擎 0.1.57，未验证新会话自动发现。现行入口见 AGENTS.md，旧启动链已替换。可选原件比对用 python3 tools/design_setup.py --archive /path/to/universal.zip。
+
+## Greenfield 阶段 2 · 2027-01-01
+从 cdf2a26 三案进入 B 的真实数据验证。手工按项目 Impeccable 上下文、shape 和 new-work 的任务约定，结合 layout、typeset 及 craft-floor 检查控件与阅读次序。tools/design detect 对改动文件给出 39 处字号和 2 处颜色元数据提示，保留待设计系统收敛。未另装技能。
+- 390×844 查 Mallard，Chromium / WebKit 的四个名称点击区域顶边约 82、160、239、317 CSS px，高 44。直接点击名称复制，放大、来源、收藏夹、历史、批量均一步。摘要一步进语言管理，添加入口后可连续选择。筛选和严格选项经设置两步到达。数字仅适用于当前词条。与第一阶段 y117 样本的文字/按钮测量口径不同。
+- 390×420 模拟输入时导航隐藏，日文可见，Enter 恢复导航。320×700 下 200% 字号初版导航逐字折断，改为按文字宽度排布，超窄时放大靠语种标签。首次 axe 检出语言摘要与学名放大读名不一致，修复可访问名称。实测桌面拖动、键盘选位置、选择文本保护、剪贴板拒绝回退、制表符组合、两乌鸦、歧义和严格缺名。
+- 生产根和 /birdlate/ 各跑 tests/field2.spec.ts 两引擎共 4/4。离线重开后核查真实名称，长名 320、375、390、430、768、1280、1440 亮暗并检查横溢。axe 仅覆盖普通答案和显示管理。Vitest 19 项通过。手势由自动化模拟，未验真机、系统输入法、实际读屏、Firefox、旧库升级或全部旧版测试。下一步见 design/BRIEF.md。

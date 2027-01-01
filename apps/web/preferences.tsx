@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { create } from "zustand";
 import Dexie from "dexie";
 import { langs, labels, type Lang } from "../../packages/core";
@@ -85,87 +85,187 @@ export function Combinations() {
   const duplicate = [...custom, ...builtins].some(
     (p, i) => i !== edit && p.name === name,
   );
-  function move(i: number) {
-    const next = out.slice();
-    [next[i - 1], next[i]] = [next[i], next[i - 1]];
+  const [adding, add] = useState(false),
+    [position, place] = useState<Lang>(),
+    [naming, ask] = useState(false);
+  const drag = useRef<{ l: Lang; y: number } | undefined>(undefined),
+    moved = useRef(false);
+  function move(l: Lang, i: number) {
+    const next = out.filter((x) => x !== l);
+    next.splice(i, 0, l);
     save({ out: next });
+    place(undefined);
+    requestAnimationFrame(() => document.getElementById("sort-" + l)?.focus());
   }
   function clear() {
+    ask(false);
     select(null);
     set("");
   }
   return (
-    <details>
-      <summary>组合与顺序</summary>
-      <div className={s.flex}>
-        {builtins.map((p) => (
-          <button key={p.name} onClick={() => save({ out: p.out })}>
-            {p.name}
-          </button>
-        ))}
-      </div>
-      <ol>
+    <>
+      <ol className={s.ordered}>
         {out.map((l, i) => (
-          <li key={l}>
-            <div className={s.order}>
-              {labels[l]}
-              {i > 0 && (
-                <button aria-label={"上移" + labels[l]} onClick={() => move(i)}>
-                  ↑ 上移
-                </button>
-              )}
-            </div>
+          <li key={l} data-lang={l}>
+            <button
+              aria-label={"移除" + labels[l]}
+              disabled={out.length === 1}
+              onClick={() => save({ out: out.filter((x) => x !== l) })}
+            >
+              −
+            </button>
+            <span>{labels[l]}</span>
+            <button
+              id={"sort-" + l}
+              title="拖动排序，或点击选择位置"
+              aria-label={"调整" + labels[l] + "位置"}
+              aria-expanded={position === l}
+              style={{ touchAction: "none", cursor: "grab" }}
+              onPointerDown={(e) => {
+                moved.current = false;
+                drag.current = { l, y: e.clientY };
+                e.currentTarget.setPointerCapture(e.pointerId);
+              }}
+              onPointerCancel={(e) => {
+                e.currentTarget
+                  .closest("ol")
+                  ?.querySelectorAll("li")
+                  .forEach((row) => row.removeAttribute("data-drop"));
+                drag.current = undefined;
+              }}
+              onPointerMove={(e) => {
+                if (
+                  !drag.current ||
+                  drag.current.l !== l ||
+                  Math.abs(e.clientY - drag.current.y) < 6
+                )
+                  return;
+                moved.current = true;
+                const el = document
+                  .elementFromPoint(e.clientX, e.clientY)
+                  ?.closest("li[data-lang]");
+                e.currentTarget
+                  .closest("ol")
+                  ?.querySelectorAll("li")
+                  .forEach((row) =>
+                    row.toggleAttribute("data-drop", row === el),
+                  );
+              }}
+              onPointerUp={(e) => {
+                const el = document
+                  .elementFromPoint(e.clientX, e.clientY)
+                  ?.closest("li[data-lang]");
+                e.currentTarget
+                  .closest("ol")
+                  ?.querySelectorAll("li")
+                  .forEach((row) => row.removeAttribute("data-drop"));
+                if (moved.current && el)
+                  move(l, out.indexOf(el.getAttribute("data-lang") as Lang));
+                drag.current = undefined;
+              }}
+              onClick={(e) => {
+                if (e.detail && moved.current) return;
+                place(position === l ? undefined : l);
+              }}
+            >
+              ☰
+            </button>
+            {position === l && (
+              <div>
+                移到第{" "}
+                {out.map((_, j) => (
+                  <button key={j} disabled={j === i} onClick={() => move(l, j)}>
+                    {j + 1}
+                  </button>
+                ))}{" "}
+                位
+              </div>
+            )}
           </li>
         ))}
       </ol>
-      {custom.map((p, i) => (
-        <div className={s.flex} key={p.name}>
-          <button onClick={() => save({ out: p.out })}>{p.name}</button>
-          <button
-            onClick={() => {
-              select(i);
-              set(p.name);
-            }}
-          >
-            重命名
+      {out.length < langs.length && (
+        <>
+          <button aria-expanded={adding} onClick={() => add(!adding)}>
+            ＋ 添加语言
           </button>
-          <button
-            onClick={() => {
-              save({ custom: custom.filter((x) => x !== p) });
-              clear();
-            }}
-          >
-            删除
-          </button>
+          {adding && (
+            <div>
+              {langs
+                .filter((l) => !out.includes(l))
+                .map((l) => (
+                  <button key={l} onClick={() => save({ out: [...out, l] })}>
+                    ＋ {labels[l]}
+                  </button>
+                ))}
+            </div>
+          )}
+        </>
+      )}
+      <details>
+        <summary>语言组合</summary>
+        <div className={s.flex}>
+          {builtins.map((p) => (
+            <button key={p.name} onClick={() => save({ out: p.out })}>
+              {p.name}
+            </button>
+          ))}
         </div>
-      ))}
-      <div className={s.flex}>
-        <input
-          aria-label="组合名称"
-          placeholder="组合名称"
-          maxLength={24}
-          value={draft}
-          onChange={(e) => set(e.target.value)}
-        />
-        <button
-          disabled={
-            !name || duplicate || (edit === null && custom.length >= 1000)
-          }
-          onClick={() => {
-            save({
-              custom:
-                edit === null
-                  ? [...custom, { name, out }]
-                  : custom.map((p, i) => (i === edit ? { ...p, name } : p)),
-            });
-            clear();
-          }}
-        >
-          {edit === null ? "保存当前组合" : "确认改名"}
-        </button>
-        {edit !== null && <button onClick={clear}>取消</button>}
-        {duplicate && <small>名称已存在</small>}
-      </div>
-    </details>
+        {custom.map((p, i) => (
+          <div className={s.flex} key={p.name}>
+            <button onClick={() => save({ out: p.out })}>{p.name}</button>
+            <button
+              onClick={() => {
+                ask(true);
+                select(i);
+                set(p.name);
+              }}
+            >
+              重命名
+            </button>
+            <button
+              onClick={() => {
+                save({ custom: custom.filter((x) => x !== p) });
+                clear();
+              }}
+            >
+              删除
+            </button>
+          </div>
+        ))}
+        {!naming ? (
+          <button onClick={() => ask(true)}>保存为新组合</button>
+        ) : (
+          <div className={s.flex}>
+            <input
+              autoFocus
+              aria-label="组合名称"
+              placeholder="组合名称"
+              maxLength={24}
+              value={draft}
+              onChange={(e) => set(e.target.value)}
+            />
+            <button
+              disabled={
+                !name || duplicate || (edit === null && custom.length >= 1000)
+              }
+              onClick={() => {
+                save({
+                  custom:
+                    edit === null
+                      ? [...custom, { name, out }]
+                      : custom.map((p, i) => (i === edit ? { ...p, name } : p)),
+                });
+                clear();
+              }}
+            >
+              {edit === null ? "保存当前组合" : "确认改名"}
+            </button>
+            <button onClick={clear}>取消</button>
+            {duplicate && <small>名称已存在</small>}
+          </div>
+        )}
+      </details>
+    </>
   );
 }

@@ -7,7 +7,7 @@ import { Notebook, usePersonal } from "./personal";
 import { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { usePrefs, save, restore, Combinations } from "./preferences";
-import { Scope, Range, Historical, Evidence } from "./evidence";
+import { Scope, Range, Historical, Citation } from "./evidence";
 import { official, key, output } from "../../packages/core";
 import {
   labels,
@@ -70,7 +70,55 @@ function App() {
   const [file, choose] = useState<File>(),
     [rights, consent] = useState(false),
     [remove, confirmRemove] = useState(false);
-  const [folded, fold] = useState(false);
+  const sheet = useRef<HTMLDialogElement>(null);
+  const [page, setPage] = useState("设置");
+  const [hint, dismiss] = useState(true);
+  const [keyboard, reduce] = useState(false);
+  useEffect(() => {
+    const v = window.visualViewport;
+    function adjust() {
+      const focused = document.activeElement === field.current;
+      reduce(
+        focused && (innerHeight < 580 || (!!v && v.height < innerHeight - 100)),
+      );
+      document.documentElement.style.setProperty(
+        "--kb",
+        focused && v
+          ? Math.max(0, innerHeight - v.height - v.offsetTop) + "px"
+          : "0px",
+      );
+    }
+    const frame = () => requestAnimationFrame(adjust);
+    for (const t of ["resize", "focusin", "focusout"])
+      window.addEventListener(t, frame);
+    v?.addEventListener("resize", frame);
+    v?.addEventListener("scroll", frame);
+    return () => {
+      for (const t of ["resize", "focusin", "focusout"])
+        window.removeEventListener(t, frame);
+      v?.removeEventListener("resize", frame);
+      v?.removeEventListener("scroll", frame);
+    };
+  }, []);
+  const groups = [
+    "输入与搜索范围",
+    "显示语言与顺序",
+    "分类体系与名录",
+    "来源、地区与匹配",
+    "复制与导出",
+    "数据与离线",
+  ];
+  function openPage(title: string) {
+    setPage(title);
+    requestAnimationFrame(() => {
+      const d = sheet.current;
+      if (!d) return;
+      if (!d.open) d.showModal();
+      d.scrollTop = 0;
+      d.querySelector("h2")?.focus();
+    });
+  }
+
   function installNames(file?: File) {
     busyLayer(true);
     report(file ? "正在本机校验与提取…" : "正在移除…");
@@ -83,6 +131,9 @@ function App() {
   const [target, aim] = useState("same"),
     [region, area] = useState(""),
     [fallback, allow] = useState(true);
+  const summary = out
+    .map((l) => ({ zh: "中", ja: "日", en: "英", la: "学名" })[l])
+    .join(" · ");
   const targetIOC = target === "same" ? ioc : target === "ioc";
   const special = targetIOC !== ioc || !!region || !fallback;
   const [state, setState] = useState<Slots>({}),
@@ -124,6 +175,7 @@ function App() {
     if (raw === s) return;
     reset();
     setRaw(s);
+    if (window.scrollY > 0) window.scrollTo(0, 0);
   }
   const {
     offline,
@@ -264,11 +316,17 @@ function App() {
         ?.focus(),
     );
   }
+  useEffect(() => {
+    if (!notice || manual) return;
+    const timer = window.setTimeout(() => msg(""), 2600);
+    return () => clearTimeout(timer);
+  }, [notice, manual]);
   async function copy(text: string) {
     setManual("");
     try {
       await navigator.clipboard.writeText(text);
-      msg("已复制 · " + text.split(/[\t\n]/).length + " 行");
+      dismiss(false);
+      msg("已复制 · " + (text.length > 20 ? text.slice(0, 18) + "…" : text));
     } catch {
       msg("请手动复制");
       setManual(text);
@@ -304,7 +362,7 @@ function App() {
   );
   return (
     <div
-      className={styles.app}
+      className={styles.app + " " + styles.field}
       onKeyDown={(e) => {
         if (
           e.key !== "Escape" ||
@@ -328,36 +386,16 @@ function App() {
           <span className={styles.mark} aria-hidden="true" />
           BirdLate
         </strong>
-        <Notebook
-          personal={personal}
-          pack={snapshot}
-          clear={(value = "") => {
-            aim("same");
-            area("");
-            allow(true);
-            field.current!.value = value;
-            reset();
-            setRaw(value);
-            if (value) field.current!.focus();
-          }}
-        />
-        <select
-          aria-label="查询名录"
-          value={ioc ? "ioc" : "av"}
-          onChange={(e) => {
-            reset();
-            save({ ioc: e.target.value === "ioc" });
-          }}
+        <button onClick={() => openPage(groups[2])}>
+          {ioc ? "IOC 15.1" : "AviList v2026"}
+        </button>
+        <button
+          onClick={() => openPage(groups[1])}
+          aria-label={summary + "，显示语言与顺序"}
+          title="显示语言与顺序"
         >
-          <option value="av">AviList v2026</option>
-          <option value="ioc">IOC 15.1 · GBIF</option>
-        </select>
-        <Batch
-          opts={{ targetIOC, region, fallback }}
-          worker={worker}
-          gen={pack?.id}
-          sparse={sparse}
-        />
+          {summary}
+        </button>
       </header>
       {updated && (
         <p role="status">
@@ -371,199 +409,111 @@ function App() {
           MB（仅非商业）
         </button>
       )}
+      <div className={styles.dock} data-short={keyboard || undefined}>
+        <div className={styles.search}>
+          <label className={styles.entry} htmlFor="bird-search">
+            {!raw && !composing && samples[0] && (
+              <span className={styles.hint}>
+                查鸟名<span>例如</span>
+              </span>
+            )}
+            <input
+              ref={field}
+              id="bird-search"
+              type="search"
+              enterKeyHint="done"
+              aria-label="搜索鸟名"
+              placeholder={samples[0]?.text ?? "输入鸟名或学名"}
+              maxLength={180}
+              defaultValue=""
+              onCompositionStart={() => {
+                ime.current = true;
+                reset();
+                setComposing(true);
+              }}
+              onCompositionEnd={(e) => {
+                ime.current = false;
+                setComposing(false);
+                change(e.currentTarget.value);
+              }}
+              onChange={(e) => {
+                if (!ime.current) change(e.target.value);
+              }}
+              onKeyDown={(e) => {
+                if (e.nativeEvent.isComposing || ime.current) return;
+                if (
+                  e.key === "Enter" &&
+                  keyboard &&
+                  e.nativeEvent.keyCode !== 229
+                )
+                  e.currentTarget.blur();
+                if (e.key === "Escape") {
+                  e.preventDefault();
+                  if (picked) pick(undefined);
+                  else {
+                    e.currentTarget.value = "";
+                    change("");
+                  }
+                }
+                if (
+                  e.key === "ArrowDown" &&
+                  document.querySelector("[data-candidate]")
+                ) {
+                  e.preventDefault();
+                  document
+                    .querySelector<HTMLButtonElement>("[data-candidate]")
+                    ?.focus();
+                }
+              }}
+            />
+          </label>
+          <button
+            hidden={!raw && !composing}
+            onClick={() => {
+              field.current!.value = "";
+              change("");
+              field.current!.focus();
+            }}
+          >
+            清空
+          </button>
+        </div>
+        <nav>
+          <Notebook
+            personal={personal}
+            pack={snapshot}
+            clear={(value = "") => {
+              aim("same");
+              area("");
+              allow(true);
+              field.current!.value = value;
+              reset();
+              setRaw(value);
+              if (value) field.current!.focus();
+            }}
+          />
+          <button onClick={() => openPage("批量查名")}>批量</button>
+          <button onClick={() => openPage("设置")}>设置</button>
+        </nav>
+      </div>
+      {ready &&
+        (layerError ||
+          (!phase &&
+            (!!problem ||
+              !["等待接管", "正在核对", "已核对"].includes(shell)))) && (
+          <button onClick={() => openPage(groups[5])}>
+            {layerError ? "本机名称无法读取" : "离线检查未通过"} · 检查数据
+          </button>
+        )}
       <main>
         <section>
           <h1>鸟名互译</h1>
-          <div className={styles.search}>
-            <label className={styles.entry} htmlFor="bird-search">
-              {!raw && !composing && samples[0] && (
-                <span className={styles.hint}>
-                  查鸟名<span>例如</span>
-                </span>
-              )}
-              <input
-                ref={field}
-                id="bird-search"
-                type="search"
-                aria-label="搜索鸟名"
-                placeholder={samples[0]?.text ?? "输入鸟名或学名"}
-                maxLength={180}
-                defaultValue=""
-                onCompositionStart={() => {
-                  ime.current = true;
-                  reset();
-                  setComposing(true);
-                }}
-                onCompositionEnd={(e) => {
-                  ime.current = false;
-                  setComposing(false);
-                  change(e.currentTarget.value);
-                }}
-                onChange={(e) => {
-                  if (!ime.current) change(e.target.value);
-                }}
-                onKeyDown={(e) => {
-                  if (e.nativeEvent.isComposing || ime.current) return;
-                  if (e.key === "Escape") {
-                    e.preventDefault();
-                    if (picked) pick(undefined);
-                    else {
-                      e.currentTarget.value = "";
-                      change("");
-                    }
-                  }
-                  if (
-                    e.key === "ArrowDown" &&
-                    document.querySelector("[data-candidate]")
-                  ) {
-                    e.preventDefault();
-                    document
-                      .querySelector<HTMLButtonElement>("[data-candidate]")
-                      ?.focus();
-                  }
-                }}
-              />
-            </label>
-            <button
-              hidden={!raw && !composing}
-              onClick={() => {
-                field.current!.value = "";
-                change("");
-                field.current!.focus();
-              }}
-            >
-              清空
+          {temporary && <p>偏好仅本次有效，无法读写设置。</p>}
+          {input.length < 4 && !!b && (
+            <button onClick={() => openPage(groups[0])}>
+              仅搜索{input.map((l) => labels[l]).join("、")}
             </button>
-          </div>
-          <div className={styles.tools}>
-            <div
-              className={styles.languages}
-              role="group"
-              aria-label="显示名称"
-            >
-              <button
-                type="button"
-                aria-expanded={!folded}
-                onClick={() => fold(!folded)}
-              >
-                {folded
-                  ? "显示 · " + out.map((l) => labels[l]).join("、")
-                  : "显示"}{" "}
-                <span aria-hidden="true">{folded ? "＋" : "−"}</span>
-              </button>
-              {!folded &&
-                langs.map((l) => (
-                  <button
-                    key={l}
-                    lang={l === "la" ? "zh" : l}
-                    disabled={out.length === 1 && out.includes(l)}
-                    aria-pressed={out.includes(l)}
-                    onClick={() =>
-                      save({
-                        out: out.includes(l)
-                          ? out.filter((v) => v !== l)
-                          : [...out, l],
-                      })
-                    }
-                  >
-                    <span aria-hidden="true">{out.includes(l) ? "✓" : ""}</span>
-                    {labels[l]}
-                  </button>
-                ))}
-            </div>
-            <div className={styles.settings}>
-              <Combinations />
-              {temporary && <p>偏好仅本次有效，无法读写设置。</p>}
-              <details>
-                <summary>
-                  搜索范围 ·{" "}
-                  {input.length === 4
-                    ? "自动"
-                    : input.map((l) => labels[l]).join("、")}
-                </summary>
-                <p>
-                  输入名录由页顶“查询名录”选择。下列设置也用于批量核对，修改后会清除批量结果。
-                </p>
-                <label>
-                  目标名录
-                  <select
-                    aria-label="目标名录"
-                    value={target}
-                    onChange={(e) => aim(e.target.value)}
-                  >
-                    <option value="same">跟随输入</option>
-                    <option value="av">AviList v2026</option>
-                    <option value="ioc">GBIF IOC</option>
-                  </select>
-                </label>
-                <label>
-                  中文地区
-                  <select
-                    aria-label="中文地区"
-                    value={region}
-                    onChange={(e) => area(e.target.value)}
-                  >
-                    <option value="">未分地区</option>
-                    {["中国大陆", "香港", "台湾"].map((x) => (
-                      <option key={x}>{x}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={fallback}
-                    disabled={strict}
-                    onChange={(e) => allow(e.target.checked)}
-                  />
-                  允许 IOC 等范围补缺（仅日常）
-                </label>
-                <h3>输入语言</h3>
-                {langs.map((l) => (
-                  <label key={l}>
-                    <input
-                      type="checkbox"
-                      disabled={input.length === 1 && input.includes(l)}
-                      checked={input.includes(l)}
-                      onChange={() => {
-                        reset();
-                        save({
-                          input: input.includes(l)
-                            ? input.filter((x) => x !== l)
-                            : [...input, l],
-                        });
-                      }}
-                    />
-                    {labels[l]}
-                  </label>
-                ))}
-                <button
-                  onClick={() => {
-                    reset();
-                    save({ input: [...langs] });
-                  }}
-                >
-                  搜索所有语言
-                </button>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={strict}
-                    onChange={() => save({ strict: !strict })}
-                  />
-                  严格模式 · 只输出当前名录有据名称
-                </label>
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={tab}
-                    onChange={() => save({ tab: !tab })}
-                  />
-                  整组用制表符分隔
-                </label>
-              </details>
-            </div>
-          </div>
+          )}
           {pending && !composing && <PendingSearch key={raw} />}
           {special && (
             <p>
@@ -659,7 +609,8 @@ function App() {
           {error ? (
             <>
               <p role="alert">
-                本地数据不可用 · {problem}。可在页底“数据包”导入本地文件。
+                本地数据不可用 · {problem}。
+                <button onClick={() => openPage(groups[5])}>数据与离线</button>
               </p>
               <button disabled={!!phase} onClick={() => manage("install")}>
                 联网重试
@@ -734,62 +685,49 @@ function App() {
               {resolved?.primary && (
                 <>
                   {out.map((l) => (
-                    <div key={l} className={styles.row}>
+                    <div key={l} className={styles.term}>
+                      <small>{labels[l]}</small>
                       <h2 lang={l} data-missing={!names[l] || undefined}>
-                        {names[l] ??
-                          (l === "zh" && region
-                            ? region + " · 暂无地区来源"
-                            : strict
-                              ? "原表缺名"
-                              : "尚无该语言名称")}
-                      </h2>
-                      <small>
-                        <span>{labels[l]}</span>
-                        <span>
-                          {[
-                            resolved.origins[l]?.local &&
-                              (l === "zh" || l === "ja") &&
-                              "eBird Sparse 2026 本地补名",
-                            resolved.origins[l]?.ioc &&
-                              !resolved.primary?.ioc &&
-                              "IOC 等范围补名",
-                            l === "zh" &&
-                              resolved.origins[l]?.ioc &&
-                              "未分地区",
-                            l === "zh" &&
-                              resolved.origins[l]?.ioc &&
-                              (resolved.origins[l]?.zhNames?.length ?? 0) > 1 &&
-                              "原表并列",
-                          ]
-                            .filter(Boolean)
-                            .join("\u00a0· ")}
-                        </span>
-                      </small>
-
-                      {names[l] && (
-                        <>
+                        {names[l] ? (
                           <button
-                            aria-label={"复制" + labels[l]}
-                            onClick={() => copy(names[l]!)}
-                          >
-                            复制
-                          </button>
-                          <button
-                            aria-label={
-                              l === "la" ? "放大 学名" : "放大" + labels[l]
-                            }
-                            onClick={(e) => {
-                              opener.current = e.currentTarget;
-                              setZoom(l);
+                            onClick={() => {
+                              if (window.getSelection()?.isCollapsed !== false)
+                                void copy(names[l]!);
                             }}
                           >
-                            放大
+                            {names[l]!.split(" ／ ").map((part, index) => (
+                              <span key={index}>
+                                {index > 0 && " ／ "}
+                                <bdi>{part}</bdi>
+                              </span>
+                            ))}
                           </button>
-                          <Evidence l={l} bird={resolved.origins[l]!} />
-                        </>
+                        ) : l === "zh" && region ? (
+                          region + " · 暂无地区来源"
+                        ) : strict ? (
+                          "原表缺名"
+                        ) : (
+                          "尚无该语言名称"
+                        )}
+                      </h2>
+                      {names[l] && (
+                        <button
+                          aria-label={
+                            l === "la" ? "放大 学名" : "放大" + labels[l]
+                          }
+                          onClick={(e) => {
+                            opener.current = e.currentTarget;
+                            setZoom(l);
+                          }}
+                        >
+                          放大
+                        </button>
                       )}
                     </div>
                   ))}
+                  {hint && shown.length > 0 && !notice && (
+                    <small>点击名称复制</small>
+                  )}
                   <div className={styles.resultActions}>
                     <button
                       disabled={!shown.length}
@@ -809,19 +747,38 @@ function App() {
                         {personal.saved ? "已收藏 · 取消" : "收藏此鸟"}
                       </button>
                     )}
-                    <span role="status">{notice}</span>
+                    <span
+                      role="status"
+                      className={manual ? undefined : styles.copied}
+                    >
+                      {notice}
+                    </span>
                   </div>
                   {manual && (
                     <textarea
                       readOnly
                       aria-label="手动复制名称"
+                      autoFocus
                       value={manual}
                       onFocus={(e) => e.target.select()}
                     />
                   )}
-                  {namesFirst && matchInfo}
-                  <details>
-                    <summary>跨名录核对</summary>
+                  <details className={styles.sources} key={b.id}>
+                    <summary>来源信息</summary>
+                    {namesFirst && matchInfo}
+                    {shown.map((l) => (
+                      <p key={l}>
+                        {labels[l]} · <bdi lang={l}>{names[l]}</bdi>
+                        <br />
+                        {resolved.origins[l]?.ioc &&
+                          !resolved.primary?.ioc &&
+                          "IOC 等范围补名 · "}
+                        {l === "zh" &&
+                          resolved.origins[l]?.ioc &&
+                          "未分地区 · "}
+                        <Citation bird={resolved.origins[l]!} l={l} />
+                      </p>
+                    ))}
                     {relation?.from} ·{" "}
                     {relation?.scope === "unknown" ? (
                       "暂无已核范围关系，不能据同名推定等价。"
@@ -840,223 +797,379 @@ function App() {
           )}
         </article>
       </main>
-      <div className={styles.management}>
-        <footer>
-          <details>
-            <summary>
-              {ready && offline && !error ? "✓ 离线就绪" : "离线未就绪"} ·
-              数据包 · {pack?.version ?? "尚未验证"}
-            </summary>
-            <p>
-              持久化存储 · {persist} ·
-              主屏幕入口请另行自检，断网关闭后重开试查。
-            </p>
-            <div className={styles.pack}>
-              <p>
-                应用 0.17 · <span data-shell={shell}>应用缓存{shell}</span> ·{" "}
-                {ready ? "本地查询通过" : "查询待验证"}
-              </p>
-              {!offline && <button onClick={retry}>重试应用自检</button>}
-              <p>
-                AviList v2026 · 英文和学名 11,172 种，
-                {[meta.version, "dual-7"].includes(
-                  state.active?.version ?? "",
-                ) ? (
-                  <>
-                    IOC 15.1 等范围 {meta.supplements.equal} 种，中文补名{" "}
-                    {meta.supplements.zh} 种，日文补名 {meta.supplements.ja} 种
-                  </>
-                ) : (
-                  <>
-                    旧包 · 已核等范围{" "}
-                    {ledger.groups.filter((g) => g.equal && g.complete).length}{" "}
-                    种
-                  </>
-                )}
-                <br />
-                IOC 15.1 · GBIF · 英文和学名 11,250 种，中文 11,208 种，日文
-                10,704 种
-              </p>
-              <p>
-                GBIF 归档标注 15.2，实际分类序列与 IOC 15.1 相符，和官方 15.2
-                主表有差异。概念对照 © 2025 Denis Lepage ·{" "}
-                <a href="https://avibase.bsc-eoc.org/avibase_data_bibliographic_2025_v1.jsp">
-                  Avibase 2025 v1
-                </a>{" "}
-                ·{" "}
-                <a href="https://creativecommons.org/licenses/by-nc/4.0/">
-                  CC BY-NC 4.0
-                </a>
-                ，仅限非商业用途。
-              </p>
-              {state.active && ready && (
-                <p>
-                  当前 {state.active.version} ·{" "}
-                  {state.active.installed
-                    ? new Date(state.active.installed).toLocaleString()
-                    : "从 0.4 保留"}{" "}
-                  · 摘要 {state.active.sha.slice(0, 12)}
-                </p>
-              )}
-              <p>
-                内置下载 {meta.version} · {meta.chunks.length} 块 ·{" "}
-                {(meta.size / 1e6).toFixed(2)} MB。名称来源与分类分开检索。
-              </p>
-              {phase && ready && (
-                <p role="status">
-                  {phase} ·{" "}
-                  {Math.min(100, Math.floor((loaded / meta.size) * 100))}%{" "}
-                  <progress value={loaded} max={meta.size} />
-                  {loaded < meta.size && (
-                    <button
-                      disabled={phase === "正在准备"}
-                      onClick={() => manage("cancel")}
-                    >
-                      取消
-                    </button>
-                  )}
-                </p>
-              )}
-              {status && <p role="status">{status}</p>}
-              {problem && ready && (
-                <p role="alert">{problem} · 当前包仍可查询</p>
-              )}
-              <div className={styles.flex}>
-                <button
-                  disabled={!!phase}
-                  onClick={() => {
-                    check();
-                    manage("verify");
-                  }}
-                >
-                  完整校验
-                </button>
-                <button disabled={!!phase} onClick={() => manage("install")}>
-                  {state.active?.version === meta.version
-                    ? "重新下载"
-                    : state.active?.version === "dual-7"
-                      ? "恢复内置 " + meta.version
-                      : "安装更新"}{" "}
-                  · {(meta.size / 1e6).toFixed(2)} MB
-                </button>
-                {state.previous && (
-                  <button disabled={!!phase} onClick={() => manage("rollback")}>
-                    回退到 {state.previous.version} · 上一副本
-                  </button>
-                )}
-                <button onClick={() => location.reload()}>
-                  重新加载并自检
-                </button>
-              </div>
-              <Updates
-                worker={worker}
-                active={pack}
-                busy={!!phase}
-                favorites={personal.lib.favorites}
-              />
-            </div>
-            <p>
-              IOU (2026) ·{" "}
-              <a href="https://doi.org/10.48580/d4g8">
-                IOC World Bird List 15.1 via GBIF
-              </a>{" "}
-              ·{" "}
-              <a href="https://creativecommons.org/licenses/by/4.0/">
-                CC BY 4.0
-              </a>{" "}
-              · 提取种级名称并索引，中文并列项用 ／ 分隔。
-              <br />
-              AviList Core Team. 2026.{" "}
-              <a href="https://www.avilist.org/checklist/v2026/">
-                AviList: The Global Avian Checklist, v2026
-              </a>{" "}
-              ·{" "}
-              <a href="https://creativecommons.org/licenses/by/4.0/">
-                CC BY 4.0
-              </a>{" "}
-              · © 2026 AviList Core Team。提取全部种级行，转换为 JSON
-              并建立检索索引。跨表补名仅采用已核等范围的 IOC 原名。
-            </p>
-          </details>
-        </footer>
-        <details>
-          <summary>
-            本机中日名称 ·{" "}
-            {sparse ? "已安装" : layerError ? "读取失败" : "未安装"}
-          </summary>
-          <p>
-            eBird 2026-10-27 · Sparse。中文简体列（未指定地区）和日文，仅供
-            AviList 日常补名。严格模式只用于检索。文件留在本机。
-          </p>
-          <p>
-            先从{" "}
-            <a
-              href="https://cornell.box.com/s/fjp112mh25nlvbyr1p28r9ya7nriblls"
-              rel="noreferrer"
-              target="_blank"
-            >
-              Cornell 官方文件
-            </a>{" "}
-            下载完整名称矩阵（47.36 MB）。iPhone
-            请存到“文件”，返回这个入口选择原版 XLSX。
-          </p>
-          {sparse && (
-            <p>
-              本机覆盖 · 中文 11,143 种 · 日文 10,556
-              种。重新导入只替换此版本。删除后保留已有个人快照，需复核。
-            </p>
+      <dialog ref={sheet} className={styles.sheet} aria-labelledby="panelName">
+        <div className={styles.sheetHead}>
+          {groups.includes(page) && (
+            <button onClick={() => openPage("设置")}>设置</button>
           )}
-          <p>
-            个人备份会包含已保存的名称快照，不包含整份名称表。请勿公开分享。
-          </p>
-          <label>
-            选择 eBird 工作簿
-            <input
-              style={{ maxWidth: "100%" }}
-              type="file"
-              disabled={busy}
-              accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-              onChange={(e) => {
-                choose(e.currentTarget.files?.[0]);
-                e.currentTarget.value = "";
-                consent(false);
-                report("");
-                confirmRemove(false);
-              }}
-            />
-          </label>
-          {file && (
-            <>
-              <p>
-                {file.name} · {(file.size / 1e6).toFixed(2)} MB
-              </p>
-              <label>
+          <h2 tabIndex={-1} id="panelName">
+            {page}
+          </h2>
+          <button onClick={() => sheet.current?.close()}>关闭</button>
+        </div>
+        {page === "设置" &&
+          groups.map((t) => (
+            <button
+              className={styles.category}
+              aria-label={t}
+              key={t}
+              onClick={() => openPage(t)}
+            >
+              {t}
+            </button>
+          ))}
+        {page === groups[0] && (
+          <>
+            <p>{input.length === 4 ? "所有语言" : "仅搜索勾选语言"}</p>
+            {langs.map((l) => (
+              <label key={l}>
                 <input
                   type="checkbox"
-                  checked={rights}
-                  onChange={(e) => consent(e.target.checked)}
+                  disabled={input.length === 1 && input.includes(l)}
+                  checked={input.includes(l)}
+                  onChange={() => {
+                    reset();
+                    save({
+                      input: input.includes(l)
+                        ? input.filter((x) => x !== l)
+                        : [...input, l],
+                    });
+                  }}
                 />
-                我有权在本机使用此文件
+                {labels[l]}
               </label>
-              <button
-                disabled={busy || !rights || !!phase || !ready}
-                onClick={() => installNames(file)}
-              >
-                {sparse ? "确认替换名称" : "确认导入名称"}
-              </button>
-            </>
-          )}
-          {(sparse || layerError) && (
+            ))}
             <button
-              disabled={busy || !!phase || !ready}
-              onClick={() => (remove ? installNames() : confirmRemove(true))}
+              onClick={() => {
+                reset();
+                save({ input: [...langs] });
+              }}
             >
-              {remove ? "确认移除名称" : "移除本机名称"}
+              搜索所有语言
             </button>
-          )}
-          <p role="status">{layerStatus}</p>
-        </details>
-      </div>
+          </>
+        )}
+        {page === groups[1] && <Combinations />}
+        {page === groups[2] && (
+          <>
+            <label>
+              输入名录
+              <select
+                aria-label="查询名录"
+                value={ioc ? "ioc" : "av"}
+                onChange={(e) => {
+                  reset();
+                  save({ ioc: e.target.value === "ioc" });
+                }}
+              >
+                <option value="av">AviList v2026</option>
+                <option value="ioc">IOC 15.1 · GBIF</option>
+              </select>
+            </label>
+            <label>
+              目标名录
+              <select
+                aria-label="目标名录"
+                value={target}
+                onChange={(e) => aim(e.target.value)}
+              >
+                <option value="same">跟随输入</option>
+                <option value="av">AviList v2026</option>
+                <option value="ioc">GBIF IOC</option>
+              </select>
+            </label>
+          </>
+        )}
+        {page === groups[3] && (
+          <>
+            <label>
+              中文地区
+              <select
+                aria-label="中文地区"
+                value={region}
+                onChange={(e) => area(e.target.value)}
+              >
+                <option value="">未分地区</option>
+                {["中国大陆", "香港", "台湾"].map((x) => (
+                  <option key={x}>{x}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={fallback}
+                disabled={strict}
+                onChange={(e) => allow(e.target.checked)}
+              />
+              允许 IOC 等范围补缺（仅日常）
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={strict}
+                onChange={() => save({ strict: !strict })}
+              />
+              严格模式 · 只输出当前名录有据名称
+            </label>
+          </>
+        )}
+        {page === groups[4] && (
+          <>
+            <label>
+              <input
+                type="checkbox"
+                checked={tab}
+                onChange={() => save({ tab: !tab })}
+              />
+              整组用制表符分隔
+            </label>
+            <p>批量结果始终使用制表符，保留原行序。</p>
+          </>
+        )}
+        {groups.slice(0, 4).includes(page) && (
+          <small>更改查询条件会清除批量结果，保留鸟单原文。</small>
+        )}
+        <div hidden={page !== groups[5]}>
+          <div className={styles.management}>
+            <footer>
+              <details>
+                <summary>
+                  {ready && offline && !error ? "✓ 离线就绪" : "离线未就绪"} ·
+                  数据包 · {pack?.version ?? "尚未验证"}
+                </summary>
+                <p>
+                  持久化存储 · {persist} ·
+                  主屏幕入口请另行自检，断网关闭后重开试查。
+                </p>
+                <div className={styles.pack}>
+                  <p>
+                    应用 0.17 · <span data-shell={shell}>应用缓存{shell}</span>{" "}
+                    · {ready ? "本地查询通过" : "查询待验证"}
+                  </p>
+                  {!offline && <button onClick={retry}>重试应用自检</button>}
+                  <p>
+                    AviList v2026 · 英文和学名 11,172 种，
+                    {[meta.version, "dual-7"].includes(
+                      state.active?.version ?? "",
+                    ) ? (
+                      <>
+                        IOC 15.1 等范围 {meta.supplements.equal} 种，中文补名{" "}
+                        {meta.supplements.zh} 种，日文补名 {meta.supplements.ja}{" "}
+                        种
+                      </>
+                    ) : (
+                      <>
+                        旧包 · 已核等范围{" "}
+                        {
+                          ledger.groups.filter((g) => g.equal && g.complete)
+                            .length
+                        }{" "}
+                        种
+                      </>
+                    )}
+                    <br />
+                    IOC 15.1 · GBIF · 英文和学名 11,250 种，中文 11,208 种，日文
+                    10,704 种
+                  </p>
+                  <p>
+                    GBIF 归档标注 15.2，实际分类序列与 IOC 15.1 相符，和官方
+                    15.2 主表有差异。概念对照 © 2025 Denis Lepage ·{" "}
+                    <a href="https://avibase.bsc-eoc.org/avibase_data_bibliographic_2025_v1.jsp">
+                      Avibase 2025 v1
+                    </a>{" "}
+                    ·{" "}
+                    <a href="https://creativecommons.org/licenses/by-nc/4.0/">
+                      CC BY-NC 4.0
+                    </a>
+                    ，仅限非商业用途。
+                  </p>
+                  {state.active && ready && (
+                    <p>
+                      当前 {state.active.version} ·{" "}
+                      {state.active.installed
+                        ? new Date(state.active.installed).toLocaleString()
+                        : "从 0.4 保留"}{" "}
+                      · 摘要 {state.active.sha.slice(0, 12)}
+                    </p>
+                  )}
+                  <p>
+                    内置下载 {meta.version} · {meta.chunks.length} 块 ·{" "}
+                    {(meta.size / 1e6).toFixed(2)} MB。名称来源与分类分开检索。
+                  </p>
+                  {phase && ready && (
+                    <p role="status">
+                      {phase} ·{" "}
+                      {Math.min(100, Math.floor((loaded / meta.size) * 100))}%{" "}
+                      <progress value={loaded} max={meta.size} />
+                      {loaded < meta.size && (
+                        <button
+                          disabled={phase === "正在准备"}
+                          onClick={() => manage("cancel")}
+                        >
+                          取消
+                        </button>
+                      )}
+                    </p>
+                  )}
+                  {status && <p role="status">{status}</p>}
+                  {problem && ready && (
+                    <p role="alert">{problem} · 当前包仍可查询</p>
+                  )}
+                  <div className={styles.flex}>
+                    <button
+                      disabled={!!phase}
+                      onClick={() => {
+                        check();
+                        manage("verify");
+                      }}
+                    >
+                      完整校验
+                    </button>
+                    <button
+                      disabled={!!phase}
+                      onClick={() => manage("install")}
+                    >
+                      {state.active?.version === meta.version
+                        ? "重新下载"
+                        : state.active?.version === "dual-7"
+                          ? "恢复内置 " + meta.version
+                          : "安装更新"}{" "}
+                      · {(meta.size / 1e6).toFixed(2)} MB
+                    </button>
+                    {state.previous && (
+                      <button
+                        disabled={!!phase}
+                        onClick={() => manage("rollback")}
+                      >
+                        回退到 {state.previous.version} · 上一副本
+                      </button>
+                    )}
+                    <button onClick={() => location.reload()}>
+                      重新加载并自检
+                    </button>
+                  </div>
+                  <Updates
+                    worker={worker}
+                    active={pack}
+                    busy={!!phase}
+                    favorites={personal.lib.favorites}
+                  />
+                </div>
+                <p>
+                  IOU (2026) ·{" "}
+                  <a href="https://doi.org/10.48580/d4g8">
+                    IOC World Bird List 15.1 via GBIF
+                  </a>{" "}
+                  ·{" "}
+                  <a href="https://creativecommons.org/licenses/by/4.0/">
+                    CC BY 4.0
+                  </a>{" "}
+                  · 提取种级名称并索引，中文并列项用 ／ 分隔。
+                  <br />
+                  AviList Core Team. 2026.{" "}
+                  <a href="https://www.avilist.org/checklist/v2026/">
+                    AviList: The Global Avian Checklist, v2026
+                  </a>{" "}
+                  ·{" "}
+                  <a href="https://creativecommons.org/licenses/by/4.0/">
+                    CC BY 4.0
+                  </a>{" "}
+                  · © 2026 AviList Core Team。提取全部种级行，转换为 JSON
+                  并建立检索索引。跨表补名仅采用已核等范围的 IOC 原名。
+                </p>
+              </details>
+            </footer>
+            <details>
+              <summary>
+                本机中日名称 ·{" "}
+                {sparse ? "已安装" : layerError ? "读取失败" : "未安装"}
+              </summary>
+              <p>
+                eBird 2026-10-27 · Sparse。中文简体列（未指定地区）和日文，仅供
+                AviList 日常补名。严格模式只用于检索。文件留在本机。
+              </p>
+              <p>
+                先从{" "}
+                <a
+                  href="https://cornell.box.com/s/fjp112mh25nlvbyr1p28r9ya7nriblls"
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  Cornell 官方文件
+                </a>{" "}
+                下载完整名称矩阵（47.36 MB）。iPhone
+                请存到“文件”，返回这个入口选择原版 XLSX。
+              </p>
+              {sparse && (
+                <p>
+                  本机覆盖 · 中文 11,143 种 · 日文 10,556
+                  种。重新导入只替换此版本。删除后保留已有个人快照，需复核。
+                </p>
+              )}
+              <p>
+                个人备份会包含已保存的名称快照，不包含整份名称表。请勿公开分享。
+              </p>
+              <label>
+                选择 eBird 工作簿
+                <input
+                  style={{ maxWidth: "100%" }}
+                  type="file"
+                  disabled={busy}
+                  accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                  onChange={(e) => {
+                    choose(e.currentTarget.files?.[0]);
+                    e.currentTarget.value = "";
+                    consent(false);
+                    report("");
+                    confirmRemove(false);
+                  }}
+                />
+              </label>
+              {file && (
+                <>
+                  <p>
+                    {file.name} · {(file.size / 1e6).toFixed(2)} MB
+                  </p>
+                  <label>
+                    <input
+                      type="checkbox"
+                      checked={rights}
+                      onChange={(e) => consent(e.target.checked)}
+                    />
+                    我有权在本机使用此文件
+                  </label>
+                  <button
+                    disabled={busy || !rights || !!phase || !ready}
+                    onClick={() => installNames(file)}
+                  >
+                    {sparse ? "确认替换名称" : "确认导入名称"}
+                  </button>
+                </>
+              )}
+              {(sparse || layerError) && (
+                <button
+                  disabled={busy || !!phase || !ready}
+                  onClick={() =>
+                    remove ? installNames() : confirmRemove(true)
+                  }
+                >
+                  {remove ? "确认移除名称" : "移除本机名称"}
+                </button>
+              )}
+              <p role="status">{layerStatus}</p>
+            </details>
+          </div>
+        </div>
+        <div hidden={page !== "批量查名"}>
+          <Batch
+            opts={{ targetIOC, region, fallback }}
+            worker={worker}
+            gen={pack?.id}
+            sparse={sparse}
+          />
+        </div>
+      </dialog>
       <dialog
         ref={dialog}
         aria-label="大字交流"

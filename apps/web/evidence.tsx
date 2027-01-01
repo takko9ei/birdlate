@@ -18,6 +18,13 @@ export function Evidence({ bird, l }: { bird: Bird; l: Lang }) {
   return (
     <details>
       <summary>出处</summary>
+      <Citation bird={bird} l={l} />
+    </details>
+  );
+}
+export function Citation({ bird, l }: { bird: Bird; l: Lang }) {
+  return (
+    <>
       {bird.ioc ? (
         <>
           <a href="https://doi.org/10.48580/d4g8">
@@ -45,7 +52,7 @@ export function Evidence({ bird, l }: { bird: Bird; l: Lang }) {
           · 本机导入
         </>
       )}
-    </details>
+    </>
   );
 }
 function RecordNames({ bird }: { bird: Bird }) {
