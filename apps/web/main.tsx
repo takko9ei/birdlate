@@ -501,10 +501,14 @@ function App() {
           {temporary && <p>偏好仅本次有效，无法读写设置。</p>}
           {input.length < 4 && (
             <div className={styles.flex}>
-              <button onClick={() => openPage(groups[0])}>
+              <button
+                className={styles.quietAction}
+                onClick={() => openPage(groups[0])}
+              >
                 仅搜索了{input.map((l) => labels[l]).join("、")}
               </button>
               <button
+                className={styles.quietAction}
                 onClick={() => {
                   reset();
                   save({ input: [...langs] });
@@ -521,6 +525,7 @@ function App() {
               {targetIOC ? "GBIF IOC" : "AviList v2026"} {region} ·
               暂不写入收藏与历史{" "}
               <button
+                className={styles.quietAction}
                 onClick={() => {
                   aim("same");
                   area("");
@@ -710,10 +715,14 @@ function App() {
                       )}
                     </div>
                   ))}
-                  {hint && shown.length > 0 && !notice && (
-                    <small>点击名称复制</small>
-                  )}
-                  <div className={styles.resultActions}>
+                  <div
+                    className={styles.resultActions}
+                    role="group"
+                    aria-label="名称操作"
+                  >
+                    {hint && shown.length > 0 && !notice && (
+                      <small className={styles.copyHint}>点击名称复制</small>
+                    )}
                     <button
                       disabled={!shown.length}
                       className={styles.copyGroup}
@@ -722,14 +731,15 @@ function App() {
                       }
                     >
                       复制整组{shown.length < out.length ? "（跳过缺名）" : ""}
-                    </button>{" "}
+                    </button>
                     {!special && resolved?.primary && (
                       <button
                         className={styles.save}
                         disabled={!personal.item}
+                        aria-pressed={personal.saved}
                         onClick={personal.toggle}
                       >
-                        {personal.saved ? "已收藏 · 取消" : "收藏此鸟"}
+                        收藏此鸟
                       </button>
                     )}
                     <span
@@ -825,6 +835,7 @@ function App() {
               </label>
             ))}
             <button
+              className={styles.quietAction}
               onClick={() => {
                 reset();
                 save({ input: [...langs] });
@@ -1090,7 +1101,7 @@ function App() {
               <p>
                 个人备份会包含已保存的名称快照，不包含整份名称表。请勿公开分享。
               </p>
-              <label className={styles.offlineFile}>
+              <label className={styles.fileAction}>
                 选择 eBird 工作簿
                 <input
                   type="file"
@@ -1119,6 +1130,7 @@ function App() {
                     我有权在本机使用此文件
                   </label>
                   <button
+                    data-primary
                     disabled={busy || !rights || !!phase || !ready}
                     onClick={() => installNames(file)}
                   >
@@ -1128,6 +1140,7 @@ function App() {
               )}
               {(sparse || layerError) && (
                 <button
+                  data-primary={remove || undefined}
                   disabled={busy || !!phase || !ready}
                   onClick={() =>
                     remove ? installNames() : confirmRemove(true)
@@ -1163,19 +1176,32 @@ function App() {
       >
         {zoom && resolved?.primary && names[zoom] && (
           <>
-            <button onClick={() => dialog.current?.close()}>关闭</button>
-            <h1
-              aria-live="polite"
-              lang={zoom}
-              onClick={() => dialog.current?.close()}
-            >
-              {names[zoom]}
+            <div className={styles.zoomHeader}>
+              <button
+                className={styles.quietAction}
+                onClick={() => dialog.current?.close()}
+              >
+                关闭
+              </button>
+            </div>
+            <h1 aria-live="polite" lang={zoom}>
+              <button
+                className={styles.zoomName}
+                aria-label={names[zoom] + "，关闭大字交流"}
+                onClick={() => dialog.current?.close()}
+              >
+                {names[zoom]}
+              </button>
             </h1>
             {zoom !== "la" && <i lang="la">{resolved.primary.la}</i>}
             {shown.length > 1 && (
               <p>
-                <button onClick={() => move(-1)}>← 上一个</button>{" "}
-                <button onClick={() => move(1)}>下一个 →</button>
+                <button className={styles.quietAction} onClick={() => move(-1)}>
+                  ← 上一个
+                </button>{" "}
+                <button className={styles.quietAction} onClick={() => move(1)}>
+                  下一个 →
+                </button>
               </p>
             )}
           </>

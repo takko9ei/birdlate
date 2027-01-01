@@ -51,7 +51,9 @@ test("published lookup to new field desk keeps the installed pack and notebook o
     await button(p, "历史").click();
     await expect(dialog).toContainText("マガモ");
     await button(p, "按原输入重查").click();
-    await expect(button(p, "已收藏 · 取消")).toBeVisible();
+    await expect(
+      p.getByRole("button", { name: "收藏此鸟", exact: true, pressed: true }),
+    ).toBeVisible();
     await expect(p.locator("article h2[lang=la]")).toHaveText(
       "Anas platyrhynchos",
     );

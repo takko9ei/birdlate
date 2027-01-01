@@ -33,7 +33,9 @@ test("offline local import validates trust, quota, payload, snapshot and rollbac
   await ready(p, 6);
   await p.getByRole("searchbox").fill("红尾水鸲");
   await p.getByRole("button", { name: "收藏此鸟", exact: true }).click();
-  await expect(p.getByText("已收藏 · 取消")).toBeVisible();
+  await expect(
+    p.getByRole("button", { name: "收藏此鸟", exact: true, pressed: true }),
+  ).toBeVisible();
   await context.setOffline(true);
   await openData(p);
   await p.getByText("版本、覆盖与诊断", { exact: true }).click();
@@ -151,7 +153,9 @@ test("evicted pack only: offline snapshot and recovery from file", async ({
   await ready(p, 6);
   await p.getByRole("searchbox").fill("红尾水鸲");
   await p.getByRole("button", { name: "收藏此鸟", exact: true }).click();
-  await expect(p.getByText("已收藏 · 取消")).toBeVisible();
+  await expect(
+    p.getByRole("button", { name: "收藏此鸟", exact: true, pressed: true }),
+  ).toBeVisible();
   await context.setOffline(true);
   await p.goto(new URL("192.png", p.url()).href);
   await p.evaluate(

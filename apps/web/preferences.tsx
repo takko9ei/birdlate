@@ -97,6 +97,28 @@ export function Combinations() {
     place(undefined);
     requestAnimationFrame(() => document.getElementById("sort-" + l)?.focus());
   }
+  function remove(l: Lang, index: number) {
+    const next = out.filter((x) => x !== l);
+    if (!next.length) return;
+    place(undefined);
+    save({ out: next });
+    const neighbor = next[Math.min(index, next.length - 1)];
+    const target = (next.length === 1 ? "sort-" : "remove-") + neighbor;
+    requestAnimationFrame(() => document.getElementById(target)?.focus());
+  }
+
+  function append(l: Lang) {
+    const next = [...out, l];
+    const remaining = langs.find((x) => !next.includes(x));
+    save({ out: next });
+    if (!remaining) add(false);
+    requestAnimationFrame(() =>
+      document
+        .getElementById(remaining ? "add-" + remaining : "sort-" + l)
+        ?.focus(),
+    );
+  }
+
   function clear() {
     ask(false);
     select(null);
@@ -108,9 +130,10 @@ export function Combinations() {
         {out.map((l, i) => (
           <li key={l} data-lang={l}>
             <button
+              id={"remove-" + l}
               aria-label={"移除" + labels[l]}
               disabled={out.length === 1}
-              onClick={() => save({ out: out.filter((x) => x !== l) })}
+              onClick={() => remove(l, i)}
             >
               −
             </button>
@@ -168,13 +191,19 @@ export function Combinations() {
                 place(position === l ? undefined : l);
               }}
             >
-              ☰
+              排序
             </button>
             {position === l && (
-              <div>
+              <div className={s.positionChoices}>
+                <small>可拖动排序，也可选择位置。</small>
                 移到第{" "}
                 {out.map((_, j) => (
-                  <button key={j} disabled={j === i} onClick={() => move(l, j)}>
+                  <button
+                    className={s.quietAction}
+                    key={j}
+                    disabled={j === i}
+                    onClick={() => move(l, j)}
+                  >
                     {j + 1}
                   </button>
                 ))}{" "}
@@ -186,7 +215,11 @@ export function Combinations() {
       </ol>
       {out.length < langs.length && (
         <>
-          <button aria-expanded={adding} onClick={() => add(!adding)}>
+          <button
+            className={s.quietAction}
+            aria-expanded={adding}
+            onClick={() => add(!adding)}
+          >
             ＋ 添加语言
           </button>
           {adding && (
@@ -194,7 +227,12 @@ export function Combinations() {
               {langs
                 .filter((l) => !out.includes(l))
                 .map((l) => (
-                  <button key={l} onClick={() => save({ out: [...out, l] })}>
+                  <button
+                    className={s.quietAction}
+                    id={"add-" + l}
+                    key={l}
+                    onClick={() => append(l)}
+                  >
                     ＋ {labels[l]}
                   </button>
                 ))}
@@ -206,15 +244,25 @@ export function Combinations() {
         <summary>语言组合</summary>
         <div className={s.flex}>
           {builtins.map((p) => (
-            <button key={p.name} onClick={() => save({ out: p.out })}>
+            <button
+              className={s.quietAction}
+              key={p.name}
+              onClick={() => save({ out: p.out })}
+            >
               {p.name}
             </button>
           ))}
         </div>
         {custom.map((p, i) => (
           <div className={s.flex} key={p.name}>
-            <button onClick={() => save({ out: p.out })}>{p.name}</button>
             <button
+              className={s.quietAction}
+              onClick={() => save({ out: p.out })}
+            >
+              {p.name}
+            </button>
+            <button
+              className={s.quietAction}
               onClick={() => {
                 ask(true);
                 select(i);
@@ -224,6 +272,7 @@ export function Combinations() {
               重命名
             </button>
             <button
+              className={s.quietAction}
               onClick={() => {
                 save({ custom: custom.filter((x) => x !== p) });
                 clear();
@@ -234,7 +283,9 @@ export function Combinations() {
           </div>
         ))}
         {!naming ? (
-          <button onClick={() => ask(true)}>保存为新组合</button>
+          <button className={s.quietAction} onClick={() => ask(true)}>
+            保存为新组合
+          </button>
         ) : (
           <div className={s.flex}>
             <input
@@ -246,6 +297,7 @@ export function Combinations() {
               onChange={(e) => set(e.target.value)}
             />
             <button
+              data-primary
               disabled={
                 !name || duplicate || (edit === null && custom.length >= 1000)
               }
@@ -261,7 +313,9 @@ export function Combinations() {
             >
               {edit === null ? "保存当前组合" : "确认改名"}
             </button>
-            <button onClick={clear}>取消</button>
+            <button className={s.quietAction} onClick={clear}>
+              取消
+            </button>
             {duplicate && <small>名称已存在</small>}
           </div>
         )}

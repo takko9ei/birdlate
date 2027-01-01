@@ -24,10 +24,14 @@ test("offline review retains original rows, corrections, single query and focus"
   await btn("不限语言重新搜索").click();
   await field.fill("Mallard");
   await btn("收藏此鸟").click();
-  await btn("已收藏 · 取消").waitFor();
+  await p
+    .getByRole("button", { name: "收藏此鸟", exact: true, pressed: true })
+    .waitFor();
   await field.fill("Prigogine's Double-collared Sunbird");
   await btn("收藏此鸟").click();
-  await btn("已收藏 · 取消").waitFor();
+  await p
+    .getByRole("button", { name: "收藏此鸟", exact: true, pressed: true })
+    .waitFor();
   await btn("收藏").click();
   const filter = p.getByLabel("筛选收藏");
   await filter.fill("マガモ");

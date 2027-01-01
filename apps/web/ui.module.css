@@ -1019,10 +1019,6 @@
   gap: 6px;
   margin: 12px 0 6px;
 }
-.app .copyGroup {
-  background: var(--green);
-  color: var(--surface);
-}
 .row small {
   text-wrap: balance;
   word-break: keep-all;
@@ -1372,11 +1368,6 @@
   text-underline-offset: 0.2em;
   text-decoration-thickness: 1px;
 }
-.field .term + small {
-  display: block;
-  color: var(--sub);
-  margin-top: 8px;
-}
 .field .sources {
   margin-top: 8px;
 }
@@ -1448,7 +1439,15 @@
 .field .ordered li > button {
   background: none;
   color: var(--green);
+  min-inline-size: 44px;
+}
+
+.field .ordered li > button[id^="remove-"] {
   font-size: 1.25rem;
+}
+
+.positionChoices small {
+  display: block;
 }
 .ordered li[data-drop] {
   box-shadow: inset 0 2px var(--green);
@@ -1631,11 +1630,6 @@
   background: none;
   min-height: 44px;
   min-width: 44px;
-}
-.field .checkbar button[aria-pressed="true"],
-.field .ledger button[aria-pressed="true"] {
-  background: var(--green);
-  color: var(--paper);
 }
 .checkbar button:last-child,
 .reviewInfo button {
@@ -1906,10 +1900,6 @@
   display: block;
   padding: 10px;
 }
-.field .ledger .choice button[aria-pressed="true"] {
-  background: var(--green);
-  color: var(--paper);
-}
 .field .ledger tr[data-issue] td:nth-child(2) {
   font-weight: 500;
 }
@@ -1982,15 +1972,11 @@
   border-radius: var(--curve-control);
 }
 
-.field .offlineSettings button[data-confirm]:enabled {
-  background: var(--green);
-  color: var(--surface);
-}
-
-.field .offlineSettings .offlineFile {
+.field.app .fileAction {
   position: relative;
+  width: fit-content;
+  margin: 0;
   display: inline-flex;
-  inline-size: fit-content;
   min-inline-size: 44px;
   padding: 6px 11px;
   color: var(--green);
@@ -1998,7 +1984,7 @@
   border-radius: var(--curve-control);
 }
 
-.field .offlineFile input[type="file"] {
+.field .fileAction input[type="file"] {
   opacity: 0;
   position: absolute;
   inset: 0;
@@ -2007,16 +1993,16 @@
   cursor: pointer;
 }
 
-.field .offlineFile:has(input:disabled) {
+.field .fileAction:has(input:disabled) {
   opacity: 0.55;
 }
 
-.field .offlineFile:focus-within {
+.field .fileAction:focus-within {
   outline: 2px solid var(--green);
   outline-offset: 2px;
 }
 
-.field .offlineFile:hover:not(:has(input:disabled)) {
+.field .fileAction:hover:not(:has(input:disabled)) {
   border-color: var(--green);
 }
 
@@ -2025,4 +2011,65 @@
   align-items: start;
   flex-wrap: wrap;
   gap: 4px 10px;
+}
+
+/* Command emphasis follows the action, including in the larger sheets. */
+.field.app button[data-primary]:enabled {
+  background: var(--green);
+  color: var(--paper);
+  border-radius: var(--curve-control);
+}
+
+.field.app button[data-primary]:disabled {
+  border-color: var(--line);
+  background: none;
+  color: var(--sub);
+}
+
+.field.app .quietAction,
+.field.app .resultActions button {
+  background: none;
+  color: var(--green);
+  min-inline-size: 44px;
+  border-radius: var(--curve-control);
+}
+
+.field.app .resultActions {
+  gap: 0 8px;
+  margin-block: 8px 0;
+  align-items: center;
+}
+
+.field .copyHint {
+  margin-inline-end: 4px;
+}
+
+.field.app .resultActions .save[aria-pressed="true"] {
+  --glyph: url("./brand/save-filled.svg");
+  font-weight: 650;
+}
+
+.field .checkbar button[aria-pressed="true"],
+.field .ledger .choice button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--green);
+  box-shadow: inset 0 -2px var(--green);
+}
+
+.field .ledger .choice > small {
+  display: block;
+  padding-inline: 10px;
+}
+
+.field .zoomHeader {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.field.app .zoomName {
+  display: inline-block;
+  font: inherit;
+  color: inherit;
+  padding: 0;
+  background: none;
 }

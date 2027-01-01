@@ -60,7 +60,9 @@ test("local Sparse import, offline search, replacement, strict and removal", asy
   await box.fill("アオサギ");
   await expect(p.locator("article h2[lang=la]")).toHaveText("Ardea cinerea");
   await p.getByRole("button", { name: "收藏此鸟", exact: true }).click();
-  await expect(p.getByText("已收藏 · 取消")).toBeVisible();
+  await expect(
+    p.getByRole("button", { name: "收藏此鸟", exact: true, pressed: true }),
+  ).toBeVisible();
   if (replacement) {
     await box.fill("試験サギ甲");
     await expect(p.locator("article h2[lang=ja]")).toHaveText("試験サギ甲");

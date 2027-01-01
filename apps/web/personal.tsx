@@ -444,18 +444,20 @@ function Backup({ clear }: Pick<Props, "clear">) {
         先预览，确认后写入。仅选可信的 BirdLate 备份（最多 32
         MiB）。校验码不能证明来源。
       </p>
-      <input
-        type="file"
-        ref={fileInput}
-        aria-label="选择备份"
-        aria-describedby="backup-help"
-        accept=".json,application/json"
-        onChange={(e) => {
-          const f = e.target.files?.[0];
-          e.target.value = "";
-          if (f) void run(() => inspect(f));
-        }}
-      />
+      <label className={s.fileAction}>
+        选择备份
+        <input
+          type="file"
+          ref={fileInput}
+          aria-describedby="backup-help"
+          accept=".json,application/json"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (f) void run(() => inspect(f));
+          }}
+        />
+      </label>
       {preview && (
         <>
           <h3>
@@ -499,6 +501,7 @@ function Backup({ clear }: Pick<Props, "clear">) {
           </label>
           <div className={s.flex}>
             <button
+              data-primary
               disabled={!replace && !preview.merged}
               onClick={() => {
                 if (

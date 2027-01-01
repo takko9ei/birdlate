@@ -170,7 +170,7 @@ export function Updates({
         >
           检查数据更新
         </button>
-        <label className={s.offlineFile}>
+        <label className={s.fileAction}>
           导入本地包
           <input
             ref={localInput}
@@ -237,7 +237,7 @@ export function Updates({
           )}
           {low && <p role="alert">空间不足，请先释放设备空间。</p>}
           <div className={s.offlineActions}>
-            <button data-confirm disabled={busy || low} onClick={install}>
+            <button data-primary disabled={busy || low} onClick={install}>
               {preview.file ? "确认导入" : "确认下载安装"}
             </button>
             <button

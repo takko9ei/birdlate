@@ -62,7 +62,7 @@ test("0.4 real offline install, 0.7 upgrade and disconnected rollback", async ({
     await p.getByRole("searchbox").fill("红胁蓝尾鸲");
     await expect(p.getByRole("button", { name: "收藏此鸟", exact: true })).toBeEnabled({ timeout: 10000 });
     await p.getByRole("button", { name: "收藏此鸟", exact: true }).click();
-    await expect(p.getByText("已收藏 · 取消")).toBeVisible();
+    await expect(p.getByRole("button", { name: "收藏此鸟", exact: true, pressed: true })).toBeVisible();
     await p.getByRole("button", { name: /安装更新/ }).click();
     await expect(panel).toContainText("dual-6", { timeout: 30000 });
     await expect(p.getByRole("button", { name: /回退到 dual-1/ })).toBeVisible({

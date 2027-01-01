@@ -15,7 +15,9 @@ test("private field copy fallback and mixed 1000-row TSV", async ({
   await page.getByRole("button", { name: "复制日本語" }).click();
   await expect(page.getByLabel("手动复制名称")).toHaveValue("ルリビタキ");
   await page.getByText("收藏此鸟", { exact: true }).click();
-  await expect(page.getByText("已收藏 · 取消", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "收藏此鸟", exact: true, pressed: true }),
+  ).toBeVisible();
   await page.getByText("收藏与历史", { exact: true }).click();
   await page.getByRole("button", { name: "历史", exact: true }).click();
   await expect(page.getByRole("dialog")).toContainText("红胁蓝尾鸲");

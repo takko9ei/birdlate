@@ -19,7 +19,9 @@ test("offline notebook: long names, zoom, keyboard replay and a stale restore", 
   await input.fill(long);
   await expect(input).toBeFocused();
   await btn("收藏此鸟").click();
-  await expect(btn("已收藏 · 取消")).toBeVisible();
+  await expect(
+    p.getByRole("button", { name: "收藏此鸟", exact: true, pressed: true }),
+  ).toBeVisible();
   await btn("收藏").click();
   await expect(dialog.getByRole("heading", { name: long })).toBeVisible();
   await expect(dialog.locator('dd[lang="en"]')).toHaveCount(0);
@@ -127,7 +129,9 @@ test("offline notebook: long names, zoom, keyboard replay and a stale restore", 
   await readyDesk(other, 20000);
   await other.getByRole("searchbox").fill("Mallard");
   await other.getByText("收藏此鸟").click();
-  await expect(other.getByText("已收藏 · 取消")).toBeVisible();
+  await expect(
+    other.getByRole("button", { name: "收藏此鸟", exact: true, pressed: true }),
+  ).toBeVisible();
   await other.close();
   await btn("合并恢复").click();
   await expect(dialog).toContainText("本机记录已变化");

@@ -193,11 +193,12 @@ export function Batch({
             />
           </label>
           <div className={s.flex}>
-            <button aria-pressed="true" disabled={busy}>
+            <button type="submit" data-primary disabled={busy}>
               应用
             </button>
             <button
               type="button"
+              className={s.quietAction}
               onClick={() => {
                 if (busy) cancel();
                 resume(current.id);
@@ -230,7 +231,7 @@ export function Batch({
             ) : (
               <>
                 <button
-                  aria-pressed="true"
+                  data-primary
                   disabled={!text || !gen}
                   onClick={() => run()}
                 >
@@ -238,6 +239,7 @@ export function Batch({
                 </button>
                 {draft && (
                   <button
+                    className={s.quietAction}
                     onClick={() => {
                       write(submitted);
                       drafting(false);
@@ -382,8 +384,11 @@ export function Batch({
                                 <br />
                                 <i lang="la">{b.la}</i> · {b.family}
                                 <br />
-                                {line.pick === b.id ? "撤回选择" : "选此记录"}
+                                选此记录
                               </button>
+                              {line.pick === b.id && (
+                                <small>已选 · 再按可撤回</small>
+                              )}
                               <details>
                                 <summary>出处</summary>
                                 <Range bird={b} />

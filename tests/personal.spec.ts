@@ -11,7 +11,13 @@ for (const width of [390, 1280])
     await listDesk(page, "ioc");
     await page.getByRole("searchbox").fill("红胁蓝尾鸲");
     await button("收藏此鸟").click({ timeout: 8000 });
-    await expect(button("已收藏 · 取消")).toBeVisible();
+    await expect(
+      page.getByRole("button", {
+        name: "收藏此鸟",
+        exact: true,
+        pressed: true,
+      }),
+    ).toBeVisible();
     await page.waitForTimeout(700);
     await context.setOffline(true);
     await page.reload();
@@ -80,5 +86,11 @@ for (const width of [390, 1280])
     await book.getByRole("button", { name: "收藏", exact: true }).click();
     await button("按原输入重查").click();
     await expect(page.locator("article h2[lang=ja]")).toHaveText("ルリビタキ");
-    await expect(button("已收藏 · 取消")).toBeVisible();
+    await expect(
+      page.getByRole("button", {
+        name: "收藏此鸟",
+        exact: true,
+        pressed: true,
+      }),
+    ).toBeVisible();
   });
