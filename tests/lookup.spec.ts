@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { deskURL, readyDesk } from "./desk";
 
 test("only completed current searches can report a miss", async ({
   page,
@@ -33,8 +34,8 @@ test("only completed current searches can report a miss", async ({
     Object.assign(window, { queue });
   });
   await page.setViewportSize({ width: 390, height: 520 });
-  await page.goto(process.env.BIRDLATE_TEST_URL || "/");
-  await expect(page.getByText(/✓ 离线就绪/)).toBeVisible({ timeout: 60000 });
+  await page.goto(deskURL);
+  await readyDesk(page);
   await context.setOffline(true);
   const box = page.getByRole("searchbox"),
     result = page.locator("article");
