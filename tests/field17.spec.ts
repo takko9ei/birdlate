@@ -98,3 +98,47 @@ test("real session examples, palettes and field controls", async ({
     390,
   );
 });
+
+test("tryout excludes an exact hit that needs taxonomic review", async ({
+  page: p,
+  context,
+}) => {
+  await p.addInitScript(() => {
+    const get = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (key) {
+      // In AviList 2026, this window starts at Little Swift (row 6004).
+      const prefix = "BirdLate:examples:";
+      if (
+        key.startsWith(prefix) &&
+        JSON.parse(key.slice(prefix.length))[2].join() === "la"
+      )
+        return "15249";
+      return get.call(this, key);
+    };
+  });
+  await p.goto(deskURL);
+  await readyDesk(p);
+  await context.setOffline(true);
+  await settingsDesk(p, "输入与搜索范围");
+  for (const name of ["中文", "日本語", "English"])
+    await p.getByRole("checkbox", { name, exact: true }).uncheck();
+  await closeDesk(p);
+
+  const input = p.getByRole("searchbox");
+  const choices = p.locator("article button");
+  await expect(choices).toHaveCount(3);
+  const samples = [
+    await input.getAttribute("placeholder"),
+    ...(await choices.allTextContents()),
+  ];
+  expect(samples).not.toContain("Apus affinis");
+  for (const name of samples) {
+    expect(name).toBeTruthy();
+    await input.fill(name!);
+    await expect(p.locator("article h2[lang=la]")).toBeVisible();
+    await input.clear();
+  }
+  await input.fill("Apus affinis");
+  await expect(p.locator("article aside")).toContainText("Apus nipalensis");
+  await expect(p.locator("article h2[lang=la]")).toHaveCount(0);
+});

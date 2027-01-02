@@ -28,8 +28,9 @@ function useExamples(
   ioc: boolean,
   input: Lang[],
   sparse: boolean,
+  targetIOC: boolean,
 ) {
-  const key = JSON.stringify([gen, ioc, input, sparse]);
+  const key = JSON.stringify([gen, ioc, input, sparse, targetIOC]);
   type Sample = { lang: Lang; text: string };
   const [sample, set] = useState<{ key: string; rows: Sample[] }>();
   useEffect(() => {
@@ -47,7 +48,7 @@ function useExamples(
       if (data.examples === key) set({ key, rows: data.rows });
     }
     worker.addEventListener("message", receive);
-    worker.postMessage({ examples: key, seed, input, ioc, gen });
+    worker.postMessage({ examples: key, seed, input, ioc, targetIOC, gen });
     return () => worker.removeEventListener("message", receive);
   }, [key]);
   return sample?.key === key ? sample.rows : [];
@@ -334,7 +335,7 @@ function App() {
     ? output(hit.b, cross, strict, region, fallback)
     : undefined;
   const pack = ready ? state.active : undefined;
-  const samples = useExamples(pack?.id, ioc, input, sparse);
+  const samples = useExamples(pack?.id, ioc, input, sparse, targetIOC);
   const snapshot = pack && { ...pack, sparse };
   const personal = usePersonal(
     hit && resolved?.primary && !composing && !special

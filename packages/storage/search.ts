@@ -20,6 +20,7 @@ import {
   key,
   langs,
   unique,
+  output,
   type Bird,
   type Lang,
   type Hits,
@@ -456,6 +457,7 @@ async function examples(
   seed: number,
   input: Lang[],
   ioc: boolean,
+  targetIOC: boolean,
 ) {
   const blocks = meta.chunks.filter(
     (c) => c.table === "birds" && c.ioc === ioc,
@@ -487,6 +489,8 @@ async function examples(
         used.add(b.id);
         const hit = unique((await db.query(text, input, 0, ioc)).hits);
         if (!hit || (hit.b.id !== b.id && hit.b.peer?.id !== b.id)) continue;
+        if (!output(hit.b, !!hit.b.ioc !== targetIOC, false, "", false).primary)
+          continue;
         result.push({ lang, text });
         break;
       }
@@ -499,7 +503,13 @@ self.onmessage = async ({ data }) => {
     const pinned = active;
     if (pinned?.gen.id !== data.gen || !pinned) return;
     try {
-      const rows = await examples(pinned, data.seed, data.input, data.ioc);
+      const rows = await examples(
+        pinned,
+        data.seed,
+        data.input,
+        data.ioc,
+        data.targetIOC,
+      );
       if (pinned === active) postMessage({ examples: data.examples, rows });
     } catch {
       postMessage({ examples: data.examples, rows: [] });
